@@ -8,7 +8,8 @@ Taban canlı `0.17.0` (`c462dc300bde`). Üç oyuncu aracı için 15 derinlik dil
 | --- | --- | --- |
 | Native Godot 4.6.3 | PASS | 33/33 takım ve 2.529/2.529 kontrol. Atlas sınırları, 42 ayrı kare, sprite/hasar merkezi, silah ve mayın noktaları, azaltılmış hareket ve RNG ayrımı. |
 | Chromium release export | PASS | 1280×720 masaüstü ve 390×844 dokunmatik portre. Üç araç seçildi, yenileme sonrası kayıtlı araç sürüşte açıldı. Klavye ve dokunmatik joystick ile iki yatış yönü ve düz poza dönüş doğrulandı. |
-| Paket | PASS | Oyun başına tek hazır sprite. Yerel karşılaştırmada Web PCK 32,37 MB → 32,53 MB. Düzenlenebilir kesit paftası araç kaynakları arasında. |
+| Paket | PASS | Araç başına tek hazır sprite. Yerel karşılaştırmada Web PCK 32,37 MB → 32,53 MB. Düzenlenebilir kesit paftası araç kaynakları arasında. |
+| Web performansı | PASS | Chromium SwiftShader, düşük güç koşusunda Cam Ormanı p95 16,8 ms. Beş oyun içi yeniden sürüş hata vermedi. |
 | Fiziksel cihaz ve kullanıcı değerlendirmesi | NOT TESTED | Chromium dokunmatik emülasyonu kullanıldı. |
 
 Yeniden doğrulama için `bash tests/run_all.sh` ve yerel Web export’a karşı `node tests/browser_vehicle_stack.cjs`.
