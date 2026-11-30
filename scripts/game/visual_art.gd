@@ -11,6 +11,7 @@ const PATHS := {
  "cast_a":"res://assets/art/cast_a.png",
  "cast_b":"res://assets/art/cast_b.png",
  "robots":"res://assets/art/robots.png",
+ "vehicle_stack":"res://assets/art/vehicle_stack_poses.png",
  "players":"res://assets/art/players.png",
  "enemies":"res://assets/art/enemies.png",
  "terrain":"res://assets/art/terrain.png",
@@ -56,12 +57,6 @@ static func standing(sprite: Sprite2D,who: String) -> void:
  sprite.region_rect=frame;sprite.centered=false;sprite.offset=-Vector2(s["foot"][0],s["foot"][1])
  sprite.scale=Vector2.ONE*minf(72.0/frame.size.x,64.0/frame.size.y)
  sprite.material=material();sprite.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-static func vehicle(sprite: Sprite2D,index: int,zoom: float=1) -> void:
- var rect:=region("players",index)
- sprite.texture=texture("players");sprite.region_enabled=true;sprite.region_filter_clip_enabled=true
- sprite.region_rect=rect;sprite.centered=false;sprite.offset=-rect.size/2
- sprite.scale=Vector2(48,74)/rect.size*zoom;sprite.material=material()
- sprite.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 static func vehicle_at(canvas: CanvasItem,index: int,pivot: Vector2,tint: Color=Color.WHITE) -> void:
  at(canvas,"players",index,pivot,Vector2(48,74),tint)
 static func explosion(canvas: CanvasItem,pivot: Vector2,time: float,size: float=80) -> void:

@@ -2,6 +2,7 @@ extends SceneTree
 const H := preload("res://tests/harness.gd")
 const Store := preload("res://scripts/core/save_store.gd")
 const Session := preload("res://scripts/game/session.gd")
+const Stack := preload("res://scripts/game/vehicle_stack.gd")
 const VehicleMotion := preload("res://scripts/game/vehicle_motion.gd")
 var h := H.new("vehicle_motion")
 
@@ -25,6 +26,7 @@ func run() -> void:
 	var warnings: Node2D = game.get_node_or_null("EnemyWarnings")
 	h.check("vehicle overlay exists above car and below enemy warnings", overlay != null and warnings != null and overlay.z_index < warnings.z_index and overlay.get_index() > game.car.get_index())
 
+	var atlas: Image = game.car.texture.get_image()
 	for vid in game.Vehicles.IDS:
 		game.save["vehicle"] = vid
 		game.vehicle_motion.reset()
@@ -38,6 +40,15 @@ func run() -> void:
 		game.drive_velocity = Vector2.ZERO
 		game._animate(0.05)
 		var base_offset: Vector2 = game.car.offset
+		var neutral: Rect2 = game.car.region_rect
+		h.eq("neutral stack uses its registered column " + vid, neutral.position.x, Stack.NEUTRAL * Stack.CELL.x)
+		var bank_images := {}
+		for column in Stack.PREVIEW + 1:
+			var bounds := Rect2i(Vector2(column * Stack.CELL.x, neutral.position.y), Stack.CELL)
+			var frame := atlas.get_region(bounds)
+			bank_images[frame.get_data().hex_encode().sha256_text()] = true
+			h.check("frame keeps clear atlas padding %s #%d" % [vid,column], Rect2i(1,1,62,94).encloses(frame.get_used_rect()))
+		h.eq("all driving banks and gallery angle show distinct stacks " + vid, bank_images.size(), Stack.PREVIEW + 1)
 		var rng_before: int = game.rng.state
 
 		# Right steering banks chassis and angles front wheels without shifting hitbox or pivot.
@@ -45,6 +56,7 @@ func run() -> void:
 		for i in 12:
 			game._animate(1.0 / 60.0)
 		h.check("right steering banks chassis positively " + vid, game.vehicle_motion.steer_bank > 0.02 and game.car.rotation > 0.02)
+		h.check("right steering selects the right bank slices " + vid, game.car.region_rect.position.x > neutral.position.x)
 		h.check("right steering turns front wheels right " + vid, game.vehicle_motion.wheel_angle > 0.05)
 		h.eq("steering keeps sprite pivot fixed " + vid, game.car.offset, base_offset)
 		h.eq("steering keeps sprite centered on physical hitbox " + vid, game.car.position, game._player_rect().get_center())
@@ -56,6 +68,7 @@ func run() -> void:
 		for i in 24:
 			game._animate(1.0 / 60.0)
 		h.check("left steering banks chassis negatively " + vid, game.vehicle_motion.steer_bank < -0.02 and game.car.rotation < -0.02)
+		h.check("left steering selects the left bank slices " + vid, game.car.region_rect.position.x < neutral.position.x)
 		h.check("left steering turns front wheels left " + vid, game.vehicle_motion.wheel_angle < -0.05)
 
 		# Firing triggers recoil while maintaining steering and exact muzzle anchor.
@@ -103,6 +116,7 @@ func run() -> void:
 	game.motion_enabled = false
 	game._animate(0.1)
 	h.eq("reduced motion zeroes decorative rotation", game.car.rotation, 0.0)
+	h.eq("reduced motion retains the neutral 15-slice chassis", game.car.region_rect.position.x, Stack.NEUTRAL * Stack.CELL.x)
 	h.eq("reduced motion preserves critical damage tier", game.vehicle_motion.damage_tier, 2)
 
 	# Pause stops _animate progression when _process runs.

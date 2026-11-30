@@ -268,3 +268,9 @@ Başlangıç `3551b72619ee` (`0.16.0`), geliştirme dalı `codex/forge-0170`. Ca
 - Yükleyici, sahne açıldıktan sonra gelen geç ilerleme olaylarını bırakır. Duraklatılmış oyun ve değişmeyen sahne karelerinde gereksiz yeniden çizim azaltıldı.
 
 Doğrulama ve kalan gerçek cihaz/oyuncu kabulü [QA kaydında](QA.md). Yayın adayı onayından sonra Pages iş akışı ve canlı sürüm eşleşmesi doğrulanır.
+
+## 0.18.0 · Araç sprite stack
+
+Taban canlı `c462dc300bde/0.17.0`. Yol Arkadaşı, Postacı ve Kuyruklu Yıldız’ın özgün renklerinden 15 yatay dilim üretildi. Dilimler araç seçiminde 32° açıdan ve sürüşte 13 yatış pozunda önceden birleştirildi. Sprite zemine mevcut fizik merkezinden bağlanır. Artan gövde yüksekliği fizik, silah ve mayın koordinatlarına uygulanmaz. Doku ve malzeme araç değişiminde atanır. Sürüşte atlas bölgesi yalnız yatış basamağı değiştiğinde güncellenir. Azaltılmış hareket düz katman pozunu gösterir.
+
+Godot 4.6.3 native 33/33 takım ve 2.529/2.529 kontrol PASS. Chromium masaüstü ve dokunmatik portrede seçim, yeniden açılış ve gerçek direksiyon girdisi PASS. Forge dalı `codex/sprite-stacking`. [QA](QA.md) ve [Sanat](ART_BIBLE.md).

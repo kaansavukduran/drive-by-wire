@@ -163,3 +163,7 @@ Kullanıcının yalnız küçültme talebi: story_cast_art.json içinde emre.sca
 Boss atlası, 160×120 hücrede (80,60) dünya pivotunu kullanır. Her robot için giriş, zırh, şarj, atış, açık çekirdek, faz ve yenilgi kayıtları vardır. Pozlar saldırı durumuyla değişir. Atış geri tepmesi 0,24 saniyedir, uyarı 1,05 saniye ve çekirdek açıklığı 1,8 saniyedir. Mühür-01 ve Yankı-02 çizimleri 1,35 ve 1,45 ölçek kullanır. Namlu ve uyarı başlangıcı, aynı dünya pivotundaki (±24,21) bağlantı noktalarına bağlıdır. Yan kanatların görünümü hasar alanının dışına taşabilir.
 
 Aion’un iniş atlası üç 96×96 hücre ve (48,82) ayak noktası kullanır. 2,5 saniyelik inişin ilk kısmı kapıya, son kısmı zemine ayrılır. Son kare ile takip eden replik aynı dünya noktasını kullanır. Kurt mevcut dört kayıtlı pozu kullanır. Atlaslar `python3 tools/art/author_forge_0170.py` komutuyla yerel çizimlerden üretilir. Kaynak, boyut ve özetler `data/visual_art.json` ve `assets/PROVENANCE.json` içinde kayıtlıdır.
+
+## 0.18.0 · Araç sprite stack
+
+Yol Arkadaşı, Postacı ve Kuyruklu Yıldız mevcut gövde renklerinden ve açık kokpitlerinden türetilen 15 yatay dilim kullanır. Tekerlek, kaporta ve Aion’un kokpit yüksekliği aynı zemin merkezine göre çizilir. `python3 tools/art/author_vehicle_stacks.py` komutu 48×74 kesit paftasını ve 64×96 hücreli oyun atlasını üretir. Oyun atlasında araç başına 13 direksiyon pozu ve araç seçimi için 32° açıdan bir görünüm vardır. Her birleşik kare tek sprite olarak ve en yakın piksel örneklemesiyle çizilir. Asıl dilim paftası `tools/art/vehicle_stack_sections.png` içindedir.

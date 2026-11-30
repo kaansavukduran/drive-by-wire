@@ -88,7 +88,8 @@ func run() -> void:
   var game=load("res://scenes/main.tscn").instantiate();root.add_child(game);await frames()
   game.set_process(false);game.set_physics_process(false)
   h.eq("real car selection is loaded",game.save["vehicle"],id)
-  h.eq("each car loads its own silhouette",game.car.texture.resource_path,Vehicles.ITEMS[id]["texture"])
+  h.eq("each car loads the sprite stack atlas",game.car.texture.resource_path,"res://assets/art/vehicle_stack_poses.png")
+  h.eq("each car uses its own authored row",int(game.car.region_rect.position.y/game.car.region_rect.size.y),Vehicles.index(id))
   var pivot: Vector2=game.car.offset
   for pose in ["drive","boost","fire","hit"]:
    game.anim=pose;game._animate(.1)
