@@ -892,6 +892,28 @@
         1
       ],
       "sha256": "b891ca74be3fe9c12ea214a92413879c52e1e9b1d3c98e253097fe11f542434b"
+    },
+    "tools/art/vehicle_stack_sections.png": {
+      "method": "Registered horizontal slices with cockpit, hood and tread relief",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/players.png",
+      "generated_by": "tools/art/author_vehicle_stacks.py",
+      "grid": [
+        15,
+        3
+      ],
+      "sha256": "c3990aaeb46392473303013efae124a5e7f4fea999fba00436aaf512ca408ac1"
+    },
+    "assets/art/vehicle_stack_poses.png": {
+      "method": "Offline composites: 13 driving bank poses and one 32-degree selection view per car",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/players.png",
+      "generated_by": "tools/art/author_vehicle_stacks.py",
+      "grid": [
+        14,
+        3
+      ],
+      "sha256": "021c8d5cda161f57c5bf4c01f79dc9c6dc4a210713412578298bf81d77fffcd7"
     }
   },
   "generator": "tools/art/build.py",

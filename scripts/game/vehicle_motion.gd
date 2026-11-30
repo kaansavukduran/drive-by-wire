@@ -2,6 +2,7 @@ extends RefCounted
 ## Pure visual motion vocabulary for player vehicles.
 ## Never alters physics position, hitbox, combat RNG, or weapon/mine sockets.
 
+const VehicleStack := preload("res://scripts/game/vehicle_stack.gd")
 const MAX_BANK_RAD := 0.085
 const MAX_WHEEL_RAD := 0.24
 const RECOIL_DECAY := 8.0
@@ -171,11 +172,13 @@ func step(
 func apply_to_sprite(car: Sprite2D, base_scale: Vector2, invulnerable: float, game_time: float, over: bool, dodge_left: float, motion_enabled: bool) -> void:
 	if motion_enabled and damage_tier < 3:
 		car.rotation = steer_bank
+		VehicleStack.set_bank(car, steer_bank)
 		var squash_y := 1.0 - recoil * 0.035 + sin(suspension_phase) * 0.008
 		var squash_x := 1.0 + recoil * 0.025
 		car.scale = Vector2(base_scale.x * squash_x, base_scale.y * squash_y)
 	else:
 		car.rotation = 0.0
+		VehicleStack.set_bank(car, 0.0)
 		car.scale = base_scale
 
 	car.visible = not (invulnerable > 0.0 and int(game_time * 20.0) % 2 == 0 and not over)

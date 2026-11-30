@@ -1,4 +1,4 @@
-# Drive-By Wire · 0.17.0
+# Drive-By Wire · 0.18.0
 
 **Fragaria Interactive · AIONIA**
 
@@ -58,3 +58,5 @@ Canlı /version.json sürüm/build commit/giriş adresini bildirir. Build başar
 0.16.0: 15 katmanlı özgün prosedürel SFX ve 3 kesintisiz müzik katmanı (yol, boss, "Yan yana" sonrası) ile statik ses önbelleği; Modern Web Guidance kabuk iyileştirmeleri (`viewport-fit=cover`, safe-area, 44 px dokunmatik hedef, azaltılmış hareket ve temiz odak devri); 5 ardışık tekrar performans ölçümü (`browser_perf.cjs`) ve tam Mission 1 teknik kabul doğrulaması.
 
 0.17.0: Hazırlık ve iki ara sahne sabit replik sırasına alındı. Kurt’un kurtarışında fren, yolcu kapısı ve iniş ayrı oynar. İki boss büyüdü ve her fazda uyarı, saldırı ve açık çekirdek döngüsü kullanır. Müzikler oyun paketinden çalınır. [Müzik kaynakları](THIRD_PARTY_NOTICES.md#music).
+
+0.18.0: Üç oyuncu arabası 15 yatay piksel diliminden oluşan sprite stack kullanır. Araba seçimi açılı katman görünümünü, sürüş ise direksiyona göre sola ve sağa yatan pozları gösterir.
