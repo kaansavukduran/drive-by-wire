@@ -175,3 +175,11 @@ Yol Arkadaşı, Postacı ve Kuyruklu Yıldız mevcut gövde renklerinden ve aç�
 - Düşman ve NPC araçları, kurtarış araçları, ayakta duran ve canlanan karakterler, boss pozları, silahlar, yol eşyaları ve hacimli dekorlar kendi kesit profilleriyle hazırlanır. Kamera üstüne çizilen bilgi panelleri, portreler, zemin ve ışık efektleri kendi çizim yöntemini kullanır.
 - Her boss yönü ve saldırı pozu önceden birleştirilir. Oyun bir nesne için bir atlas karesi çizer. Plaka ayakları, kapı menteşeleri ve karakter temas noktaları kayıtlı pozlarını korur.
 - Kaynak üretimi için sırasıyla `python3 tools/art/author_vehicle_stacks.py` ve `python3 tools/art/author_world_stacks.py` çalıştırılır. Kayıtlı sanat dosyaları ve Pillow yeterlidir.
+
+## 0.20.0 · Dört yön ve zemin
+
+Yol dokuları 1.280 × 1.280 piksel ve 640 birimlik dünya periyoduyla üretilir. Şerit çizgileri ve yol kenarları mevcut dünya koordinatlarına kayıtlıdır. Doku kayarken ve kamera dönerken çizim ekranın ters dönüşümle bulunan sınırlarına kadar uzanır. Garaj, uçurum ve Cam Ormanı ara sahnesi, orijinal destek geometrilerine hizalanmış ayrıntı katmanları kullanır.
+
+Dört ana yön için oyuncu ve dünya atlasları aynı yatay kesitlerden ayrı ayrı oluşturulur. Böylece kamera döndüğünde hacmin ışığa bakan yüzü yeniden yansıtılır. Araç inceleme ızgarasında sütunlar ön, sağ yan, arka ve sol yan sırasındadır. [Araç paftası](../assets/art/vehicle_turnarounds.png) · [Düşman ve boss paftası](../tools/art/opponent_turnarounds.png) · [Karakter paftası](../assets/art/cast_views.png)
+
+Karakter paftası ayak işaretine kayıtlı ön, iki üç çeyrek yan ve yeniden boyanmış arka görünümdür. Bu oyun ölçeğinde bir uyarlamadır. Var olan canlandırılmış ara sahne pozları kendi ayak ve temas verileriyle kullanılır. Dört kaynak aracı Pillow ile çalışır: `author_world_stacks.py`, `author_vehicle_stacks.py`, `author_cast_views.py`, `author_road_surfaces.py`.

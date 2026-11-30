@@ -15,3 +15,7 @@ Hazırlık ve ara sahneler yazılmış replikleri sırayla gösterir. Devam sonr
 Ateş ve mayın aynı anda kullanılabilir; parmak sahipliği, bırakma/iptal, odak kaybı ve ekran dönüşü basılı girdileri temizler. Mayın sınırsız ve beklemelidir. Atamalar/deadzone mevcut Ayarlar içindedir; yalnız etkin hareket ve iki eylem listelenir. Emekli turbo/tampon yükseltmeleri yeni teklifler arasında görünmez; kayıtları silinmez.
 
 Önceki seçimin tarihçesi [0.12.0 kontrol kaydı](history/CONTROLS-v0120.md). Gerçek platform/test sonucu QA ve yayın makbuzundadır. Gamepad API emülasyonu fiziksel Xbox kanıtı değildir.
+
+## Sürüş kamerası
+
+Açı düğmesi, klavyede V veya gamepad’de sağ analog çubuğa basma otomatik, yukarı, sağa, aşağı ve sola bakan kuş bakışı görünümleri sırayla seçer. Seçim cihazdaki oyun kaydıyla açılır. Otomatik mod etap yolunda dönüşler uygular ve çatışma sonu için yukarı bakan görünüşe gelir. Azaltılmış hareket seçeneğinde geçişler anlıktır. Kamera dönerken oklar ve joystick ekrandaki yönü izler. Ateş aracın önü, mayın aracın arkası boyunca çalışır.

@@ -59,5 +59,16 @@ func run() -> void:
    var before: Vector2=game.enemies[0]["pos"];game._layout();h.eq("layout never teleports existing traffic",game.enemies[0]["pos"],before)
   game.enemies.clear();game.distance=0;game.spawn_timer=0;game._spawn(.01)
   h.check("normal real spawner also starts offscreen",game.enemies.size()==1 and absf(game.enemies[0]["pos"].y-game._traffic_spawn_y(game.enemies[0]["type"]))<.01)
+  game.motion_enabled=false
+  for direction in 4:
+   game.road_camera.mode=direction
+   game._update_camera(0.0)
+   game.car_x=320.0;game.car_y=205.0;game.drive_velocity=Vector2.ZERO
+   var start: Vector2=game.to_global(Vector2(game.car_x,game.car_y))
+   Input.action_press("drive_right");game._move_player(.1);Input.action_release("drive_right")
+   var end: Vector2=game.to_global(Vector2(game.car_x,game.car_y))
+   h.check("right input still moves screen right in direction %d at %s"%[direction,view],end.x>start.x+1 and absf(end.y-start.y)<.01)
+   h.check("world coordinates stay inside physical lanes at %s"%[view],game.car_x>=235 and game.car_x<=405 and game.car_y>=86 and game.car_y<=318)
+   h.check("camera and pause buttons have separate input geometry at %s"%[view],not game.camera_button.get_global_rect().intersects(game.pause_button.get_global_rect()))
   game.queue_free();await frames()
  Controls.install();Session.story_mode=false;quit(h.finish())

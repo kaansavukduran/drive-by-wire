@@ -1,4 +1,4 @@
-# Drive-By Wire · 0.19.0
+# Drive-By Wire · 0.20.0
 
 **Fragaria Interactive · AIONIA**
 
@@ -62,3 +62,5 @@ Canlı /version.json sürüm/build commit/giriş adresini bildirir. Build başar
 0.18.0: Üç oyuncu arabası 15 yatay piksel diliminden oluşan sprite stack kullanır. Araba seçimi açılı katman görünümünü, sürüş ise direksiyona göre sola ve sağa yatan pozları gösterir.
 
 0.19.0: Araçlar, karakterler, boss’lar, yol engelleri ve yol kenarı eşyaları dikey piksel katmanlarıyla hacim kazandı. Oyuncu aracının gövde çözünürlüğü 96 × 148 piksel, boss’ların görünür genişliği ve yüksekliği %19 daha büyük.
+
+0.20.0: Altı biyomun yolları yenilendi. Otomatik kamera etap boyunca dört kuş bakışı yönden geçer. Sürüşte Açı düğmesi, V veya sağ analog çubuğa basma yönü elle sabitler. Araç seçimi dört yeni görünüm sunar.

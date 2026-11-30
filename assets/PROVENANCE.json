@@ -936,6 +936,178 @@
       ],
       "generated_by": "tools/art/author_world_stacks.py",
       "sha256": "92820bdde9a343275aca08acdc8fb6231675fbc4578aaacee85636393316341f"
+    },
+    "assets/art/world_stacks_1.png": {
+      "method": "Reprojected horizontal slices for a cardinal overhead camera",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "assets/art/cliff_cars.png",
+        "assets/art/enemies.png",
+        "assets/art/robots.png"
+      ],
+      "generated_by": "tools/art/author_world_stacks.py",
+      "sha256": "6d2245eca0e2c8e85593bd86f981dfea1ac02167030342348044cff822b46c3e"
+    },
+    "assets/art/world_stacks_2.png": {
+      "method": "Reprojected horizontal slices for a cardinal overhead camera",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "assets/art/cliff_cars.png",
+        "assets/art/enemies.png",
+        "assets/art/robots.png"
+      ],
+      "generated_by": "tools/art/author_world_stacks.py",
+      "sha256": "f1b92508628ce0c46e5e6fc459644db50095e6fd444905530cd0934fdf135b58"
+    },
+    "assets/art/world_stacks_3.png": {
+      "method": "Reprojected horizontal slices for a cardinal overhead camera",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "assets/art/cliff_cars.png",
+        "assets/art/enemies.png",
+        "assets/art/robots.png"
+      ],
+      "generated_by": "tools/art/author_world_stacks.py",
+      "sha256": "4fda67899b3f4a6ccb495be69cbb9e54d575f4fc493e36827fe039cfbca7c9d2"
+    },
+    "assets/art/vehicle_stack_poses_1.png": {
+      "method": "15 registered slices projected for the cardinal overhead camera",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/players.png",
+      "generated_by": "tools/art/author_vehicle_stacks.py",
+      "grid": [
+        14,
+        3
+      ],
+      "sha256": "4d579968a9451a5c00402af45247ea63c755b1edb160259d73e6c187cd612025"
+    },
+    "assets/art/vehicle_stack_poses_2.png": {
+      "method": "15 registered slices projected for the cardinal overhead camera",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/players.png",
+      "generated_by": "tools/art/author_vehicle_stacks.py",
+      "grid": [
+        14,
+        3
+      ],
+      "sha256": "10688a29342d5350800d6a26e8f426e06ebfe0f8cada2e6d4c499f00022f5ac8"
+    },
+    "assets/art/vehicle_stack_poses_3.png": {
+      "method": "15 registered slices projected for the cardinal overhead camera",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/players.png",
+      "generated_by": "tools/art/author_vehicle_stacks.py",
+      "grid": [
+        14,
+        3
+      ],
+      "sha256": "e8635e45e269889f2e1731e6443a45fcb30399e932b86aef0903b5f963699b62"
+    },
+    "assets/road/surface_0.png": {
+      "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/terrain.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "35397b5890f0778f87173613013324449a573cc5f20bdf0f13d6697fd23216ed"
+    },
+    "assets/road/surface_1.png": {
+      "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/terrain.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "272e814b8b47dc1882244ee95f7a96d7f76e30cb929f5595d4a5df25c7a4b48c"
+    },
+    "assets/road/surface_2.png": {
+      "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/terrain.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "d04e33a8174563dde66d972e98c1e1f092c6886d316f22a7e597f17b8e87fb01"
+    },
+    "assets/road/surface_3.png": {
+      "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/terrain.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "be4220559872040fb397d385a0d21b96b15a00952c0f7e8dddb37cbf42924e7d"
+    },
+    "assets/road/surface_4.png": {
+      "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/terrain.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "8d9a11a4af3a58a8f00400056d29ac9ed7031d8d4e85c7317d15c4e0824770ff"
+    },
+    "assets/road/surface_5.png": {
+      "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/terrain.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "02f99a9656eb1b71cce0989003d1b44ee1e440a7de5dc75cce92115c707f07a8"
+    },
+    "assets/art/detail_aftermath.png": {
+      "method": "Registered transparent material detail layer for the scene backdrop",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/ui/road_aftermath.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "9b933a05efc95a5b0232f44663ec279cbca409966aa23f1ff76773fcbfa7b445"
+    },
+    "assets/art/detail_cliff.png": {
+      "method": "Registered transparent material detail layer for the scene backdrop",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/cliff.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "e67a0dc996b47564a4140f718f3f1a1f29fa6f0359dcdde75d7691ae359c558f"
+    },
+    "assets/art/detail_garage.png": {
+      "method": "Registered transparent material detail layer for the scene backdrop",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/garage.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "475b0f8c0c99b5e945d04323cafe72d3f2ea3dcc57668409e027867ef6cf7566"
+    },
+    "assets/art/vehicle_turnarounds.png": {
+      "method": "Front, right, rear and left orthographic projections of the 15 registered vehicle slices",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/players.png",
+      "generated_by": "tools/art/author_vehicle_stacks.py",
+      "grid": [
+        4,
+        3
+      ],
+      "sha256": "9711d732efb6bf2418ec410c6b2936c5b935d15a66ff647eadf2aecb536b6cad"
+    },
+    "assets/art/cast_views.png": {
+      "method": "Registered front, left and right angled profiles and a repainted rear view with 10 depth slices",
+      "status": "OYUN_TASLAK",
+      "derived_from": [
+        "assets/art/cast_a.png",
+        "assets/art/cast_b.png"
+      ],
+      "generated_by": "tools/art/author_cast_views.py",
+      "grid": [
+        4,
+        6
+      ],
+      "sha256": "7c5df0bdbd50ffc000b24d6b7301be39fb651a395d1fb64bba5c5c614b108726"
+    },
+    "tools/art/opponent_turnarounds.png": {
+      "method": "Front, right, rear and left profile projections of the gameplay cross-sections",
+      "status": "OYUN_TASLAK",
+      "derived_from": [
+        "assets/art/players.png",
+        "assets/art/enemies.png",
+        "assets/art/robots.png"
+      ],
+      "generated_by": "tools/art/author_world_stacks.py",
+      "grid": [
+        4,
+        7
+      ],
+      "sha256": "b3809af56fb7a9320bbb8630090aa3e52c6504d55adcfa260976bc722f20f38a"
     }
   },
   "generator": "tools/art/build.py",

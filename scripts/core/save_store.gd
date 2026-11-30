@@ -28,7 +28,7 @@ func _init(save_path: String = DEFAULT_PATH, trust_default: float = 50.0) -> voi
 
 
 func defaults() -> Dictionary:
-	return {"version": VERSION, "campaign": Book.defaults(), "vehicle": "roadster", "trust": default_trust, "memory": Garage.default_memory(), "upgrades": {}, "best_score": 0, "settings": {"effects": true, "sound": true, "motion": true, "volume": 0.7, "auto_fire": false, "low_power": false, "bindings": {}, "pad_bindings": {}, "deadzone": 0.35, "vibration": false, "theme": "dark", "font": "system"}}
+	return {"version": VERSION, "campaign": Book.defaults(), "vehicle": "roadster", "trust": default_trust, "memory": Garage.default_memory(), "upgrades": {}, "best_score": 0, "settings": {"camera_mode": -1, "effects": true, "sound": true, "motion": true, "volume": 0.7, "auto_fire": false, "low_power": false, "bindings": {}, "pad_bindings": {}, "deadzone": 0.35, "vibration": false, "theme": "dark", "font": "system"}}
 
 
 func exists() -> bool:
@@ -135,6 +135,11 @@ func sanitize(raw: Dictionary) -> Dictionary:
 	if settings is Dictionary and (settings.get("deadzone") is float or settings.get("deadzone") is int) and is_finite(float(settings["deadzone"])):
 		out["settings"]["deadzone"] = clampf(float(settings["deadzone"]), 0.2, 0.6)
 	if settings is Dictionary:
+		var camera_mode: Variant = settings.get("camera_mode")
+		if (camera_mode is int or camera_mode is float) and is_finite(float(camera_mode)):
+			var direction := int(camera_mode)
+			if float(direction) == float(camera_mode) and direction >= -1 and direction <= 3:
+				out["settings"]["camera_mode"] = direction
 		if settings.get("theme") in ["dark","light","system"]: out["settings"]["theme"]=settings["theme"]
 		if settings.get("font") in ["system","lexend"]: out["settings"]["font"]=settings["font"]
 	var ups: Variant = raw.get("upgrades", {})

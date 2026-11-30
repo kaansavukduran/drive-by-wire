@@ -280,3 +280,11 @@ Godot 4.6.3 native 33/33 takım ve 2.529/2.529 kontrol PASS. Chromium masaüstü
 GitHub `kaansavukduran/drive-by-wire` üzerindeki taban `main` 0.18.0 (`89570b79965b`). Dünya atlası mevcut çizimlerden 110 kareyi kaydeder. Düşman ve NPC araçları, hikâye karakterleri, silahlar, yol nesneleri ve hacimli yol kenarı dekorları atlası paylaşır. Oyuncu araçları iki kat kaynak yoğunluğunda 15 dilimini ve 13 bank pozunu kullanır.
 
 Boss geometrisi 0.18.0’a göre iki eksende 1,19 ile çarpılır. Ön ve arka pozlar ayrı hazırlanır. Atış uyarıları ve mermiler yeni namlu noktalarında buluşur. Çarpışma alanı, hasar, kontroller ve etabın ilerleme sınırı önceki oyun kurallarını izler. Yeniden üretim komutları [sanat rehberinde](ART_BIBLE.md#0190--dünya-sprite-stack-atlası).
+
+## 0.20.0 · Kuş bakışı yönler ve ayrıntılı yollar
+
+Taban GitHub `main` 0.19.0 (`bdf55e142104`). İlk ara sahnenin yarış adımında 390 × 844 Chromium portrede ekranın altına düşen yaklaşık 48 piksel yüksekliğindeki koyu yeşil dolgu, kayan yolun sabit çizim sınırından kaynaklanıyordu. Yol çizimi artık görünümün dünya uzayındaki dört köşesinden hesaplanır. Bütün biyomlar bu çiziciyi kullanır.
+
+Kamera seçimi cihaz kaydına eklendi. Otomatik mod etap yolunda dört kuş bakışı yönü kullanır. Elle seçilen yön çekirdek savaşına da taşınabilir. Oyuncu girdisi kamera dönüşünün tersine eşlenir. Hasar, şerit koordinatları, boss hareketi ve namlu/arka bölme konumları dünya uzayında kalır. Yeni trafik, otomatik dönüş sırasında genişleyen görünümün de gerisinde doğar.
+
+Dört yönlü araç ve dünya atlaslarıyla pafta bağlantıları [sanat rehberinde](ART_BIBLE.md#0200--dört-yön-ve-zemin). Web paketi, bu atlasları üretmeye yarayan eski kaynak resimleri dışarıda bırakır. Oyun kaynakları depoda durur.

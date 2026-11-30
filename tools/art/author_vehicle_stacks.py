@@ -74,7 +74,7 @@ def sections(source, index):
     return frames
 
 
-def project(frames, bank, angle=0):
+def project(frames, bank, angle=0, view=0):
     result = Image.new("RGBA", POSE_CELL)
     offset_x = (POSE_CELL[0] - BODY[0]) // 2
     offset_y = (POSE_CELL[1] - BODY[1]) // 2 + 3 * DENSITY
@@ -85,7 +85,24 @@ def project(frames, bank, angle=0):
         layer.alpha_composite(frame, (offset_x, offset_y))
         if angle:
             layer = layer.rotate(angle, Image.Resampling.NEAREST)
-        result.alpha_composite(layer, (lean, -lift))
+        offset = ((lean, -lift), (-lift, -lean), (-lean, lift), (lift, lean))[view]
+        result.alpha_composite(layer, offset)
+    return result
+
+
+TURNAROUND = (176, 112)
+
+
+def elevated(frames, direction):
+    """Orthographic profile previews using the same 15 physical car slices."""
+    result = Image.new("RGBA", TURNAROUND)
+    side = max(BODY)
+    for z, frame in enumerate(frames):
+        plane = Image.new("RGBA", (side, side))
+        plane.paste(frame, ((side-frame.width)//2, (side-frame.height)//2))
+        face = plane.rotate(180 - 90 * direction, Image.Resampling.NEAREST)
+        plane = face.resize((side, round(side * .40)), Image.Resampling.NEAREST)
+        result.alpha_composite(plane, ((TURNAROUND[0]-plane.width)//2, 40 - round(1.45*z)))
     return result
 
 
@@ -93,14 +110,24 @@ def main():
     sheet = Image.open(ART / "players.png").convert("RGBA")
     layers = Image.new("RGBA", (BODY[0] * SECTION_COUNT, BODY[1] * len(COCKPITS)))
     poses = Image.new("RGBA", (POSE_CELL[0] * (len(BANK_PIXELS) + 1), POSE_CELL[1] * len(COCKPITS)))
+    side_poses = [Image.new("RGBA", poses.size) for _ in range(3)]
+    reference = Image.new("RGBA", (TURNAROUND[0]*4, TURNAROUND[1]*len(COCKPITS)))
     for index in range(len(COCKPITS)):
         source = car_source(sheet, index)
         stack = sections(source, index)
+        for direction in range(4):
+            reference.paste(elevated(stack, direction), (direction * TURNAROUND[0], index * TURNAROUND[1]))
         for z, frame in enumerate(stack):
             layers.paste(frame, (z * BODY[0], index * BODY[1]))
         for column, bank in enumerate(BANK_PIXELS):
-            poses.paste(project(stack, bank), (column * POSE_CELL[0], index * POSE_CELL[1]))
-        poses.paste(project(stack, 0, -32), (len(BANK_PIXELS) * POSE_CELL[0], index * POSE_CELL[1]))
+            origin = (column * POSE_CELL[0], index * POSE_CELL[1])
+            poses.paste(project(stack, bank), origin)
+            for view, atlas in enumerate(side_poses, 1):
+                atlas.paste(project(stack, bank, view=view), origin)
+        preview = (len(BANK_PIXELS) * POSE_CELL[0], index * POSE_CELL[1])
+        poses.paste(project(stack, 0, -32), preview)
+        for view, atlas in enumerate(side_poses, 1):
+            atlas.paste(project(stack, 0, -32, view=view), preview)
     layers.save(Path(__file__).with_name("vehicle_stack_sections.png"), optimize=True)
     poses_path = ART / "vehicle_stack_poses.png"
     poses.save(poses_path, optimize=True)
@@ -113,6 +140,27 @@ def main():
     records = json.loads(provenance.read_text())
     for path in [poses_path, Path(__file__).with_name("vehicle_stack_sections.png")]:
         records["files"][path.relative_to(ROOT).as_posix()]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    for view, atlas in enumerate(side_poses, 1):
+        output = ART / f"vehicle_stack_poses_{view}.png"
+        atlas.save(output, optimize=True)
+        records["files"][output.relative_to(ROOT).as_posix()] = {
+            "method": "15 registered slices projected for the cardinal overhead camera",
+            "status": "GAME_ASSET",
+            "derived_from": "assets/art/players.png",
+            "generated_by": "tools/art/author_vehicle_stacks.py",
+            "grid": [14, 3],
+            "sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
+        }
+    output = ART / "vehicle_turnarounds.png"
+    reference.save(output, optimize=True)
+    records["files"][output.relative_to(ROOT).as_posix()] = {
+        "method": "Front, right, rear and left orthographic projections of the 15 registered vehicle slices",
+        "status": "GAME_ASSET",
+        "derived_from": "assets/art/players.png",
+        "generated_by": "tools/art/author_vehicle_stacks.py",
+        "grid": [4, 3],
+        "sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
+    }
     provenance.write_text(json.dumps(records, indent=2, ensure_ascii=False) + "\n")
 
 

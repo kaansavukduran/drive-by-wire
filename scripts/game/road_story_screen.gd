@@ -20,6 +20,7 @@ const Sounds=preload("res://scripts/game/sounds.gd")
 const Sheets=preload("res://scripts/game/sheets.gd")
 const QA=preload("res://scripts/game/qa_snapshot.gd")
 const VisualArt=preload("res://scripts/game/visual_art.gd")
+const Surface=preload("res://scripts/game/road_surface.gd")
 const Stacks=preload("res://scripts/game/world_stacks.gd")
 const Art=preload("res://scripts/game/story_cast_art.gd")
 const CRASH=preload("res://assets/sprites/emre_trap.png")
@@ -61,7 +62,6 @@ var reading_offset:=0
 var stage_rect:=Rect2()
 var sounds: Node
 var sheets:=Sheets.new()
-var car_texture: Texture2D
 var layout_ready:=false
 var last_portrait:=false
 var cast_stage: Node2D
@@ -71,7 +71,7 @@ var step_time:=0.0
 func _ready() -> void:
  material=VisualArt.material()
  Engine.time_scale=1
- save=store.load_data();car_texture=Vehicles.texture_for(save.get("vehicle"))
+ save=store.load_data()
  campaign=Book.sanitize(Session.campaign_state if not Session.campaign_state.is_empty() else save["campaign"])
  if campaign["phase"]!="interlude":
   get_tree().call_deferred("change_scene_to_file","res://scenes/journey.tscn");return
@@ -320,7 +320,7 @@ func _draw() -> void:
   # portrait, but supports and every planted actor use the same visible plane.
   var bg_scale:=maxf(v.x/1536.0,floor_y.y/777.0)
   var bg_x:=v.x-1536*bg_scale if v.y>v.x else (v.x-1536*bg_scale)/2
-  draw_texture_rect(Art.BACKGROUND,Rect2(Vector2(bg_x,floor_y.y-777*bg_scale),Vector2(1536,1024)*bg_scale),false)
+  VisualArt.backdrop(self,"aftermath",Art.BACKGROUND,Rect2(Vector2(bg_x,floor_y.y-777*bg_scale),Vector2(1536,1024)*bg_scale))
   draw_set_transform_matrix(projection)
   draw_ellipse_shadow(Vector2(240,249),Vector2(48,5))
   draw_ellipse_shadow(Vector2(347,252),Vector2(100,6))
@@ -330,8 +330,7 @@ func _draw() -> void:
   var origin:=stage_rect.get_center()-Vector2(320,176)*zoom
   draw_set_transform(origin,0,Vector2.ONE*zoom)
   var positions:=actor_positions()
-  draw_rect(Rect2(90,-300,460,1100),Color("1c3835"))
-  VisualArt.road(self,2,road_time,520)
+  Surface.draw(self,2,road_time,Rect2(-origin/zoom,v/zoom))
   _draw_car(positions[0],false);_draw_car(positions[1],true)
   if chapter["step"]=="trap":
    if effects:
@@ -377,7 +376,7 @@ func _sync_cliff_pose() -> void:
 func _draw_cliff() -> void:
  var pose:=cliff_pose
  draw_set_transform_matrix(_cliff_projection())
- draw_texture_rect(VisualArt.texture("cliff"),Rect2(0,0,640,360),false)
+ VisualArt.backdrop(self,"cliff",VisualArt.texture("cliff"),Rect2(0,0,640,360))
  if pose["wrecked"]:Stacks.at(self,"cliff_cars",Vehicles.index(save.get("vehicle"))+1,pose["aion_car"],Vector2(48,74))
  else:VisualArt.vehicle_at(self,Vehicles.index(save.get("vehicle")),pose["aion_car"])
  draw_set_transform_matrix(_cliff_projection()*Transform2D(PI/2,pose["kurt_car"]))

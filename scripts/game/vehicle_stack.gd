@@ -8,6 +8,7 @@ const PREVIEW := 13
 const MAX_BANK := 0.10
 
 static func configure(sprite: Sprite2D, index: int, zoom: float = 1.0, preview: bool = false) -> void:
+	sprite.set_meta("camera_view", 0)
 	sprite.texture = Art.texture("vehicle_stack")
 	sprite.region_enabled = true
 	sprite.region_filter_clip_enabled = true
@@ -24,3 +25,10 @@ static func set_bank(sprite: Sprite2D, bank: float) -> void:
 	if frame.position.x != column * CELL.x:
 		frame.position.x = column * CELL.x
 		sprite.region_rect = frame
+
+
+static func set_view(sprite: Sprite2D, view: int) -> void:
+	if int(sprite.get_meta("camera_view", 0)) == view:
+		return
+	sprite.set_meta("camera_view", view)
+	sprite.texture = Art.texture("vehicle_stack") if view == 0 else load("res://assets/art/vehicle_stack_poses_%d.png" % view)

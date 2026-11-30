@@ -12,7 +12,7 @@ static func _ellipse(canvas: CanvasItem, center: Vector2, radii: Vector2, color:
 		pts.append(center + Vector2(cos(a) * radii.x, sin(a) * radii.y))
 	canvas.draw_colored_polygon(pts, color)
 
-static func draw_encounter(canvas: CanvasItem, boss: RefCounted, motion: bool, clip_top: float) -> void:
+static func draw_encounter(canvas: CanvasItem, boss: RefCounted, motion: bool, clip_top: float, view: int = 0) -> void:
 	var scale_factor: float = boss.visual_scale()
 	var position: Vector2 = boss.position
 	var offset := Vector2.ZERO
@@ -28,14 +28,14 @@ static func draw_encounter(canvas: CanvasItem, boss: RefCounted, motion: bool, c
 	var tint := Color(1.3,1.3,1.3) if boss.flash>0 else Color.WHITE
 	if box.end.y<=clip_top:
 		return
-	var source := Stacks.region("boss_rear" if boss.rear else "boss",boss.stage*7+frame)
+	var source := Stacks.region("boss_rear" if boss.rear else "boss",boss.stage*7+frame,view)
 	if box.position.y<clip_top:
 		var hidden := clip_top-box.position.y
 		source.position.y+=source.size.y*hidden/box.size.y
 		source.size.y*=1.0-hidden/box.size.y
 		box.position.y=clip_top
 		box.size.y-=hidden
-	canvas.draw_texture_rect_region(Stacks.texture(),box,source,tint)
+	canvas.draw_texture_rect_region(Stacks.texture(view),box,source,tint)
 	if boss.vulnerable():
 		canvas.draw_arc(position,12.0*scale_factor,0,TAU,16,Color("8cf0d3"),1.5)
 	elif boss.warning_left>0:

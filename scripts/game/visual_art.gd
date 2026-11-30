@@ -4,6 +4,7 @@ const Stacks := preload("res://scripts/game/world_stacks.gd")
 const STANDING_IDS := ["aion","kurt","kuzu","omer","emre","eren"]
 const PATH := "res://data/visual_art.json"
 const PATHS := {
+ "cast_views":"res://assets/art/cast_views.png",
  "boss_frames":"res://assets/art/boss_0170.png",
  "aion_cliff":"res://assets/art/aion_cliff_0170.png",
  "cliff":"res://assets/art/cliff.png",
@@ -22,6 +23,7 @@ const PATHS := {
  "gadgets":"res://assets/art/gadgets.png",
  "weapons":"res://assets/art/weapons.png"}
 static var _textures: Dictionary={}
+static var _backdrops: Dictionary={}
 static func texture(name: String) -> Texture2D:
  if not _textures.has(name):_textures[name]=load(PATHS[name])
  return _textures[name]
@@ -53,24 +55,17 @@ static func portrait(canvas: CanvasItem,who: String,box: Rect2) -> void:
  var ratio:=minf(box.size.x/rect.size.x,box.size.y/rect.size.y)
  var size:=rect.size*ratio
  canvas.draw_texture_rect_region(texture(s["sheet"]),Rect2(box.get_center()-size/2,size),rect)
-static func standing(sprite: Sprite2D,who: String) -> void:
- var s:=cast_spec(who);var frame:=region(s["sheet"],int(s["index"]))
- Stacks.configure(sprite)
- var stacked:=Stacks.region("garage_cast",STANDING_IDS.find(who))
- Stacks.place(sprite,stacked,Vector2(s["foot"][0],s["foot"][1]),frame.size,minf(72.0/frame.size.x,64.0/frame.size.y))
+static func standing(sprite: Sprite2D,who: String,view: int=0) -> void:
+ var cell:=Vector2(128,128)
+ var frame:=Rect2(Vector2(view,STANDING_IDS.find(who))*cell,cell)
+ Stacks.configure(sprite,texture("cast_views"))
+ Stacks.place(sprite,frame,Vector2(64,120),cell,0.50)
  sprite.material=material()
 static func vehicle_at(canvas: CanvasItem,index: int,pivot: Vector2,tint: Color=Color.WHITE) -> void:
  Stacks.at(canvas,"traffic",index,pivot,Vector2(48,74),tint)
 static func explosion(canvas: CanvasItem,pivot: Vector2,time: float,size: float=80) -> void:
  at(canvas,"fx",clampi(int(time*10),0,5),pivot,Vector2.ONE*size)
-static func road(canvas: CanvasItem,kind: int,scroll: float,height: float=360) -> void:
- var source:=region("terrain",clampi(kind,0,5))
- # Register asphalt edges and both lane dividers to the existing world road.
- var from_x: Array=data()["road_source_x"]
- var to_x: Array=[0,192,288,352,448,640]
- var y:=fposmod(scroll,640.0)-640
- while y<height:
-  for i in 5:
-   var src:=Rect2(source.position+Vector2(from_x[i],2),Vector2(from_x[i+1]-from_x[i],source.size.y-4))
-   canvas.draw_texture_rect_region(texture("terrain"),Rect2(to_x[i],y,to_x[i+1]-to_x[i],640),src)
-  y+=640
+static func backdrop(canvas: CanvasItem, name: String, base: Texture2D, box: Rect2) -> void:
+ if not _backdrops.has(name):_backdrops[name]=load("res://assets/art/detail_%s.png"%name)
+ canvas.draw_texture_rect(base,box,false)
+ canvas.draw_texture_rect(_backdrops[name],box,false)

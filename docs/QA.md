@@ -1,5 +1,12 @@
 # Drive-By Wire · QA
 
+## 0.20.0 · Yönlü kamera ve zemin
+
+- İlk ara sahnenin yarış adımı 390 × 844 Chromium portrede yeniden üretildi. Baseline ekran görüntüsünde `#1c3835` dolgunun 17.904 pikseli, eşdeğer aday görüntüsünde 0 pikseli ölçüldü. `browser_linear.cjs` aynı adımı tekrar denetler.
+- `test_road_presentation.gd` tüm ana yönlerde ekran yönüne göre sürüşü, şerit sınırlarını ve dokunmatik Açı düğmesinin Mola’dan ayrılığını ölçer. `browser_road_camera.cjs` gerçek galeri ve sürüş girişini, dört elle seçilen açıyı ve yeniden açılışta seçim kaydını kullanır.
+- Web PCK 41,6 MB. Geliştirme sırasında paketlenen eski kaynak resimlerin çıkarılması, aynı yeni içerikli ilk paketten yaklaşık 12,7 MB tasarruf sağladı.
+- Fiziksel cihaz ve gerçek kullanıcı değerlendirmesi NOT TESTED.
+
 ## 0.19.0 · Dünya sprite stack
 
 | Kontrol | Sonuç | Kanıt |

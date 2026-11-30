@@ -1,4 +1,6 @@
 extends Node2D
+const Surface := preload("res://scripts/game/road_surface.gd")
+const RoadCamera := preload("res://scripts/game/road_camera.gd")
 const Stacks=preload("res://scripts/game/world_stacks.gd")
 const Art=preload("res://scripts/game/visual_art.gd")
 const Reader := preload("res://scripts/game/text_reader.gd")
@@ -176,6 +178,9 @@ var road_touch_rect := Rect2()
 var mouse_fire := false
 var mouse_mine := false
 var world_origin := Vector2.ZERO
+var world_zoom := 1.0
+var road_camera := RoadCamera.new()
+var camera_button: Button
 var ui_layer: CanvasLayer
 var ui_panels: Array[Panel] = []
 var base_rects: Dictionary = {}
@@ -207,6 +212,7 @@ func _ready() -> void:
 	var base_balance := DataLoader.load_json(DataLoader.BALANCE_PATH)
 	store = SaveStore.new()
 	save = store.load_data()
+	road_camera.mode = int(save["settings"]["camera_mode"])
 	journey = Journey.new(Session.next_route)
 	if Session.story_mode:
 		campaign=Book.sanitize(Session.campaign_state if not Session.campaign_state.is_empty() else save["campaign"])
@@ -370,6 +376,9 @@ func _build_ui() -> void:
 	toast.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 	pause_button = _control_button(ui, Rect2(466, 292, 156, 42), "Mola · Esc", func(): _set_paused(true))
 	pause_button.focus_mode = Control.FOCUS_NONE
+	camera_button = _control_button(ui, Rect2(), road_camera.label(), _cycle_camera)
+	camera_button.focus_mode = Control.FOCUS_NONE
+	camera_button.tooltip_text = "Kuş bakışı yönü · V / sağ çubuğa bas"
 	_build_pause(ui)
 	_build_touch(ui)
 	_build_journal(ui)
@@ -630,7 +639,7 @@ func _input(event: InputEvent) -> void:
 		if not event.pressed:
 			if event.button_index==MOUSE_BUTTON_LEFT: mouse_fire=false
 			elif event.button_index==MOUSE_BUTTON_RIGHT: mouse_mine=false
-		elif event.pressed and road_touch_rect.has_point(event.position):
+		elif event.pressed and road_touch_rect.has_point(event.position) and not camera_button.get_global_rect().has_point(event.position) and not pause_button.get_global_rect().has_point(event.position):
 			if event.button_index==MOUSE_BUTTON_LEFT:
 				mouse_fire=true
 				_fire({})
@@ -644,6 +653,31 @@ func _input(event: InputEvent) -> void:
 			_direct_action(action)
 			get_viewport().set_input_as_handled()
 			return
+	if event.is_pressed() and not event.is_echo() and ((event is InputEventKey and event.physical_keycode == KEY_V) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_RIGHT_STICK)):
+		_cycle_camera()
+		get_viewport().set_input_as_handled()
+
+
+func _cycle_camera() -> void:
+	road_camera.advance_mode()
+	save["settings"]["camera_mode"] = road_camera.mode
+	store.save_data(save)
+	camera_button.text = road_camera.label()
+	queue_redraw()
+
+
+func _update_camera(delta: float) -> void:
+	var stage := int(campaign.get("stage", 0))
+	road_camera.update(distance, stage, Session.story_mode, motion_enabled, delta)
+	transform = road_camera.projection(get_viewport_rect().size, world_origin, world_zoom, rear_framing_y, _camera_offset())
+	if road_camera.blend > 0.0:
+		var projected := transform * Rect2(192, 28, 256, 398)
+		road_touch_rect = projected.intersection(get_viewport_rect())
+	elif was_portrait:
+		var view := get_viewport_rect().size
+		road_touch_rect = Rect2(12, 80, view.x-24, maxf(220.0,view.y-230))
+	else:
+		road_touch_rect = Rect2(world_origin+Vector2(192,12),Vector2(256,336))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -938,12 +972,14 @@ func _fire(target: Variant) -> void:
 # ---------------------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	if not paused:
+		_update_camera(delta)
 	qa_clock+=delta
 	if qa_clock>=0.2 and QA.active():
 		qa_clock=0
 		var targets := {}
 		for action in touch_by_action: targets[action]=QA.rect(touch_by_action[action])
-		QA.publish("run",{"view":[get_viewport_rect().size.x,get_viewport_rect().size.y],"chapter":campaign.get("stage",-1),"hp":hp,"kills":kills,"collected":arcade.collected,"finish":_cfg("arcade.finish_distance",1200),"warnings":_enemy_warnings().map(func(w): return {"kind":w["kind"],"lane":w["lane"],"progress":w["progress"],"origin":[w["origin"].x,w["origin"].y],"target":[w["target"].x,w["target"].y]}),"traffic":enemies.map(func(e): return {"id":e["id"],"spawn_y":e["spawn_y"],"type":e["type"],"state":e["state"],"t":e["t"],"hatch":e.get("hatch_open",0),"x":e["pos"].x,"y":e["pos"].y,"lane":e["lane"]}),"hazards":obstacles.map(func(o): return {"x":o["pos"].x,"y":o["pos"].y,"kind":o["kind"],"source_id":o.get("source_id",-1)}),"shield":shield_left,"bonds":campaign.get("bonds",{}),"pickup_targets":pickups.map(func(p): return {"lane":_lane_of(p["pos"].x),"y":p["pos"].y}),"radio_ui":_radio_snapshot(),"result_focus":result_buttons.find(get_viewport().gui_get_focus_owner()),"support":comfort_cooldown,"pulse_count":comfort_count,"mine_held":_held("drive_mine"),"result":result_buttons.map(func(b): return QA.rect(b)),"ending_text":end_panel.text if over else "","lane":lane,"player":[car_x,car_y],"sprite":[car.position.x,car.position.y],"hitbox":[_player_rect().position.x,_player_rect().position.y,_player_rect().size.x,_player_rect().size.y],"vehicle_anim":vehicle_motion.snapshot(),"vehicle_stack":{"frame":int(car.region_rect.position.x/car.region_rect.size.x),"row":int(car.region_rect.position.y/car.region_rect.size.y)},"joystick":QA.rect(joystick),"stick":[joystick.value.x,joystick.value.y],"paused":paused,"over":over,"fire":_held("drive_fire"),"boost":boosting,"distance":distance,"speed":speed,"energy":energy,"road":[road_touch_rect.position.x,road_touch_rect.position.y,road_touch_rect.size.x,road_touch_rect.size.y],"actions":targets,"pause":QA.rect(pause_button),"journal":journal_panel.visible,"touch":touch_enabled,"portrait_hud":({"health":QA.rect(hud),"meters":QA.rect(distance_caption),"hp_bar":QA.rect(hp_bar),"score":QA.rect(score_label)} if was_portrait else {}),"route":journey.route,"mines":-1,"mine_cooldown":mine_cooldown,"mine_reload":_mine_reload(),"mine_drops":mine_drops,"active_mines":mines.map(func(m): return [m["pos"].x,m["pos"].y]),"dodge":dodge_cooldown,"settings":settings_panel.visible,"settings_ui":QA.settings(settings_panel),"settings_rect":QA.rect(settings_panel),"settings_back":QA.rect(settings_panel.back),"pause_menu":pause_panel.get_child(0).get_children().filter(func(child): return child is Button).map(func(child): return QA.rect(child)),"journal_rect":QA.rect(journal_panel),"journal_reader":journal_reader.snapshot(),"biome":Biomes.NAMES[maxi(0,biome_index)],"hp_rect":QA.rect(hp_bar),"health_panel_visible":ui_panels[0].visible,"toast_box":toast.get_theme_stylebox("normal") is not StyleBoxEmpty,"camera_bottom":(get_viewport_rect().size.y-world_origin.y)/scale.y,"boss":boss.snapshot(),"music":sounds.music_snapshot(),"journal_back":QA.rect(journal_panel.get_child(0).get_child(2))})
+		QA.publish("run",{"view":[get_viewport_rect().size.x,get_viewport_rect().size.y],"chapter":campaign.get("stage",-1),"hp":hp,"kills":kills,"collected":arcade.collected,"finish":_cfg("arcade.finish_distance",1200),"warnings":_enemy_warnings().map(func(w): return {"kind":w["kind"],"lane":w["lane"],"progress":w["progress"],"origin":[w["origin"].x,w["origin"].y],"target":[w["target"].x,w["target"].y]}),"traffic":enemies.map(func(e): return {"id":e["id"],"spawn_y":e["spawn_y"],"type":e["type"],"state":e["state"],"t":e["t"],"hatch":e.get("hatch_open",0),"x":e["pos"].x,"y":e["pos"].y,"lane":e["lane"]}),"hazards":obstacles.map(func(o): return {"x":o["pos"].x,"y":o["pos"].y,"kind":o["kind"],"source_id":o.get("source_id",-1)}),"shield":shield_left,"bonds":campaign.get("bonds",{}),"pickup_targets":pickups.map(func(p): return {"lane":_lane_of(p["pos"].x),"y":p["pos"].y}),"radio_ui":_radio_snapshot(),"result_focus":result_buttons.find(get_viewport().gui_get_focus_owner()),"support":comfort_cooldown,"pulse_count":comfort_count,"mine_held":_held("drive_mine"),"result":result_buttons.map(func(b): return QA.rect(b)),"ending_text":end_panel.text if over else "","lane":lane,"player":[car_x,car_y],"sprite":[car.position.x,car.position.y],"hitbox":[_player_rect().position.x,_player_rect().position.y,_player_rect().size.x,_player_rect().size.y],"vehicle_anim":vehicle_motion.snapshot(),"vehicle_stack":{"frame":int(car.region_rect.position.x/car.region_rect.size.x),"row":int(car.region_rect.position.y/car.region_rect.size.y)},"joystick":QA.rect(joystick),"stick":[joystick.value.x,joystick.value.y],"paused":paused,"over":over,"fire":_held("drive_fire"),"boost":boosting,"distance":distance,"speed":speed,"energy":energy,"road":[road_touch_rect.position.x,road_touch_rect.position.y,road_touch_rect.size.x,road_touch_rect.size.y],"actions":targets,"pause":QA.rect(pause_button),"journal":journal_panel.visible,"touch":touch_enabled,"portrait_hud":({"health":QA.rect(hud),"meters":QA.rect(distance_caption),"hp_bar":QA.rect(hp_bar),"score":QA.rect(score_label)} if was_portrait else {}),"route":journey.route,"mines":-1,"mine_cooldown":mine_cooldown,"mine_reload":_mine_reload(),"mine_drops":mine_drops,"active_mines":mines.map(func(m): return [m["pos"].x,m["pos"].y]),"dodge":dodge_cooldown,"settings":settings_panel.visible,"settings_ui":QA.settings(settings_panel),"settings_rect":QA.rect(settings_panel),"settings_back":QA.rect(settings_panel.back),"pause_menu":pause_panel.get_child(0).get_children().filter(func(child): return child is Button).map(func(child): return QA.rect(child)),"journal_rect":QA.rect(journal_panel),"journal_reader":journal_reader.snapshot(),"biome":Biomes.NAMES[maxi(0,biome_index)],"hp_rect":QA.rect(hp_bar),"health_panel_visible":ui_panels[0].visible,"toast_box":toast.get_theme_stylebox("normal") is not StyleBoxEmpty,"camera_bottom":_camera_bounds().end.y,"camera":{"mode":road_camera.mode,"direction":road_camera.heading,"angle":road_camera.angle,"button":QA.rect(camera_button)},"boss":boss.snapshot(),"music":sounds.music_snapshot(),"journal_back":QA.rect(journal_panel.get_child(0).get_child(2))})
 	metrics_clock += delta
 	if OS.has_feature("web") and metrics_clock > 5.0:
 		metrics_clock = 0.0
@@ -1020,7 +1056,7 @@ func _move_player(delta: float) -> void:
 	var axis := Vector2(Input.get_action_strength("drive_right")-Input.get_action_strength("drive_left"),Input.get_action_strength("drive_down")-Input.get_action_strength("drive_up"))
 	if is_instance_valid(joystick) and joystick.enabled and joystick.value.length()>0.0:
 		axis=joystick.value
-	axis=axis.limit_length(1.0) if not box.visible else Vector2.ZERO
+	axis=axis.limit_length(1.0).rotated(-road_camera.angle) if not box.visible else Vector2.ZERO
 	if axis.length()>0.01:
 		lane_target=NAN
 		last_drive=axis.normalized()
@@ -1167,9 +1203,12 @@ func _spawn(delta: float) -> void:
 
 
 func _traffic_spawn_y(kind: String) -> float:
-	var top: float=(0-world_origin.y)/maxf(.01,scale.y)
-	var bottom: float=(get_viewport_rect().size.y-world_origin.y)/maxf(.01,scale.y)
-	return minf(-120,top-150) if kind=="truck" else maxf(H+120,bottom+150)
+	var visible := _camera_bounds()
+	if road_camera.turn_imminent(distance,Session.story_mode):
+		# A corner reveals a diagonal of the viewport before the next scan.
+		var reach := road_camera.turn_reach(get_viewport_rect().size,world_origin,world_zoom,rear_framing_y)
+		visible = visible.expand(Vector2(W/2.0,224.0-reach)).expand(Vector2(W/2.0,224.0+reach))
+	return minf(-120,visible.position.y-150) if kind=="truck" else maxf(H+120,visible.end.y+150)
 
 
 func _update_pickups(delta: float) -> void:
@@ -1601,6 +1640,7 @@ func _animate(delta: float) -> void:
 			a = ANIMS["drive"]
 	_configure_car_visual()
 	vehicle_motion.step(delta, drive_velocity, name, hp, max_hp, mine_cooldown, over, motion_enabled, save.get("vehicle"))
+	VehicleStack.set_view(car,road_camera.view_index())
 	vehicle_motion.apply_to_sprite(car, VehicleStack.WORLD_SCALE, invulnerable, game_time, over, dodge_left, motion_enabled)
 
 
@@ -1663,9 +1703,13 @@ func _enemy_warnings() -> Array[Dictionary]:
 	return warnings
 
 
+func _camera_bounds() -> Rect2:
+	return RoadCamera.bounds(transform,get_viewport_rect().size)
+
+
 func _draw() -> void:
-	position = world_origin + _camera_offset() + Vector2(0,rear_framing_y*scale.y)
-	Art.road(self,maxi(0,biome_index),road_scroll,H-rear_framing_y)
+	var coverage := _camera_bounds()
+	Surface.draw(self,maxi(0,biome_index),road_scroll,coverage.grow(2))
 	Biomes.draw(self,maxi(0,biome_index),distance*9,motion_enabled,effects_enabled and motion_enabled)
 	_draw_roadside_props()
 	for pickup in pickups:
@@ -1693,13 +1737,13 @@ func _draw() -> void:
 	for e in enemies:
 		_draw_enemy_sprite(e)
 	if boss.active or boss_fall_left>0.0:
-		var visible_bottom := (get_viewport_rect().size.y-position.y)/scale.y
-		var visible_top := -position.y/scale.y
-		if Rect2(0,visible_top,W,visible_bottom-visible_top).intersects(boss.visual_rect().grow(12)):
-			var clip_top := (story_caption.get_global_rect().end.y+4.0-position.y)/scale.y
-			if was_portrait and bubble.visible:
-				clip_top = maxf(clip_top,(ui_panels[1].get_global_rect().end.y+4.0-position.y)/scale.y)
-			BossArt.draw_encounter(self,boss,motion_enabled,clip_top)
+		if coverage.intersects(boss.visual_rect().grow(12)):
+			var clip_top := -INF
+			if absf(angle_difference(road_camera.angle,0)) < .01:
+				clip_top = to_local(Vector2(0,story_caption.get_global_rect().end.y+4)).y
+				if was_portrait and bubble.visible:
+					clip_top = maxf(clip_top,to_local(Vector2(0,ui_panels[1].get_global_rect().end.y+4)).y)
+			BossArt.draw_encounter(self,boss,motion_enabled,clip_top,road_camera.view_index())
 	for b in bullets:
 		Stacks.at(self,"weapons",1,b["pos"],Vector2(12,22))
 	for b in enemy_bullets:
@@ -1730,8 +1774,8 @@ func _draw_enemy_sprite(e: Dictionary) -> void:
 	var dimensions: Vector2={"rammer":Vector2(48,68),"pickup":Vector2(48,72),"truck":Vector2(56,108)}[kind]
 	var p: Vector2=e["pos"]
 	var tint:=Color(1.4,1.4,1.4) if float(e["flash"])>0 else Color.WHITE
-	if kind=="truck":TruckHatch.draw(self,p,float(e.get("hatch_open",0)),str(e.get("drop_kind","crate")),str(e["state"])=="windup",tint)
-	else:Stacks.at(self,"enemies",index+(3 if str(e["state"])=="attack" else 0),p,dimensions,tint)
+	if kind=="truck":TruckHatch.draw(self,p,float(e.get("hatch_open",0)),str(e.get("drop_kind","crate")),str(e["state"])=="windup",tint,road_camera.view_index())
+	else:Stacks.at(self,"enemies",index+(3 if str(e["state"])=="attack" else 0),p,dimensions,tint,road_camera.view_index())
 	if kind=="pickup":
 		var tp:=p+Vector2(0,12)
 		var aim: Vector2=e.get("aim",Vector2(car_x,car_y)) if str(e["state"]) in ["windup","attack"] else Vector2(car_x,car_y)
@@ -1811,7 +1855,7 @@ func _draw_effect_sprite(fx: Dictionary) -> void:
 	elif kind.begins_with("wreck_"):
 		if t<0.35:
 			var index: int={"rammer":0,"pickup":1,"truck":2}.get(kind.substr(6),0)
-			Stacks.at(self,"wrecks",index,p,Vector2(48,74),Color(.5,.5,.5,1-t/.35))
+			Stacks.at(self,"wrecks",index,p,Vector2(48,74),Color(.5,.5,.5,1-t/.35),road_camera.view_index())
 		if t<.6:Art.explosion(self,p,t,80)
 	elif kind == "near_miss":
 		if t < sheets.anim_length("near_miss", "streak"):
@@ -1948,6 +1992,7 @@ func _sync_touch() -> void:
 		joystick.visible=show_controls
 		if not show_controls: joystick.reset()
 	if is_instance_valid(touch_hint): touch_hint.visible=show_controls and (was_portrait or toast_left<=0)
+	if is_instance_valid(camera_button): camera_button.visible=not paused and not over and not box.visible
 
 
 func _place(control: Control, rect: Rect2) -> void:
@@ -1981,11 +2026,13 @@ func _layout() -> void:
 	_place(hp_bar,Rect2(12,25,minf(180,view.x-100),10))
 	_place(score_label,Rect2(12,44,176,16));_place(distance_caption,Rect2(12,66,176,16))
 	_place(pause_button,Rect2(view.x-76,8,64,44));pause_button.text="Mola"
+	_place(camera_button,Rect2(view.x-150,8,68,44))
 	_place(route_bar,Rect2(view.x/2-92,4,184,4));route_bar.visible=boss.active
 	_place(story_caption,Rect2(view.x/2-112,6,224,46))
 	_place(toast,Rect2(12,94 if touch_enabled else 182,172,100))
 	var radio_box:=Rect2(view.x-184,66,176,112)
 	if portrait:
+		_place(hp_bar,Rect2(12,25,minf(150,view.x-168),10))
 		_place(score_label,Rect2(12,42,72,18))
 		_place(distance_caption,Rect2(94,42,view.x-106,18))
 		_place(route_bar,Rect2(12,68,view.x-24,5))
@@ -1994,7 +2041,7 @@ func _layout() -> void:
 		radio_box=Rect2(8,116,view.x-16,74)
 		var play_height:=maxf(220,view.y-230)
 		var zoom:=minf(play_height/360.0,(view.x-24)/224.0)
-		scale=Vector2.ONE*zoom;world_origin=Vector2(view.x/2-320*zoom,80)
+		world_zoom=zoom;world_origin=Vector2(view.x/2-320*zoom,80)
 		road_touch_rect=Rect2(12,80,view.x-24,play_height)
 		joystick.fit(Rect2(10,view.y-144,124,124))
 		var bw:=minf(94,(view.x-156)/2)
@@ -2004,7 +2051,7 @@ func _layout() -> void:
 		_place(end_panel,Rect2(12,174,view.x-24,view.y-254))
 		_place(box,Rect2(12,view.y-56,view.x-24,40))
 	else:
-		scale=Vector2.ONE;world_origin=offset
+		world_zoom=1.0;world_origin=offset
 		road_touch_rect=Rect2(offset+Vector2(192,12),Vector2(256,336))
 		joystick.fit(Rect2(10,view.y-138,124,124))
 		touch_by_action["drive_fire"].fit(Rect2(view.x-164,view.y-74,72,60))
@@ -2028,7 +2075,7 @@ func _layout() -> void:
 	var column:=pause_panel.get_child(0)
 	for child in column.get_children():
 		if child is BaseButton:child.custom_minimum_size.y=44 if portrait else 36
-	position=world_origin
+	_update_camera(0.0)
 	queue_redraw()
 	if not result_buttons.is_empty():
 		for i in result_buttons.size():_place(result_buttons[i],Rect2(Vector2(12+i*(view.x/2),view.y-64),Vector2(view.x/2-24,48)) if portrait else Rect2(offset+Vector2(166+i*160,300),Vector2(148,44)))

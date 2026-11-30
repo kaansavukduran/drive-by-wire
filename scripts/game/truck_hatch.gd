@@ -27,9 +27,9 @@ static func leaves(amount: float) -> Array:
   out.append({"hinge":hinge,"free":free,"corners":PackedVector2Array([hinge-Vector2(0,HEIGHT),free-Vector2(0,HEIGHT),free,hinge])})
  return out
 
-static func draw(canvas: CanvasItem,pivot: Vector2,amount: float,cargo: String,loaded: bool,tint: Color) -> void:
+static func draw(canvas: CanvasItem,pivot: Vector2,amount: float,cargo: String,loaded: bool,tint: Color,view: int=0) -> void:
  # The same source pixels always supply cab, roof, wheels and lights.
- Stacks.at(canvas,"enemies",2,pivot,Vector2(56,108),tint)
+ Stacks.at(canvas,"enemies",2,pivot,Vector2(56,108),tint,view)
  var mouth:=Rect2(pivot+LEFT-Vector2(0,HEIGHT),Vector2(RIGHT.x-LEFT.x,HEIGHT))
  canvas.draw_rect(mouth,Color("141a20"))
  if loaded and amount>0:

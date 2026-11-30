@@ -44,9 +44,9 @@ def cell(sheet, index):
     )
 
 
-def bake(source, profile, *, preserve_outline=False):
-    """Composite occupied cross-sections, from dark underframe to illuminated top."""
-    count, rise, lean, inset = PROFILES[profile]
+def cross_sections(source, profile):
+    """Yield occupied horizontal slices with their own material and side shading."""
+    count, _, _, inset = PROFILES[profile]
     mask = source.getchannel("A").point(lambda alpha: 255 if alpha >= 240 else 0)
     source.putalpha(mask)
     edges = [mask]
@@ -59,7 +59,7 @@ def bake(source, profile, *, preserve_outline=False):
     boundaries = [edge.load() for edge in edges]
     bounds = mask.getbbox()
     if not bounds:
-        return Image.new("RGBA", source.size)
+        return
     x0, y0, x1, y1 = bounds
     for y in range(y0, y1):
         for x in range(x0, x1):
@@ -75,7 +75,6 @@ def bake(source, profile, *, preserve_outline=False):
                 height = .40 + .36 * edge + .24 * (1 - (y-y0)/(y1-y0))
             height_pixels[x, y] = round(height * (count - 1))
 
-    result = Image.new("RGBA", source.size)
     for z in range(count):
         occupied = ImageChops.multiply(mask, heights.point(lambda top: 255 if top >= z else 0))
         if not occupied.getbbox():
@@ -84,8 +83,20 @@ def bake(source, profile, *, preserve_outline=False):
         shade = .42 + .38 * z / (count - 1)
         section = Image.composite(source, source.point([round(c * shade) for c in range(256)] * 4), top)
         section.putalpha(occupied)
-        result.alpha_composite(section, (round(lean*z/(count-1)), -round(rise*z/(count-1))))
+        yield z, section
+
+
+def bake(source, profile, *, preserve_outline=False, view=0):
+    """Project depth toward the top of the current overhead camera."""
+    count, rise, lean, _ = PROFILES[profile]
+    # Express screen-up depth in lane space so the camera's turn shows
+    # different sidewalls while preserving the ground rectangle.
+    offset_x, offset_y = ((lean, -rise), (-rise, -lean), (-lean, rise), (rise, lean))[view]
+    result = Image.new("RGBA", source.size)
+    for z, section in cross_sections(source, profile):
+        result.alpha_composite(section, (round(offset_x*z/(count-1)), round(offset_y*z/(count-1))))
     if preserve_outline:
+        mask = source.getchannel("A")
         result = Image.composite(result, Image.new("RGBA", source.size), mask)
     return result
 
@@ -149,14 +160,19 @@ def packed_frames():
             yield "roadside", i, cell(roadside, i), (64, 64), "prop", False, True
 
 
-def main():
+def bake_frames(view):
     frames = []
     for group, index, source, size, profile, reverse, fixed in packed_frames():
+        if view and group not in {"traffic", "cliff_cars", "enemies", "wrecks", "boss", "boss_rear"}:
+            continue
         source = source.resize(tuple(value * DENSITY for value in size), NEAREST)
         if reverse:
             source = source.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-        frames.append((group, index, bake(source, profile, preserve_outline=fixed)))
+        frames.append((group, index, bake(source, profile, preserve_outline=fixed, view=view)))
+    return frames
 
+
+def pack(frames):
     width = 2048
     padding = 2
     x = y = padding
@@ -177,9 +193,38 @@ def main():
     atlas = Image.new("RGBA", (width, y + row_height + padding))
     for frame, origin in placed:
         atlas.paste(frame, origin)
+    return atlas, regions
+
+
+def preview_opponents():
+    """Authoring sheet of four lower-angle views using the gameplay slices."""
+    width, height = 176, 112
+    chosen = {("traffic", 3): 0, ("enemies", 0): 1, ("enemies", 1): 2,
+              ("enemies", 2): 3, ("boss", 1): 4, ("boss", 8): 5, ("boss", 15): 6}
+    sheet = Image.new("RGBA", (width*4, height*len(chosen)))
+    for group, index, source, size, profile, reverse, _ in packed_frames():
+        if (group,index) not in chosen:
+            continue
+        scale = min(1.5, 152/max(size))
+        source = source.resize(tuple(round(value*scale) for value in size), NEAREST)
+        if reverse:
+            source = source.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+        side = max(source.size)
+        for z, section in cross_sections(source, profile):
+            plane = Image.new("RGBA", (side, side))
+            plane.paste(section, ((side-section.width)//2, (side-section.height)//2))
+            base_y = chosen[group,index]*height+44
+            for view in range(4):
+                rotated = plane.rotate((0 if reverse else 180)-view*90, NEAREST)
+                profile_frame = rotated.resize((side, round(side*.38)), NEAREST)
+                sheet.alpha_composite(profile_frame, (view*width+(width-side)//2, base_y-round(z*1.38)))
+    return sheet
+
+
+def main():
+    atlas, regions = pack(bake_frames(0))
     atlas.save(ROOT / ATLAS, optimize=True)
     MANIFEST.write_text(json.dumps(regions, indent=2) + "\n")
-
     provenance = ROOT / "assets/PROVENANCE.json"
     data = read_json(provenance)
     data["files"][ATLAS] = {
@@ -195,6 +240,29 @@ def main():
         ],
         "generated_by": "tools/art/author_world_stacks.py",
         "sha256": hashlib.sha256((ROOT / ATLAS).read_bytes()).hexdigest(),
+    }
+    for view in range(1, 4):
+        atlas, regions = pack(bake_frames(view))
+        relative_path = f"assets/art/world_stacks_{view}.png"
+        atlas.save(ROOT / relative_path, optimize=True)
+        (ROOT / f"data/world_stacks_{view}.json").write_text(json.dumps(regions, indent=2) + "\n")
+        data["files"][relative_path] = {
+            "method": "Reprojected horizontal slices for a cardinal overhead camera",
+            "status": "GAME_ASSET",
+            "derived_from": ["assets/art/players.png", "assets/art/cliff_cars.png",
+                             "assets/art/enemies.png", "assets/art/robots.png"],
+            "generated_by": "tools/art/author_world_stacks.py",
+            "sha256": hashlib.sha256((ROOT / relative_path).read_bytes()).hexdigest(),
+        }
+    sheet = preview_opponents()
+    path = "tools/art/opponent_turnarounds.png"
+    sheet.save(ROOT / path, optimize=True)
+    data["files"][path] = {
+        "method": "Front, right, rear and left profile projections of the gameplay cross-sections",
+        "status": "OYUN_TASLAK",
+        "derived_from": ["assets/art/players.png", "assets/art/enemies.png", "assets/art/robots.png"],
+        "generated_by": "tools/art/author_world_stacks.py", "grid": [4,7],
+        "sha256": hashlib.sha256((ROOT / path).read_bytes()).hexdigest(),
     }
     provenance.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 

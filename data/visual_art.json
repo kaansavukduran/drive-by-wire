@@ -189,6 +189,17 @@
       "rows": 3,
       "cells": 42,
       "sha256": "938503c573a8cf42777b24a7ca045bcd1685024b91a0892ce0531262f309f321"
+    },
+    "cast_views": {
+      "path": "res://assets/art/cast_views.png",
+      "size": [
+        512,
+        768
+      ],
+      "columns": 4,
+      "rows": 6,
+      "cells": 24,
+      "sha256": "7c5df0bdbd50ffc000b24d6b7301be39fb651a395d1fb64bba5c5c614b108726"
     }
   },
   "cast": {
