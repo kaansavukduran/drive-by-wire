@@ -1,5 +1,14 @@
 # Drive-By Wire · QA
 
+## 0.19.0 · Dünya sprite stack
+
+| Kontrol | Sonuç | Kanıt |
+| --- | --- | --- |
+| Native Godot 4.6.3 | PASS | 33/33 takım, 2.544/2.544 kontrol. %19 boss ölçeği, ön ve arka yönlerde atlas yoğunluğu, namlu ve mermi konumu, kamyon kapağı, uçurumda araç teması ve karakterlerin sabit ayak noktaları. |
+| Chromium Web export | PASS | 1280 × 720 masaüstü ve 390 × 844 dokunmatik portre. Üç araç için seçim, kayıtlı araçla yeniden açılış, sağ ve sol yatış, nötr poz. |
+| Dünya atlası | PASS | 2.048 × 2.832 içindeki 110 örneğin tamamı dolu ve birbirinden ayrı. Aion’un araç kaynak yoğunluğu iki katına çıktı. |
+| Fiziksel cihaz ve gerçek kullanıcı kabulü | NOT TESTED | Yerel Godot ve Chromium emülasyonu kullanıldı. |
+
 ## 0.18.0 · Araç sprite stack
 
 Taban canlı `0.17.0` (`c462dc300bde`). Üç oyuncu aracı için 15 derinlik dilimi, 13 direksiyon pozu ve araç seçiminde 32° açıdan görünüm.

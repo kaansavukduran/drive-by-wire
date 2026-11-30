@@ -8,6 +8,9 @@ const VICTORY: Array[String]=["omer: Bu makine kapıyı korumuyordu; kimin geri 
 const WARNING_DURATION:=1.05
 const RECOVER_DURATION:=1.8
 const CAST_RECOIL:=0.24
+const GROWTH := 1.19
+const ART_SIZE := Vector2(100,76)
+const REAR_CAMERA_OFFSET := -66.0
 const SCALE: Array[float]=[1.35,1.45,1.0]
 const BODY: Array[Vector2]=[Vector2(108,66),Vector2(114,65),Vector2(90,60)]
 const FRONT_Y:=156.0
@@ -67,12 +70,19 @@ func _begin_phase() -> void:
  messages.append(("aion" if stage==2 else IDS[stage])+": "+PHASE[stage])
 func rect() -> Rect2:
  return Rect2(position-BODY[stage]*.5,BODY[stage])
+func visual_scale() -> float:
+ return SCALE[stage] * GROWTH
+func visual_rect() -> Rect2:
+ var extent := ART_SIZE * visual_scale()
+ return Rect2(position - extent * 0.5, extent)
 func warning_progress() -> float:
  return clampf(1.0-warning_left/WARNING_DURATION,0.0,1.0) if warning_left>0.0 else 0.0
 func recover_ratio() -> float:
  return clampf(cooldown/RECOVER_DURATION,0.0,1.0) if vulnerable() else 0.0
 func muzzle(index: int) -> Vector2:
- return position+Vector2(-24.0 if index==0 else 24.0,-21.0 if rear else 21.0)*SCALE[stage]
+ # The charged sprite registers both emitters before projecting the layers up.
+ var socket := Vector2(-17.5 if index==0 else 17.5,-15.2 if rear else 15.2)
+ return position+socket*visual_scale()+Vector2(0,-6.5)
 func _state(next: String) -> void:
  act_state=next
  state_time=0.0
@@ -132,4 +142,4 @@ func take_messages() -> Array[String]:
 func take_cues() -> Array[String]:
  var output:=cues.duplicate();cues.clear();return output
 func snapshot() -> Dictionary:
- return {"active":active,"started":started,"defeated":defeated,"stage":stage,"name":NAMES[stage],"hp":hp,"max_hp":max_hp,"phase":phase,"position":[position.x,position.y],"rear":rear,"warning":warning_left,"warning_progress":warning_progress(),"act_state":act_state,"targets":targets.map(func(p):return [p.x,p.y]),"casts":casts,"phase_casts":phase_casts,"vulnerable":vulnerable(),"scale":SCALE[stage]}
+ return {"active":active,"started":started,"defeated":defeated,"stage":stage,"name":NAMES[stage],"hp":hp,"max_hp":max_hp,"phase":phase,"position":[position.x,position.y],"rear":rear,"warning":warning_left,"warning_progress":warning_progress(),"act_state":act_state,"targets":targets.map(func(p):return [p.x,p.y]),"casts":casts,"phase_casts":phase_casts,"vulnerable":vulnerable(),"scale":visual_scale()}

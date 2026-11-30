@@ -41,13 +41,14 @@ func run() -> void:
 		game._animate(0.05)
 		var base_offset: Vector2 = game.car.offset
 		var neutral: Rect2 = game.car.region_rect
+		h.eq("higher density preserves the neutral world dimensions " + vid, neutral.size * Stack.WORLD_SCALE, Vector2(64,96))
 		h.eq("neutral stack uses its registered column " + vid, neutral.position.x, Stack.NEUTRAL * Stack.CELL.x)
 		var bank_images := {}
 		for column in Stack.PREVIEW + 1:
 			var bounds := Rect2i(Vector2(column * Stack.CELL.x, neutral.position.y), Stack.CELL)
 			var frame := atlas.get_region(bounds)
 			bank_images[frame.get_data().hex_encode().sha256_text()] = true
-			h.check("frame keeps clear atlas padding %s #%d" % [vid,column], Rect2i(1,1,62,94).encloses(frame.get_used_rect()))
+			h.check("frame keeps clear atlas padding %s #%d" % [vid,column], Rect2i(Vector2i(1,1),Vector2i(Stack.CELL)-Vector2i(2,2)).encloses(frame.get_used_rect()))
 		h.eq("all driving banks and gallery angle show distinct stacks " + vid, bank_images.size(), Stack.PREVIEW + 1)
 		var rng_before: int = game.rng.state
 

@@ -1,4 +1,4 @@
-# Drive-By Wire · 0.18.0
+# Drive-By Wire · 0.19.0
 
 **Fragaria Interactive · AIONIA**
 
@@ -60,3 +60,5 @@ Canlı /version.json sürüm/build commit/giriş adresini bildirir. Build başar
 0.17.0: Hazırlık ve iki ara sahne sabit replik sırasına alındı. Kurt’un kurtarışında fren, yolcu kapısı ve iniş ayrı oynar. İki boss büyüdü ve her fazda uyarı, saldırı ve açık çekirdek döngüsü kullanır. Müzikler oyun paketinden çalınır. [Müzik kaynakları](THIRD_PARTY_NOTICES.md#music).
 
 0.18.0: Üç oyuncu arabası 15 yatay piksel diliminden oluşan sprite stack kullanır. Araba seçimi açılı katman görünümünü, sürüş ise direksiyona göre sola ve sağa yatan pozları gösterir.
+
+0.19.0: Araçlar, karakterler, boss’lar, yol engelleri ve yol kenarı eşyaları dikey piksel katmanlarıyla hacim kazandı. Oyuncu aracının gövde çözünürlüğü 96 × 148 piksel, boss’ların görünür genişliği ve yüksekliği %19 daha büyük.

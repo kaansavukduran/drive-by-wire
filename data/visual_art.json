@@ -182,13 +182,13 @@
     "vehicle_stack": {
       "path": "res://assets/art/vehicle_stack_poses.png",
       "size": [
-        896,
-        288
+        1792,
+        576
       ],
       "columns": 14,
       "rows": 3,
       "cells": 42,
-      "sha256": "021c8d5cda161f57c5bf4c01f79dc9c6dc4a210713412578298bf81d77fffcd7"
+      "sha256": "938503c573a8cf42777b24a7ca045bcd1685024b91a0892ce0531262f309f321"
     }
   },
   "cast": {

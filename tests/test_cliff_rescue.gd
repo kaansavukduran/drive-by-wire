@@ -6,6 +6,7 @@ const Session=preload("res://scripts/game/session.gd")
 const Store=preload("res://scripts/core/save_store.gd")
 const UiSkin=preload("res://scripts/game/ui_skin.gd")
 const TextFit=preload("res://scripts/game/text_fit.gd")
+const Stacks=preload("res://scripts/game/world_stacks.gd")
 const Art=preload("res://scripts/game/visual_art.gd")
 var h:=H.new("cliff_rescue")
 func _initialize() -> void:call_deferred("run")
@@ -83,12 +84,12 @@ func run() -> void:
 func visible_contact(index: int) -> bool:
  var p:=Cliff.poses("impact",0)
  var occupied: Dictionary={}
- var source:=Art.region("players",index);var pixels:=Art.texture("players").get_image()
+ var source:=Stacks.region("traffic",index);var pixels:=Stacks.texture().get_image()
  for y in 74:
   for x in 48:
    var sample:=Vector2i(source.position+(Vector2(x,y)+Vector2(.5,.5))/Vector2(48,74)*source.size)
    if pixels.get_pixelv(sample).a>=.94:occupied[Vector2i(p["aion_car"]+Vector2(x+.5-24,y+.5-37))]=true
- source=Art.region("cliff_cars",0);pixels=Art.texture("cliff_cars").get_image()
+ source=Stacks.region("cliff_cars",0)
  for y in 74:
   for x in 48:
    var sample:=Vector2i(source.position+(Vector2(x,y)+Vector2(.5,.5))/Vector2(48,74)*source.size)

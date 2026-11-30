@@ -7,6 +7,8 @@ const Session=preload("res://scripts/game/session.gd")
 const Pilot=preload("res://tests/autopilot.gd")
 const UiSkin=preload("res://scripts/game/ui_skin.gd")
 const TextFit=preload("res://scripts/game/text_fit.gd")
+const SOURCE_ART := {"emre":preload("res://assets/sprites/emre_aftermath_detail.png"),"aion":preload("res://assets/sprites/aion_story.png"),"eren":preload("res://assets/sprites/eren_story.png")}
+const Stacks=preload("res://scripts/game/world_stacks.gd")
 const Art=preload("res://scripts/game/story_cast_art.gd")
 const Vehicles=preload("res://scripts/core/vehicles.gd")
 var h=H.new("road_story")
@@ -60,7 +62,8 @@ func run() -> void:
      var expected: Vector2=game.cast_stage.to_global(anchors[j])
      if sprite.position!=anchors[j] or sprite.global_position.distance_to(expected)>.01:stable=false
      var index:=Art.frame(who,game.ground_time,game.step_time,game.chapter["step"],game.motion)
-     if sprite.offset!=-Art.anchor(who,index) or sprite.region_rect!=Art.region(who,index):stable=false
+     var contact: Vector2=Art.anchor(who,index)*float(Art.spec(who)["scale"])
+     if not (sprite.offset*sprite.scale).is_equal_approx(-contact) or sprite.region_rect!=Stacks.region(who,index):stable=false
    h.check("injured actors never slide across all poses",stable)
    h.eq("all six authored injury frames actually play",distinct.size(),6)
    game.motion=false;h.eq("reduced motion uses a stable pose",game.injury_frame(),0)
@@ -102,7 +105,7 @@ func run() -> void:
  # Test actual authored contact pixels, not alpha-centroid alignment. All
  # frame origins stay fixed while padding/trim differences use source anchors.
  for who in Art.IDS:
-  var image: Image=Art.TEXTURES[who].get_image()
+  var image: Image=SOURCE_ART[who].get_image()
   var s: Dictionary=Art.spec(who);var hashes: Dictionary={}
   for i in int(s["frames"]):
    var region: Rect2=Art.region(who,i);var at: Vector2=Art.anchor(who,i)

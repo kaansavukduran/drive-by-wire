@@ -1,5 +1,7 @@
 extends RefCounted
 ## Authored visual registrations. These never supply gameplay coordinates or RNG.
+const Stacks := preload("res://scripts/game/world_stacks.gd")
+const STANDING_IDS := ["aion","kurt","kuzu","omer","emre","eren"]
 const PATH := "res://data/visual_art.json"
 const PATHS := {
  "boss_frames":"res://assets/art/boss_0170.png",
@@ -53,12 +55,12 @@ static func portrait(canvas: CanvasItem,who: String,box: Rect2) -> void:
  canvas.draw_texture_rect_region(texture(s["sheet"]),Rect2(box.get_center()-size/2,size),rect)
 static func standing(sprite: Sprite2D,who: String) -> void:
  var s:=cast_spec(who);var frame:=region(s["sheet"],int(s["index"]))
- sprite.texture=texture(s["sheet"]);sprite.region_enabled=true;sprite.region_filter_clip_enabled=true
- sprite.region_rect=frame;sprite.centered=false;sprite.offset=-Vector2(s["foot"][0],s["foot"][1])
- sprite.scale=Vector2.ONE*minf(72.0/frame.size.x,64.0/frame.size.y)
- sprite.material=material();sprite.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+ Stacks.configure(sprite)
+ var stacked:=Stacks.region("garage_cast",STANDING_IDS.find(who))
+ Stacks.place(sprite,stacked,Vector2(s["foot"][0],s["foot"][1]),frame.size,minf(72.0/frame.size.x,64.0/frame.size.y))
+ sprite.material=material()
 static func vehicle_at(canvas: CanvasItem,index: int,pivot: Vector2,tint: Color=Color.WHITE) -> void:
- at(canvas,"players",index,pivot,Vector2(48,74),tint)
+ Stacks.at(canvas,"traffic",index,pivot,Vector2(48,74),tint)
 static func explosion(canvas: CanvasItem,pivot: Vector2,time: float,size: float=80) -> void:
  at(canvas,"fx",clampi(int(time*10),0,5),pivot,Vector2.ONE*size)
 static func road(canvas: CanvasItem,kind: int,scroll: float,height: float=360) -> void:

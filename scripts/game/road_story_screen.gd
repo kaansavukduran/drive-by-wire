@@ -20,6 +20,7 @@ const Sounds=preload("res://scripts/game/sounds.gd")
 const Sheets=preload("res://scripts/game/sheets.gd")
 const QA=preload("res://scripts/game/qa_snapshot.gd")
 const VisualArt=preload("res://scripts/game/visual_art.gd")
+const Stacks=preload("res://scripts/game/world_stacks.gd")
 const Art=preload("res://scripts/game/story_cast_art.gd")
 const CRASH=preload("res://assets/sprites/emre_trap.png")
 const DRIVER=preload("res://assets/sprites/aion_roadster.png")
@@ -352,14 +353,9 @@ func _build_cliff_cast() -> void:
  if not cliff_scene:return
  cliff_cast=Node2D.new();cliff_cast.name="CliffCast";add_child(cliff_cast)
  cliff_aion=Sprite2D.new();cliff_cast.add_child(cliff_aion)
- cliff_aion.texture=VisualArt.texture("aion_cliff")
- cliff_aion.region_enabled=true;cliff_aion.region_filter_clip_enabled=true
- cliff_aion.centered=false;cliff_aion.offset=Vector2(-48,-82);cliff_aion.scale=Vector2.ONE*.62
- cliff_aion.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
- cliff_kurt=Sprite2D.new();cliff_kurt.material=VisualArt.material();cliff_kurt.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;cliff_cast.add_child(cliff_kurt)
- cliff_kurt.texture=VisualArt.texture("kurt_scene")
- cliff_kurt.region_enabled=true;cliff_kurt.region_filter_clip_enabled=true
- cliff_kurt.centered=false
+ Stacks.configure(cliff_aion)
+ cliff_kurt=Sprite2D.new();cliff_kurt.material=VisualArt.material();cliff_cast.add_child(cliff_kurt)
+ Stacks.configure(cliff_kurt)
 func _sync_cliff_pose() -> void:
  if not cliff_scene:return
  cliff_pose=CliffStory.poses(chapter["step"],elapsed,not motion)
@@ -370,22 +366,22 @@ func _sync_cliff_pose() -> void:
  cliff_aion.visible=cliff_pose["aion_visible"]
  if cliff_pose["aion_frame"]!=aion_exit_frame:
   aion_exit_frame=cliff_pose["aion_frame"]
-  cliff_aion.region_rect=VisualArt.region("aion_cliff",aion_exit_frame)
+  Stacks.place(cliff_aion,Stacks.region("aion_cliff",aion_exit_frame),Vector2(48,82),Vector2(96,96),.62)
  cliff_kurt.position=cliff_pose["kurt_foot"]
  var frame: int=cliff_pose["frame"]
  if cliff_frame!=frame:
   cliff_frame=frame
   var rect:=VisualArt.region("kurt_scene",frame)
   var contact: Array=VisualArt.data()["kurt_scene_feet"][frame]
-  cliff_kurt.region_rect=rect;cliff_kurt.offset=-Vector2(contact[0],contact[1]);cliff_kurt.scale=Vector2.ONE*(60.0/rect.size.y)
+  Stacks.place(cliff_kurt,Stacks.region("kurt_scene",frame),Vector2(contact[0],contact[1]),rect.size,60.0/rect.size.y)
 func _draw_cliff() -> void:
  var pose:=cliff_pose
  draw_set_transform_matrix(_cliff_projection())
  draw_texture_rect(VisualArt.texture("cliff"),Rect2(0,0,640,360),false)
- if pose["wrecked"]:VisualArt.at(self,"cliff_cars",Vehicles.index(save.get("vehicle"))+1,pose["aion_car"],Vector2(48,74))
+ if pose["wrecked"]:Stacks.at(self,"cliff_cars",Vehicles.index(save.get("vehicle"))+1,pose["aion_car"],Vector2(48,74))
  else:VisualArt.vehicle_at(self,Vehicles.index(save.get("vehicle")),pose["aion_car"])
  draw_set_transform_matrix(_cliff_projection()*Transform2D(PI/2,pose["kurt_car"]))
- VisualArt.at(self,"cliff_cars",0,Vector2.ZERO,Vector2(48,74))
+ Stacks.at(self,"cliff_cars",0,Vector2.ZERO,Vector2(48,74))
  draw_set_transform_matrix(_cliff_projection())
  if chapter["step"]=="impact" and effects and motion:VisualArt.at(self,"gadgets",7,pose["aion_car"]+Vector2(-22,0),Vector2(32,32),Color(1,1,1,clampf(1-elapsed/.6,0,1)))
  if pose["wrecked"] and not pose["aion_visible"]:

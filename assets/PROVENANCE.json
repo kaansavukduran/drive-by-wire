@@ -902,7 +902,7 @@
         15,
         3
       ],
-      "sha256": "c3990aaeb46392473303013efae124a5e7f4fea999fba00436aaf512ca408ac1"
+      "sha256": "ed95acd3cdd29bc18cc41833a3112660a6ff74cefa3c43321cea9a273c72a34b"
     },
     "assets/art/vehicle_stack_poses.png": {
       "method": "Offline composites: 13 driving bank poses and one 32-degree selection view per car",
@@ -913,7 +913,29 @@
         14,
         3
       ],
-      "sha256": "021c8d5cda161f57c5bf4c01f79dc9c6dc4a210713412578298bf81d77fffcd7"
+      "sha256": "938503c573a8cf42777b24a7ca045bcd1685024b91a0892ce0531262f309f321"
+    },
+    "assets/art/world_stacks.png": {
+      "method": "Offline composites of 6–19 horizontal pixel slices from registered artwork",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "assets/art/cliff_cars.png",
+        "assets/art/enemies.png",
+        "assets/art/gadgets.png",
+        "assets/art/weapons.png",
+        "assets/art/robots.png",
+        "assets/art/cast_a.png",
+        "assets/art/cast_b.png",
+        "assets/art/aion_cliff_0170.png",
+        "assets/art/kurt_scene.png",
+        "assets/sprites/aion_story.png",
+        "assets/sprites/eren_story.png",
+        "assets/sprites/emre_aftermath_detail.png",
+        "assets/road/roadside_props.png"
+      ],
+      "generated_by": "tools/art/author_world_stacks.py",
+      "sha256": "92820bdde9a343275aca08acdc8fb6231675fbc4578aaacee85636393316341f"
     }
   },
   "generator": "tools/art/build.py",

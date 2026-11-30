@@ -1,4 +1,5 @@
 extends Node2D
+const Stacks=preload("res://scripts/game/world_stacks.gd")
 const Art=preload("res://scripts/game/visual_art.gd")
 const Reader := preload("res://scripts/game/text_reader.gd")
 const Boss := preload("res://scripts/core/boss_encounter.gd")
@@ -31,6 +32,7 @@ const TouchControl := preload("res://scripts/game/touch_control.gd")
 const Cast := preload("res://scripts/game/cast_portrait.gd")
 const FONT_SYMBOLS := preload("res://assets/fonts/ControlSymbols.ttf")
 const Vehicles := preload("res://scripts/core/vehicles.gd")
+const VehicleStack := preload("res://scripts/game/vehicle_stack.gd")
 const VehicleMotion := preload("res://scripts/game/vehicle_motion.gd")
 const VehicleOverlay := preload("res://scripts/game/vehicle_overlay.gd")
 const CAR_SHEET := preload("res://assets/sprites/aion_roadster.png")
@@ -1046,7 +1048,7 @@ func _simulate(delta: float) -> void:
 		return
 	arcade.tick(delta)
 	boss_fall_left = maxf(0.0,boss_fall_left-delta)
-	var framing_target := -54.0 if boss.rear and (boss.active or boss_fall_left>0.0) else 0.0
+	var framing_target := Boss.REAR_CAMERA_OFFSET if boss.rear and (boss.active or boss_fall_left>0.0) else 0.0
 	rear_framing_y = move_toward(rear_framing_y,framing_target,72.0*delta) if motion_enabled else framing_target
 	shield_left = maxf(0.0, shield_left - delta)
 	comfort_cooldown = maxf(0.0, comfort_cooldown - delta)
@@ -1599,7 +1601,7 @@ func _animate(delta: float) -> void:
 			a = ANIMS["drive"]
 	_configure_car_visual()
 	vehicle_motion.step(delta, drive_velocity, name, hp, max_hp, mine_cooldown, over, motion_enabled, save.get("vehicle"))
-	vehicle_motion.apply_to_sprite(car, Vector2.ONE, invulnerable, game_time, over, dodge_left, motion_enabled)
+	vehicle_motion.apply_to_sprite(car, VehicleStack.WORLD_SCALE, invulnerable, game_time, over, dodge_left, motion_enabled)
 
 
 func _scroll_scenery(delta: float) -> void:
@@ -1621,7 +1623,7 @@ func _scroll_scenery(delta: float) -> void:
 		var par: Variant = DataLoader.dig(sheets.sheet("roadside_props"), "parallax." + anim, null)
 		if par == null:
 			par = 1.15 if anim.begins_with("billboard") or anim.begins_with("neon") else 1.0
-		props.append({"pos": Vector2(visual_rng.randf_range(40, 170) if left else visual_rng.randf_range(470, 600), -70), "anim": anim, "parallax": float(par)})
+		props.append({"pos": Vector2(visual_rng.randf_range(40, 157) if left else visual_rng.randf_range(483, 600), -70), "anim": anim, "parallax": float(par)})
 
 
 func _camera_offset() -> Vector2:
@@ -1665,6 +1667,7 @@ func _draw() -> void:
 	position = world_origin + _camera_offset() + Vector2(0,rear_framing_y*scale.y)
 	Art.road(self,maxi(0,biome_index),road_scroll,H-rear_framing_y)
 	Biomes.draw(self,maxi(0,biome_index),distance*9,motion_enabled,effects_enabled and motion_enabled)
+	_draw_roadside_props()
 	for pickup in pickups:
 		_draw_pickup(pickup)
 	vehicle_motion.draw_underlay(self, Vector2(car_x, car_y), save.get("vehicle"), motion_enabled, over)
@@ -1684,32 +1687,42 @@ func _draw() -> void:
 			var pulse := 0.5 + 0.5 * sin(float(m.get("age", game_time)) * 10.0) if motion_enabled else 0.65
 			var ring_r := 11.5 + pulse * 3.5
 			draw_arc(mp, ring_r, 0.0, TAU, 20, Color(0.95, 0.36, 0.42, 0.32 + pulse * 0.36), 1.4)
-		Art.at(self,"gadgets",0,mp,Vector2(24,24),Color.WHITE if armed else Color(.8,.8,.8))
+		Stacks.at(self,"gadgets",0,mp,Vector2(24,24),Color.WHITE if armed else Color(.8,.8,.8))
 	for o in obstacles:
-		Art.at(self,"gadgets",{"crate":4,"barrel":5,"spikes":6}.get(str(o["kind"]),4),o["pos"],Vector2(32,32))
+		Stacks.at(self,"gadgets",{"crate":4,"barrel":5,"spikes":6}.get(str(o["kind"]),4),o["pos"],Vector2(32,32))
 	for e in enemies:
 		_draw_enemy_sprite(e)
 	if boss.active or boss_fall_left>0.0:
 		var visible_bottom := (get_viewport_rect().size.y-position.y)/scale.y
 		var visible_top := -position.y/scale.y
-		if Rect2(0,visible_top,W,visible_bottom-visible_top).intersects(boss.rect().grow(30)):
+		if Rect2(0,visible_top,W,visible_bottom-visible_top).intersects(boss.visual_rect().grow(12)):
 			var clip_top := (story_caption.get_global_rect().end.y+4.0-position.y)/scale.y
 			if was_portrait and bubble.visible:
 				clip_top = maxf(clip_top,(ui_panels[1].get_global_rect().end.y+4.0-position.y)/scale.y)
 			BossArt.draw_encounter(self,boss,motion_enabled,clip_top)
 	for b in bullets:
-		Art.at(self,"weapons",1,b["pos"],Vector2(12,22))
+		Stacks.at(self,"weapons",1,b["pos"],Vector2(12,22))
 	for b in enemy_bullets:
-		Art.at(self,"weapons",2,b["pos"],Vector2(14,14))
+		Stacks.at(self,"weapons",2,b["pos"],Vector2(14,14))
 	for fx in effects:
 		_draw_effect_sprite(fx)
 
 
-const ENEMY_SHEETS := {"rammer": "enemy_rammer", "pickup": "enemy_pickup", "truck": "enemy_truck"}
+func _draw_roadside_props() -> void:
+	for prop in props:
+		var p: Vector2 = prop["pos"]
+		if p.y < 0.0 or p.y > H - rear_framing_y + 60.0:
+			continue
+		var name: String = prop["anim"]
+		var frame := sheets.frame_at("roadside_props", name, game_time if motion_enabled else 0.0)
+		if name == "toxic_puddle":
+			sheets.draw_frame(self, "roadside_props", frame, p)
+		else:
+			Stacks.draw(self, "roadside", frame, Rect2(p - Vector2(32, 60), Vector2(64, 64)))
 
 
 func _draw_pickup(pickup: Dictionary) -> void:
-	Art.at(self,"gadgets",{"repair":1,"energy":2,"shield":3}[str(pickup["kind"])],pickup["pos"],Vector2(30,30))
+	Stacks.at(self,"gadgets",{"repair":1,"energy":2,"shield":3}[str(pickup["kind"])],pickup["pos"],Vector2(30,30))
 
 
 func _draw_enemy_sprite(e: Dictionary) -> void:
@@ -1718,13 +1731,13 @@ func _draw_enemy_sprite(e: Dictionary) -> void:
 	var p: Vector2=e["pos"]
 	var tint:=Color(1.4,1.4,1.4) if float(e["flash"])>0 else Color.WHITE
 	if kind=="truck":TruckHatch.draw(self,p,float(e.get("hatch_open",0)),str(e.get("drop_kind","crate")),str(e["state"])=="windup",tint)
-	else:Art.at(self,"enemies",index+(3 if str(e["state"])=="attack" else 0),p,dimensions,tint,true)
+	else:Stacks.at(self,"enemies",index+(3 if str(e["state"])=="attack" else 0),p,dimensions,tint)
 	if kind=="pickup":
 		var tp:=p+Vector2(0,12)
 		var aim: Vector2=e.get("aim",Vector2(car_x,car_y)) if str(e["state"]) in ["windup","attack"] else Vector2(car_x,car_y)
 		draw_set_transform(tp,(aim-tp).angle()+PI/2)
 		var source:=Art.region("weapons",0);var scale:=Vector2(18,20)/source.size
-		Art.draw(self,"weapons",0,Rect2(-Vector2(313,384)*scale,Vector2(18,20)))
+		Stacks.draw(self,"weapons",0,Rect2(-Vector2(313,384)*scale,Vector2(18,20)))
 		draw_set_transform(Vector2.ZERO)
 	var frac := float(e["hp"]) / maxf(float(e["max_hp"]), 1.0)
 	if frac < 1.0:
@@ -1798,7 +1811,7 @@ func _draw_effect_sprite(fx: Dictionary) -> void:
 	elif kind.begins_with("wreck_"):
 		if t<0.35:
 			var index: int={"rammer":0,"pickup":1,"truck":2}.get(kind.substr(6),0)
-			Art.at(self,"enemies",index,p,Vector2(48,74),Color(.5,.5,.5,1-t/.35),true)
+			Stacks.at(self,"wrecks",index,p,Vector2(48,74),Color(.5,.5,.5,1-t/.35))
 		if t<.6:Art.explosion(self,p,t,80)
 	elif kind == "near_miss":
 		if t < sheets.anim_length("near_miss", "streak"):

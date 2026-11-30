@@ -11,17 +11,18 @@ NEAREST = Image.Resampling.NEAREST
 BOSS_STATES = ("entering", "armored", "charge", "firing", "recover", "phase", "defeated")
 
 
-def make_boss_frame(source, kind, state):
-    frame = Image.new("RGBA", (160, 120))
+def make_boss_frame(source, kind, state, density=1):
+    frame = Image.new("RGBA", (160 * density, 120 * density))
     normal = source.crop((512 * kind, 0, 512 * (kind + 1), 512))
     charged = source.crop((512 * kind, 512, 512 * (kind + 1), 1024))
     armored = charged if state in ("charge", "firing", "phase") else normal
-    body = armored.resize((150, 114), NEAREST)
-    frame.alpha_composite(body, (5, 3))
-    draw = ImageDraw.Draw(frame)
-    warm = ((242, 179, 85), (117, 211, 232))[kind]
-    light = ((255, 235, 161), (206, 251, 255))[kind]
-    armor = ((130, 91, 56), (99, 122, 144))[kind]
+    body = armored.resize((150 * density, 114 * density), NEAREST)
+    frame.alpha_composite(body, (5 * density, 3 * density))
+    details = Image.new("RGBA", (160, 120))
+    draw = ImageDraw.Draw(frame if density == 1 else details)
+    warm = ((242, 179, 85), (117, 211, 232), (238, 141, 191))[kind]
+    light = ((255, 235, 161), (206, 251, 255), (255, 224, 240))[kind]
+    armor = ((130, 91, 56), (99, 122, 144), (139, 89, 121))[kind]
     deep = (21, 30, 45)
     if state in ("entering", "armored", "charge"):
         spread = 1 if state == "charge" else 0
@@ -52,6 +53,8 @@ def make_boss_frame(source, kind, state):
     if state == "defeated":
         draw.line([(76, 51), (85, 58), (77, 66), (88, 76)], fill=deep, width=3)
         draw.line([(76, 51), (85, 58), (77, 66), (88, 76)], fill=armor, width=1)
+    if density > 1:
+        frame.alpha_composite(details.resize(frame.size, NEAREST))
     return frame
 
 

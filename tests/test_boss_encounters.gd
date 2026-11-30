@@ -1,6 +1,7 @@
 extends SceneTree
 const H=preload("res://tests/harness.gd")
 const Pilot=preload("res://tests/autopilot.gd")
+const Stacks=preload("res://scripts/game/world_stacks.gd")
 const Boss=preload("res://scripts/core/boss_encounter.gd")
 const Biomes=preload("res://scripts/game/road_biomes.gd")
 const Session=preload("res://scripts/game/session.gd")
@@ -11,6 +12,11 @@ func _initialize() -> void:call_deferred("run")
 func run() -> void:
  for stage in 3:
   var b=Boss.new();b.start(stage)
+  var legacy_sizes := [Vector2(135,102.6),Vector2(145,110.2),Vector2(100,76)]
+  h.check("boss art is exactly 19 percent wider and taller without moving its pivot", b.visual_rect().size.is_equal_approx(legacy_sizes[stage]*1.19) and b.visual_rect().get_center().is_equal_approx(b.position))
+  for group in ["boss","boss_rear"]:
+   var atlas_frame := Stacks.region(group,stage*7+2)
+   h.check("each attack direction has a twofold density stack",atlas_frame.size.distance_to(b.visual_rect().size*2.0)<1.5)
   h.check("boss enters from outside road without a projectile",b.step(.1,Vector2(320,290)).is_empty() and b.position.y<0)
   for tick in 300:
    b.step(1.0/60,Vector2(320,290))
@@ -22,6 +28,7 @@ func run() -> void:
   var shots: Array=[]
   for tick in 90:shots.append_array(b.step(1.0/60,Vector2(235,200)))
   h.check("warning produces real moving damaging shots",shots.size()>0 and shots[0]["vel"].length()>0 and shots[0]["dmg"]>0)
+  h.check("warning origins match actual muzzle sockets",shots[0]["pos"]==b.muzzle(0) and shots[1]["pos"]==b.muzzle(1))
   h.check("front robot core stays below HUD and toast areas",b.rect().position.y>=118)
   Pilot.open_core(b);b.hit(b.max_hp/2);b.step(.01,Vector2(320,290))
   h.eq("half health starts a second phase",b.phase,2)

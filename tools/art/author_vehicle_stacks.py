@@ -1,5 +1,7 @@
 """Derive registered sprite-stack sections and bank poses from Drive-By Wire's cars."""
 
+import hashlib
+import json
 from pathlib import Path
 
 from PIL import Image
@@ -7,9 +9,10 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "assets/art"
 SOURCE_CELL = 627
-BODY = (48, 74)
+DENSITY = 2
+BODY = (48 * DENSITY, 74 * DENSITY)
 SECTION_COUNT = 15
-POSE_CELL = (64, 96)
+POSE_CELL = (64 * DENSITY, 96 * DENSITY)
 BANK_PIXELS = tuple(range(-6, 7))
 
 # Longitudinal centers of Aion's open cockpit differ with each hood and trunk.
@@ -27,7 +30,7 @@ def car_source(sheet, index):
 def relief(source, index):
     """Get the top occupied slice at each pixel of the authored top-view footprint."""
     width, length = BODY
-    cx, cy, rx, ry = COCKPITS[index]
+    cx, cy, rx, ry = (value * DENSITY for value in COCKPITS[index])
     mask = source.getchannel("A")
     pixels = source.load()
     relief_map = {}
@@ -38,14 +41,15 @@ def relief(source, index):
                 continue
             edge = 4
             for radius in range(1, 5):
-                neighborhood = [(x - radius, y), (x + radius, y), (x, y - radius), (x, y + radius)]
+                neighborhood = [(x - radius*DENSITY, y), (x + radius*DENSITY, y),
+                                (x, y - radius*DENSITY), (x, y + radius*DENSITY)]
                 if any(not 0 <= nx < width or not 0 <= ny < length or not mask.getpixel((nx, ny))
                        for nx, ny in neighborhood):
                     edge = radius - 1
                     break
             top = 5 + min(edge, 3)
             # Low dark tread and raised bodywork have separate profiles.
-            if abs(x - cx) >= 12 and max(r, g, b) < 113:
+            if abs(x - cx) >= 12 * DENSITY and max(r, g, b) < 113:
                 top = 3 + min(edge, 2)
             else:
                 cockpit = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
@@ -53,7 +57,7 @@ def relief(source, index):
                     top = 9 + round((1.0 - cockpit) * 3)
                     if r > g + 25 and b > g + 6 and r >= 135 and cockpit <= .82:
                         top = 13 + int(cockpit < .46)
-                elif edge >= 3 and y > cy + 8:
+                elif edge >= 3 and y > cy + 8 * DENSITY:
                     top += (0, 1, 0)[index]
             relief_map[x, y] = top
     return relief_map
@@ -73,10 +77,10 @@ def sections(source, index):
 def project(frames, bank, angle=0):
     result = Image.new("RGBA", POSE_CELL)
     offset_x = (POSE_CELL[0] - BODY[0]) // 2
-    offset_y = (POSE_CELL[1] - BODY[1]) // 2 + 3
+    offset_y = (POSE_CELL[1] - BODY[1]) // 2 + 3 * DENSITY
     for z, frame in enumerate(frames):
-        lift = round(z * .78)
-        lean = round((bank - 2) * z / (SECTION_COUNT - 1))
+        lift = round(z * .78 * DENSITY)
+        lean = round((bank - 2) * z * DENSITY / (SECTION_COUNT - 1))
         layer = Image.new("RGBA", POSE_CELL)
         layer.alpha_composite(frame, (offset_x, offset_y))
         if angle:
@@ -98,7 +102,18 @@ def main():
             poses.paste(project(stack, bank), (column * POSE_CELL[0], index * POSE_CELL[1]))
         poses.paste(project(stack, 0, -32), (len(BANK_PIXELS) * POSE_CELL[0], index * POSE_CELL[1]))
     layers.save(Path(__file__).with_name("vehicle_stack_sections.png"), optimize=True)
-    poses.save(ART / "vehicle_stack_poses.png", optimize=True)
+    poses_path = ART / "vehicle_stack_poses.png"
+    poses.save(poses_path, optimize=True)
+    art_path = ROOT / "data/visual_art.json"
+    art = json.loads(art_path.read_text())
+    art["sheets"]["vehicle_stack"].update(size=list(poses.size),
+        sha256=hashlib.sha256(poses_path.read_bytes()).hexdigest())
+    art_path.write_text(json.dumps(art, indent=2, ensure_ascii=False) + "\n")
+    provenance = ROOT / "assets/PROVENANCE.json"
+    records = json.loads(provenance.read_text())
+    for path in [poses_path, Path(__file__).with_name("vehicle_stack_sections.png")]:
+        records["files"][path.relative_to(ROOT).as_posix()]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    provenance.write_text(json.dumps(records, indent=2, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":

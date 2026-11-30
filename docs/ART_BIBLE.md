@@ -167,3 +167,11 @@ Aion’un iniş atlası üç 96×96 hücre ve (48,82) ayak noktası kullanır. 2
 ## 0.18.0 · Araç sprite stack
 
 Yol Arkadaşı, Postacı ve Kuyruklu Yıldız mevcut gövde renklerinden ve açık kokpitlerinden türetilen 15 yatay dilim kullanır. Tekerlek, kaporta ve Aion’un kokpit yüksekliği aynı zemin merkezine göre çizilir. `python3 tools/art/author_vehicle_stacks.py` komutu 48×74 kesit paftasını ve 64×96 hücreli oyun atlasını üretir. Oyun atlasında araç başına 13 direksiyon pozu ve araç seçimi için 32° açıdan bir görünüm vardır. Her birleşik kare tek sprite olarak ve en yakın piksel örneklemesiyle çizilir. Asıl dilim paftası `tools/art/vehicle_stack_sections.png` içindedir.
+
+## 0.19.0 · Dünya sprite stack atlası
+
+- Araç gövdesi 96 × 148 kaynak piksel, hareket hücresi 128 × 192 ve oyun içi hücre 64 × 96. Her oyuncu aracı 15 yatay kesitten oluşur.
+- Dünya atlası nesnenin ekrandaki büyüklüğüne göre mantıksal piksel başına yaklaşık iki kaynak piksel kullanır. Küçük mayın 48 × 48, kamyon 112 × 216, Mühür-01 322 × 244 ve Yankı-02 346 × 262 piksellik hücrelere sahiptir.
+- Düşman ve NPC araçları, kurtarış araçları, ayakta duran ve canlanan karakterler, boss pozları, silahlar, yol eşyaları ve hacimli dekorlar kendi kesit profilleriyle hazırlanır. Kamera üstüne çizilen bilgi panelleri, portreler, zemin ve ışık efektleri kendi çizim yöntemini kullanır.
+- Her boss yönü ve saldırı pozu önceden birleştirilir. Oyun bir nesne için bir atlas karesi çizer. Plaka ayakları, kapı menteşeleri ve karakter temas noktaları kayıtlı pozlarını korur.
+- Kaynak üretimi için sırasıyla `python3 tools/art/author_vehicle_stacks.py` ve `python3 tools/art/author_world_stacks.py` çalıştırılır. Kayıtlı sanat dosyaları ve Pillow yeterlidir.

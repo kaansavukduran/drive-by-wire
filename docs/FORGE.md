@@ -274,3 +274,9 @@ Doğrulama ve kalan gerçek cihaz/oyuncu kabulü [QA kaydında](QA.md). Yayın a
 Taban canlı `c462dc300bde/0.17.0`. Yol Arkadaşı, Postacı ve Kuyruklu Yıldız’ın özgün renklerinden 15 yatay dilim üretildi. Dilimler araç seçiminde 32° açıdan ve sürüşte 13 yatış pozunda önceden birleştirildi. Sprite zemine mevcut fizik merkezinden bağlanır. Artan gövde yüksekliği fizik, silah ve mayın koordinatlarına uygulanmaz. Doku ve malzeme araç değişiminde atanır. Sürüşte atlas bölgesi yalnız yatış basamağı değiştiğinde güncellenir. Azaltılmış hareket düz katman pozunu gösterir.
 
 Godot 4.6.3 native 33/33 takım ve 2.529/2.529 kontrol PASS. Chromium masaüstü ve dokunmatik portrede seçim, yeniden açılış ve gerçek direksiyon girdisi PASS. Forge dalı `codex/sprite-stacking`. [QA](QA.md) ve [Sanat](ART_BIBLE.md).
+
+## 0.19.0 · Dünya sprite stack ve boss ölçeği
+
+GitHub `kaansavukduran/drive-by-wire` üzerindeki taban `main` 0.18.0 (`89570b79965b`). Dünya atlası mevcut çizimlerden 110 kareyi kaydeder. Düşman ve NPC araçları, hikâye karakterleri, silahlar, yol nesneleri ve hacimli yol kenarı dekorları atlası paylaşır. Oyuncu araçları iki kat kaynak yoğunluğunda 15 dilimini ve 13 bank pozunu kullanır.
+
+Boss geometrisi 0.18.0’a göre iki eksende 1,19 ile çarpılır. Ön ve arka pozlar ayrı hazırlanır. Atış uyarıları ve mermiler yeni namlu noktalarında buluşur. Çarpışma alanı, hasar, kontroller ve etabın ilerleme sınırı önceki oyun kurallarını izler. Yeniden üretim komutları [sanat rehberinde](ART_BIBLE.md#0190--dünya-sprite-stack-atlası).

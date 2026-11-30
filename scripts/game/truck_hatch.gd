@@ -1,5 +1,6 @@
 extends RefCounted
 ## Rear barn doors: one rigid chassis, two vertical hinges, no roof swap.
+const Stacks=preload("res://scripts/game/world_stacks.gd")
 const Art=preload("res://scripts/game/visual_art.gd")
 const LEFT=Vector2(-15,48)
 const RIGHT=Vector2(8,48)
@@ -28,11 +29,11 @@ static func leaves(amount: float) -> Array:
 
 static func draw(canvas: CanvasItem,pivot: Vector2,amount: float,cargo: String,loaded: bool,tint: Color) -> void:
  # The same source pixels always supply cab, roof, wheels and lights.
- Art.at(canvas,"enemies",2,pivot,Vector2(56,108),tint,true)
+ Stacks.at(canvas,"enemies",2,pivot,Vector2(56,108),tint)
  var mouth:=Rect2(pivot+LEFT-Vector2(0,HEIGHT),Vector2(RIGHT.x-LEFT.x,HEIGHT))
  canvas.draw_rect(mouth,Color("141a20"))
  if loaded and amount>0:
-  Art.at(canvas,"gadgets",{"crate":4,"barrel":5,"spikes":6}.get(cargo,4),pivot+Vector2(RELEASE.x,45),Vector2(15,6),tint)
+  Stacks.at(canvas,"gadgets",{"crate":4,"barrel":5,"spikes":6}.get(cargo,4),pivot+Vector2(RELEASE.x,45),Vector2(15,6),tint)
  var texture:=Art.texture("enemies")
  var geometry:=leaves(amount)
  for i in 2:
