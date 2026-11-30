@@ -178,6 +178,17 @@
       "rows": 1,
       "cells": 3,
       "sha256": "b891ca74be3fe9c12ea214a92413879c52e1e9b1d3c98e253097fe11f542434b"
+    },
+    "vehicle_stack": {
+      "path": "res://assets/art/vehicle_stack_poses.png",
+      "size": [
+        896,
+        288
+      ],
+      "columns": 14,
+      "rows": 3,
+      "cells": 42,
+      "sha256": "021c8d5cda161f57c5bf4c01f79dc9c6dc4a210713412578298bf81d77fffcd7"
     }
   },
   "cast": {

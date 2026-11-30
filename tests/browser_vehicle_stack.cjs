@@ -7,6 +7,7 @@ const { depart } = require('./browser_briefing.cjs');
 const base = process.env.DBW_URL || 'http://127.0.0.1:8765';
 const evidence = process.env.DBW_EVIDENCE_DIR || 'work/vehicle-stack';
 const ids = ['roadster', 'courier', 'comet'];
+const names = ['Yol Arkadaşı', 'Postacı', 'Kuyruklu Yıldız'];
 
 async function verify(browser, name, viewport, touch) {
   const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
@@ -39,6 +40,7 @@ async function verify(browser, name, viewport, touch) {
       assert.equal(vehicle.stack_row, row);
       assert.equal(vehicle.stack_frame, 13);
       assert(vehicle.fits);
+      assert.equal(vehicle.status, `Seçili: ${names[row]}`);
       await page.screenshot({ path: path.join(evidence, `${name}-${id}.png`) });
     }
 
@@ -62,9 +64,23 @@ async function verify(browser, name, viewport, touch) {
       await page.waitForFunction(() => window.__dbwQA?.vehicle_stack?.frame < 6);
       await page.keyboard.up('ArrowLeft');
       await page.waitForFunction(() => window.__dbwQA?.vehicle_stack?.frame === 6);
+    } else {
+      const cdp = await context.newCDPSession(page);
+      const [jx, jy, width, height] = driving.joystick;
+      const box = await page.locator('#canvas').boundingBox();
+      const [vw, vh] = driving.view;
+      for (const direction of [1, -1]) {
+        const x = box.x + (jx + width * (.5 + .4 * direction)) * box.width / vw;
+        const y = box.y + (jy + height * .5) * box.height / vh;
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        await page.waitForFunction(direction =>
+          (window.__dbwQA?.vehicle_stack?.frame - 6) * direction > 0, direction);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForFunction(() => window.__dbwQA?.vehicle_stack?.frame === 6);
+      }
     }
     assert.deepEqual(errors, []);
-    return { name, status: 'PASS', vehicles: ids, bank: touch ? 'neutral' : 'left, right, neutral' };
+    return { name, status: 'PASS', vehicles: ids, bank: 'left, right, neutral' };
   } finally {
     await context.close();
   }

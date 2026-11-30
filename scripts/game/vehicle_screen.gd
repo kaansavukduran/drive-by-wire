@@ -25,7 +25,7 @@ func _ready() -> void:
  var pad_style:=StyleBoxFlat.new();pad_style.bg_color=Color(0.06,0.08,0.12,0.82);pad_style.border_color=Color("3b4d63");pad_style.set_border_width_all(1);pad_style.set_corner_radius_all(4)
  preview_stage.add_theme_stylebox_override("panel",pad_style);panel.add_child(preview_stage)
  for id in Vehicles.IDS:
-  var b:=Button.new();b.text=Vehicles.ITEMS[id]["name"];UiSkin.style_button(b)
+  var b:=Button.new();b.text=Vehicles.ITEMS[id]["name"];b.toggle_mode=true;UiSkin.style_button(b)
   b.pressed.connect(func():_select(id));panel.add_child(b);buttons.append(b)
  back=Button.new();back.text="Ana menü · Esc / B";UiSkin.style_button(back);back.pressed.connect(_back);panel.add_child(back)
  preview=Sprite2D.new();panel.add_child(preview)
@@ -35,13 +35,14 @@ func _label(text: String,font_size: int) -> Label:
 func _select(id: String) -> void:
  selected=Vehicles.sanitize(id);save["vehicle"]=selected
  var saved:=store.save_data(save)
- _refresh();status.text="Seçildi · Bu cihazda kaydedildi." if saved else "Kayıt yazılamadı. Yeniden seçerek dene."
+ _refresh()
+ if not saved:status.text="Kayıt yazılamadı. Yeniden seçerek dene."
 func _refresh() -> void:
  Vehicles.configure(preview,selected,1.65,true)
  description.text=Vehicles.ITEMS[selected]["description"]+"\nSürüş ve silah dengesi tüm araçlarda aynı."
  for i in buttons.size():
   var active: bool = Vehicles.IDS[i]==selected
-  buttons[i].text=("✓ " if active else "")+Vehicles.ITEMS[Vehicles.IDS[i]]["name"]
+  buttons[i].set_pressed_no_signal(active)
   buttons[i].tooltip_text="Kayıtlı seçili araç" if active else "Bu aracı seç"
  status.text="Seçili: "+Vehicles.ITEMS[selected]["name"]
 func _layout() -> void:
