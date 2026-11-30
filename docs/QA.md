@@ -1,4 +1,19 @@
-# Drive-By Wire 0.17.0 · Forge inceleme adayı
+# Drive-By Wire · QA
+
+## 0.18.0 · Araç sprite stack
+
+Taban canlı `0.17.0` (`c462dc300bde`). Üç oyuncu aracı için 15 derinlik dilimi, 13 direksiyon pozu ve araç seçiminde 32° açıdan görünüm.
+
+| Kontrol | Sonuç | Kanıt |
+| --- | --- | --- |
+| Native Godot 4.6.3 | PASS | 33/33 takım ve 2.529/2.529 kontrol. Atlas sınırları, 42 ayrı kare, sprite/hasar merkezi, silah ve mayın noktaları, azaltılmış hareket ve RNG ayrımı. |
+| Chromium release export | PASS | 1280×720 masaüstü ve 390×844 dokunmatik portre. Üç araç seçildi, yenileme sonrası kayıtlı araç sürüşte açıldı. Klavye ve dokunmatik joystick ile iki yatış yönü ve düz poza dönüş doğrulandı. |
+| Paket | PASS | Oyun başına tek hazır sprite. Yerel karşılaştırmada Web PCK 32,37 MB → 32,53 MB. Düzenlenebilir kesit paftası araç kaynakları arasında. |
+| Fiziksel cihaz ve kullanıcı değerlendirmesi | NOT TESTED | Chromium dokunmatik emülasyonu kullanıldı. |
+
+Yeniden doğrulama için `bash tests/run_all.sh` ve yerel Web export’a karşı `node tests/browser_vehicle_stack.cjs`.
+
+## 0.17.0 · Forge doğrulaması
 
 Başlangıç GitHub `main` ve Pages `0.16.0` (`3551b72619ee`). Eski yayın, yerel doğrulama ve platform sınırları [0.16.0 QA arşivinde](history/QA-v0160.md).
 
@@ -13,7 +28,7 @@ Başlangıç GitHub `main` ve Pages `0.16.0` (`3551b72619ee`). Eski yayın, yere
 | Tehdit uyarıları | PASS | Gerçek arka giriş, saldırı hedefi ve ilerleme, mola sırasında sabit kaldı. |
 | Müzik | PASS | Chromium oturumlarında üç paketlenmiş OGG kaynağı kullanıldı. Native kaynak testi dosyaların açıldığını doğruladı. [Lisans ve kaynaklar](../THIRD_PARTY_NOTICES.md#music). |
 | Fiziksel cihaz, gerçek dinleme ve oyuncu kabulü | NOT TESTED | Tarayıcı girdi emülasyonu ve ses kaynağının oynatılması otomatik kanıttır. |
-| GitHub Pages üretim yayını | 0.16.0 | `0.17.0` [taslak inceleme dalında](https://github.com/kaansavukduran/drive-by-wire/pull/21). |
+| GitHub Pages yayını | PASS | `0.17.0` [46345323345 numaralı çalıştırmada](https://github.com/kaansavukduran/drive-by-wire/actions/runs/46345323345) yayımlandı ve canlı açılış doğrulandı. |
 
 ## Web performansı
 
