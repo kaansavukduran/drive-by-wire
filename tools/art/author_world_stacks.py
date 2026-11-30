@@ -7,6 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageFilter
 from author_forge_0170 import BOSS_STATES, make_boss_frame
+import opponent_depth
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "data/visual_art.json"
@@ -42,6 +43,16 @@ def cell(sheet, index):
     return image(sheet["path"].removeprefix("res://")).crop(
         (x * width // cols, y * height // rows, (x + 1) * width // cols, (y + 1) * height // rows)
     )
+
+
+def opponent_spec(group, index):
+    if group in ("enemies", "wrecks"):
+        return ("enemy", index % 3, "charge" if group == "enemies" and index >= 3 else "idle", False)
+    if group in ("boss", "boss_rear") and index < 14:
+        return ("boss", index // 7, BOSS_STATES[index % 7], group == "boss_rear")
+    if group == "weapons" and index == 0:
+        return ("turret", 0, "idle", False)
+    return None
 
 
 def cross_sections(source, profile):
@@ -160,6 +171,15 @@ def packed_frames():
             yield "roadside", i, cell(roadside, i), (64, 64), "prop", False, True
 
 
+def bake_opponent(source, spec, view):
+    profile, model, pose, rear = spec
+    result = Image.new("RGBA", source.size)
+    for z, section in opponent_depth.cross_sections(source, *spec):
+        result.alpha_composite(section, opponent_depth.projection(profile, z, view))
+    opponent_depth.finish_projection(result, profile, model, pose, rear, view, source)
+    return result
+
+
 def bake_frames(view):
     frames = []
     for group, index, source, size, profile, reverse, fixed in packed_frames():
@@ -168,7 +188,12 @@ def bake_frames(view):
         source = source.resize(tuple(value * DENSITY for value in size), NEAREST)
         if reverse:
             source = source.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-        frames.append((group, index, bake(source, profile, preserve_outline=fixed, view=view)))
+        spec = opponent_spec(group, index)
+        if spec:
+            frame = bake_opponent(source, spec, view)
+        else:
+            frame = bake(source, profile, preserve_outline=fixed, view=view)
+        frames.append((group, index, frame))
     return frames
 
 
@@ -210,7 +235,9 @@ def preview_opponents():
         if reverse:
             source = source.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
         side = max(source.size)
-        for z, section in cross_sections(source, profile):
+        spec = opponent_spec(group, index)
+        sections = opponent_depth.cross_sections(source, *spec) if spec else cross_sections(source, profile)
+        for z, section in sections:
             plane = Image.new("RGBA", (side, side))
             plane.paste(section, ((side-section.width)//2, (side-section.height)//2))
             base_y = chosen[group,index]*height+44
@@ -228,7 +255,7 @@ def main():
     provenance = ROOT / "assets/PROVENANCE.json"
     data = read_json(provenance)
     data["files"][ATLAS] = {
-        "method": "Offline composites of 6–19 horizontal pixel slices from registered artwork",
+        "method": "Offline composites from horizontal pixel slices with authored component depth for opponents",
         "status": "GAME_ASSET",
         "derived_from": [
             "assets/art/players.png", "assets/art/cliff_cars.png", "assets/art/enemies.png",
@@ -239,6 +266,7 @@ def main():
             "assets/road/roadside_props.png",
         ],
         "generated_by": "tools/art/author_world_stacks.py",
+        "geometry": "tools/art/opponent_depth.py",
         "sha256": hashlib.sha256((ROOT / ATLAS).read_bytes()).hexdigest(),
     }
     for view in range(1, 4):
@@ -247,11 +275,12 @@ def main():
         atlas.save(ROOT / relative_path, optimize=True)
         (ROOT / f"data/world_stacks_{view}.json").write_text(json.dumps(regions, indent=2) + "\n")
         data["files"][relative_path] = {
-            "method": "Reprojected horizontal slices for a cardinal overhead camera",
+            "method": "Directional projections of hand-registered part depths and horizontal material slices",
             "status": "GAME_ASSET",
             "derived_from": ["assets/art/players.png", "assets/art/cliff_cars.png",
                              "assets/art/enemies.png", "assets/art/robots.png"],
             "generated_by": "tools/art/author_world_stacks.py",
+            "geometry": "tools/art/opponent_depth.py",
             "sha256": hashlib.sha256((ROOT / relative_path).read_bytes()).hexdigest(),
         }
     sheet = preview_opponents()
@@ -259,9 +288,9 @@ def main():
     sheet.save(ROOT / path, optimize=True)
     data["files"][path] = {
         "method": "Front, right, rear and left profile projections of the gameplay cross-sections",
-        "status": "OYUN_TASLAK",
+        "status": "GAME_ASSET_PREVIEW",
         "derived_from": ["assets/art/players.png", "assets/art/enemies.png", "assets/art/robots.png"],
-        "generated_by": "tools/art/author_world_stacks.py", "grid": [4,7],
+        "generated_by": "tools/art/author_world_stacks.py", "geometry": "tools/art/opponent_depth.py", "grid": [4,7],
         "sha256": hashlib.sha256((ROOT / path).read_bytes()).hexdigest(),
     }
     provenance.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

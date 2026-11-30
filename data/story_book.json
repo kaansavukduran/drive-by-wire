@@ -1,24 +1,34 @@
 {
   "title": "ÜÇÜNCÜ NABIZ",
   "format": "linear-v1",
-  "leg_distance": 400,
   "planned_stages": 13,
   "available_stages": 2,
   "nodes": {
     "chapter_01": {
+      "road": {
+        "finish": 700,
+        "boss_at": 550,
+        "camera_turns": [[102, 1], [236, 3], [366, 2], [523, 0]],
+        "radio_at": [100, 320, 515],
+        "waves": [
+          {"until": 96, "traffic": [[14, "rammer"], [64, "rammer"]]},
+          {"until": 193, "traffic": [[122, "pickup"], [174, "rammer"]]},
+          {"until": 321, "traffic": [[216, "truck"], [282, "pickup"]]},
+          {"until": 451, "traffic": [[344, "rammer"], [414, "truck"]]},
+          {"until": 511, "traffic": [[476, "pickup"]]}
+        ]
+      },
       "title": "1. etap · Son geçiş",
       "text": "Kuzu’nun barınağına giden son geçidi Mühür-01 tutuyor. Emre köprünün öbür yanında; Kurt ve Ömer telsizde. Omega-3 eski geçiş kaydında Aion’un imzasını buldu. Önce yolu aç, sonra Emre’ye yetiş.",
       "choices": [
         {
           "id": "depart",
           "name": "Geçidi aç",
-          "effect": "400 m · Bölüm sonunda ara sahne",
           "opening": "Omega-3: Emre’ye yetişeceğiz. Önümüzdeki geçidi birlikte açalım.",
           "objective": "Yolu aç ve robotu durdur",
           "goal": "survive",
           "max_hp": 15,
           "mines": 0,
-          "spawn_scale": 0.9,
           "pickup_interval": 4.0
         }
       ],
@@ -90,19 +100,30 @@
       ]
     },
     "chapter_02": {
+      "road": {
+        "finish": 850,
+        "boss_at": 680,
+        "camera_turns": [[95, 3], [257, 2], [443, 1], [651, 0]],
+        "radio_at": [115, 385, 647],
+        "waves": [
+          {"until": 89, "traffic": [[15, "rammer"], [57, "rammer"]]},
+          {"until": 190, "traffic": [[117, "pickup"], [163, "truck"]]},
+          {"until": 353, "traffic": [[212, "rammer"], [284, "truck"], [322, "pickup"]]},
+          {"until": 483, "traffic": [[387, "pickup"], [417, "truck"]]},
+          {"until": 635, "traffic": [[496, "rammer"], [550, "pickup"], [601, "truck"]]}
+        ]
+      },
       "title": "2. etap · Kırık hat",
       "text": "Emre, Eren ve Kuzu’nun yanında güvende. Saldırıyı başlatan sinyal kuzeydeki eski viyadükten geliyor. Kurt paralel servis yolunu kontrol ediyor. Haritadaki köprü yıllardır kapalı; Omega-3’ün kaydında ise hâlâ açık görünüyor.",
       "choices": [
         {
           "id": "depart",
           "name": "Kuzey hattına ilerle",
-          "effect": "400 m · Bölüm sonunda ara sahne",
           "opening": "Kurt: Servis yolundayım. Harita susarsa beni dinle.",
           "objective": "Yolu aç ve robotu durdur",
           "goal": "survive",
           "max_hp": 15,
           "mines": 0,
-          "spawn_scale": 1.0,
           "pickup_interval": 4.0
         }
       ],

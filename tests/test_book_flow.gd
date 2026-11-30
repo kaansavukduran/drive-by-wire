@@ -20,10 +20,18 @@ func run() -> void:
   await tap();var game:=current_scene
   if not h.check("A enters actual combat for both stages",game.get("boss")!=null):quit(h.finish());return
   game.set_physics_process(false);game.rng.seed=42+stage
-  for tick in 60*90:
+  var visible_traffic := {}
+  for tick in 60*150:
    if game.over:break
    Pilot.drive(game);game._simulate(1.0/60.0)
-  h.check("real 400m and boss completed",game.over and game.end_result.get("outcome")=="survived" and game.boss.defeated)
+   game._update_camera(1.0/60.0)
+   for enemy in game.enemies:
+    if game._traffic_is_visible(enemy):visible_traffic[enemy["id"]]=enemy["type"]
+  h.check("real authored distance and boss completed",game.over and game.end_result.get("outcome")=="survived" and game.boss.defeated)
+  h.eq("authored stage finish reached",game.distance,float([700,850][stage]))
+  h.check("visible traffic fills the planned stage range: %d" % visible_traffic.size(),
+   visible_traffic.size()>=[7,9][stage] and visible_traffic.size()<=[9,12][stage])
+  h.check("encounters show all three vehicle types",["rammer","pickup","truck"].all(func(kind):return visible_traffic.values().has(kind)))
   h.eq("checkpoint enters corresponding interlude",[Store.new().load_data()["campaign"]["stage"],Store.new().load_data()["campaign"]["phase"]],[stage,"interlude"])
   h.eq("clear result action","Ara sahneye geç",game.result_buttons[0].text)
   await tap();game=current_scene

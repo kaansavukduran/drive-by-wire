@@ -183,3 +183,7 @@ Yol dokuları 1.280 × 1.280 piksel ve 640 birimlik dünya periyoduyla üretilir
 Dört ana yön için oyuncu ve dünya atlasları aynı yatay kesitlerden ayrı ayrı oluşturulur. Böylece kamera döndüğünde hacmin ışığa bakan yüzü yeniden yansıtılır. Araç inceleme ızgarasında sütunlar ön, sağ yan, arka ve sol yan sırasındadır. [Araç paftası](../assets/art/vehicle_turnarounds.png) · [Düşman ve boss paftası](../tools/art/opponent_turnarounds.png) · [Karakter paftası](../assets/art/cast_views.png)
 
 Karakter paftası ayak işaretine kayıtlı ön, iki üç çeyrek yan ve yeniden boyanmış arka görünümdür. Bu oyun ölçeğinde bir uyarlamadır. Var olan canlandırılmış ara sahne pozları kendi ayak ve temas verileriyle kullanılır. Dört kaynak aracı Pillow ile çalışır: `author_world_stacks.py`, `author_vehicle_stacks.py`, `author_cast_views.py`, `author_road_surfaces.py`.
+
+## 0.21.0 · Rakip gövdeleri
+
+`tools/art/opponent_depth.py` üç araç ve iki robot için parçaların çizimdeki yerini, fiziksel kesit aralığını ve yan yüzey malzemelerini kayıtlar. `python3 tools/art/author_world_stacks.py` dört kuş bakışı atlası, bölge verisini ve [rakipler için dönüş paftasını](../tools/art/opponent_turnarounds.png) yeniden üretir. Gövde ve namlu yükseklikleri kamera yönü değiştiğinde yeniden yansıtılır. Karakter ve temas kontrolü [QA kaydında](QA.md).

@@ -68,7 +68,7 @@ func _ready() -> void:
   content.add_child(page)
   pages.append(page)
  _build_radio()
- var options: Array=Book.node(campaign)["choices"] if Session.story_mode else Journey.new().data["routes"].values()
+ var options: Array=[Book.departure(campaign)] if Session.story_mode else Journey.new().data["routes"].values()
  for i in options.size():
   var spec: Dictionary=options[i]
   var effect: String=str(spec["effect"])
@@ -76,7 +76,7 @@ func _ready() -> void:
   button.pressed.connect(_choose.bind(str(spec["id"]) if Session.story_mode else ["steady","supplies"][i]))
   choices.append(button)
  var synopsis: String=Book.node(campaign)["text"] if Session.story_mode else Journey.new().data["premise"]
- journal_parts=_paginate(synopsis+"\n\nHer etap 400 m. Sonrasında ara sahne gelir. Bu sürüm iki etap ve iki ara sahnenin ardından Devam edecek ile biter. Kaza yaparsan aynı etaptan yeniden denersin.\nOklar/WASD veya sabit joystick: dört yön. Ateş öne, sınırsız mayın arkaya. Yalnız ateş ve mayın; yönü serbestçe seç.",190)
+ journal_parts=_paginate(synopsis+"\n\nHer etabın sonunda bir robot ve ardından ara sahne gelir. Bu sürüm iki etap ve iki ara sahnenin ardından Devam edecek ile biter. Kaza yaparsan aynı etaptan yeniden denersin.\nOklar/WASD veya sabit joystick: dört yön. Ateş öne, sınırsız mayın arkaya. Yalnız ateş ve mayın; yönü serbestçe seç.",190)
  journal_text=_label(pages[2],journal_parts[0])
  journal_next=_button(pages[2],"")
  journal_next.pressed.connect(func(): journal_index=(journal_index+1)%journal_parts.size();_show_journal())

@@ -62,6 +62,9 @@ const TYPE_NAMES := {"rammer": "çarpan araba", "pickup": "kamyonet", "truck": "
 
 var balance: Dictionary
 var run_cfg: Dictionary
+var story_road: Dictionary = {}
+var story_wave := 0
+var story_wave_entry := 0
 var parser: RefCounted
 var momo: RefCounted
 var store: RefCounted
@@ -226,11 +229,10 @@ func _ready() -> void:
 	Session.next_run_modifiers = []
 	run_cfg = balance.get("run", {}).duplicate(true)
 	if Session.story_mode:
-		run_cfg["arcade"]["finish_distance"]=Book.data()["leg_distance"]
-		var spec: Dictionary=Book.current(campaign)
-		run_cfg["arcade"]["pickup_interval"]=spec["pickup_interval"]
-		run_cfg["spawn"]["interval_start"]*=float(spec["spawn_scale"])
-		run_cfg["spawn"]["distance_unlocks"]={"pickup":60 if campaign["stage"]==0 else 0,"truck":180 if campaign["stage"]==0 else (100 if campaign["stage"]==1 else 0)}
+		story_road = Book.road(campaign)
+		road_camera.story_turns = story_road["camera_turns"]
+		run_cfg["arcade"]["finish_distance"] = story_road["finish"]
+		run_cfg["arcade"]["pickup_interval"] = Book.current(campaign)["pickup_interval"]
 	arcade = Arcade.new(run_cfg.get("arcade", {}))
 	energy = _cfg("arcade.boost_capacity", 100)
 	pickup_timer = _cfg("arcade.pickup_initial", 2.5)
@@ -667,8 +669,7 @@ func _cycle_camera() -> void:
 
 
 func _update_camera(delta: float) -> void:
-	var stage := int(campaign.get("stage", 0))
-	road_camera.update(distance, stage, Session.story_mode, motion_enabled, delta)
+	road_camera.update(distance, motion_enabled, delta)
 	transform = road_camera.projection(get_viewport_rect().size, world_origin, world_zoom, rear_framing_y, _camera_offset())
 	if road_camera.blend > 0.0:
 		var projected := transform * Rect2(192, 28, 256, 398)
@@ -979,7 +980,7 @@ func _process(delta: float) -> void:
 		qa_clock=0
 		var targets := {}
 		for action in touch_by_action: targets[action]=QA.rect(touch_by_action[action])
-		QA.publish("run",{"view":[get_viewport_rect().size.x,get_viewport_rect().size.y],"chapter":campaign.get("stage",-1),"hp":hp,"kills":kills,"collected":arcade.collected,"finish":_cfg("arcade.finish_distance",1200),"warnings":_enemy_warnings().map(func(w): return {"kind":w["kind"],"lane":w["lane"],"progress":w["progress"],"origin":[w["origin"].x,w["origin"].y],"target":[w["target"].x,w["target"].y]}),"traffic":enemies.map(func(e): return {"id":e["id"],"spawn_y":e["spawn_y"],"type":e["type"],"state":e["state"],"t":e["t"],"hatch":e.get("hatch_open",0),"x":e["pos"].x,"y":e["pos"].y,"lane":e["lane"]}),"hazards":obstacles.map(func(o): return {"x":o["pos"].x,"y":o["pos"].y,"kind":o["kind"],"source_id":o.get("source_id",-1)}),"shield":shield_left,"bonds":campaign.get("bonds",{}),"pickup_targets":pickups.map(func(p): return {"lane":_lane_of(p["pos"].x),"y":p["pos"].y}),"radio_ui":_radio_snapshot(),"result_focus":result_buttons.find(get_viewport().gui_get_focus_owner()),"support":comfort_cooldown,"pulse_count":comfort_count,"mine_held":_held("drive_mine"),"result":result_buttons.map(func(b): return QA.rect(b)),"ending_text":end_panel.text if over else "","lane":lane,"player":[car_x,car_y],"sprite":[car.position.x,car.position.y],"hitbox":[_player_rect().position.x,_player_rect().position.y,_player_rect().size.x,_player_rect().size.y],"vehicle_anim":vehicle_motion.snapshot(),"vehicle_stack":{"frame":int(car.region_rect.position.x/car.region_rect.size.x),"row":int(car.region_rect.position.y/car.region_rect.size.y)},"joystick":QA.rect(joystick),"stick":[joystick.value.x,joystick.value.y],"paused":paused,"over":over,"fire":_held("drive_fire"),"boost":boosting,"distance":distance,"speed":speed,"energy":energy,"road":[road_touch_rect.position.x,road_touch_rect.position.y,road_touch_rect.size.x,road_touch_rect.size.y],"actions":targets,"pause":QA.rect(pause_button),"journal":journal_panel.visible,"touch":touch_enabled,"portrait_hud":({"health":QA.rect(hud),"meters":QA.rect(distance_caption),"hp_bar":QA.rect(hp_bar),"score":QA.rect(score_label)} if was_portrait else {}),"route":journey.route,"mines":-1,"mine_cooldown":mine_cooldown,"mine_reload":_mine_reload(),"mine_drops":mine_drops,"active_mines":mines.map(func(m): return [m["pos"].x,m["pos"].y]),"dodge":dodge_cooldown,"settings":settings_panel.visible,"settings_ui":QA.settings(settings_panel),"settings_rect":QA.rect(settings_panel),"settings_back":QA.rect(settings_panel.back),"pause_menu":pause_panel.get_child(0).get_children().filter(func(child): return child is Button).map(func(child): return QA.rect(child)),"journal_rect":QA.rect(journal_panel),"journal_reader":journal_reader.snapshot(),"biome":Biomes.NAMES[maxi(0,biome_index)],"hp_rect":QA.rect(hp_bar),"health_panel_visible":ui_panels[0].visible,"toast_box":toast.get_theme_stylebox("normal") is not StyleBoxEmpty,"camera_bottom":_camera_bounds().end.y,"camera":{"mode":road_camera.mode,"direction":road_camera.heading,"angle":road_camera.angle,"button":QA.rect(camera_button)},"boss":boss.snapshot(),"music":sounds.music_snapshot(),"journal_back":QA.rect(journal_panel.get_child(0).get_child(2))})
+		QA.publish("run",{"view":[get_viewport_rect().size.x,get_viewport_rect().size.y],"chapter":campaign.get("stage",-1),"hp":hp,"kills":kills,"collected":arcade.collected,"finish":_cfg("arcade.finish_distance",1200),"warnings":_enemy_warnings().map(func(w): return {"kind":w["kind"],"lane":w["lane"],"progress":w["progress"],"origin":[w["origin"].x,w["origin"].y],"target":[w["target"].x,w["target"].y]}),"traffic":enemies.map(func(e): return {"id":e["id"],"spawn_y":e["spawn_y"],"spawn_view_edge":e["spawn_view_edge"],"visible":_traffic_is_visible(e),"type":e["type"],"state":e["state"],"t":e["t"],"hatch":e.get("hatch_open",0),"x":e["pos"].x,"y":e["pos"].y,"lane":e["lane"]}),"hazards":obstacles.map(func(o): return {"x":o["pos"].x,"y":o["pos"].y,"kind":o["kind"],"source_id":o.get("source_id",-1)}),"shield":shield_left,"bonds":campaign.get("bonds",{}),"pickup_targets":pickups.map(func(p): return {"lane":_lane_of(p["pos"].x),"y":p["pos"].y}),"radio_ui":_radio_snapshot(),"result_focus":result_buttons.find(get_viewport().gui_get_focus_owner()),"support":comfort_cooldown,"pulse_count":comfort_count,"mine_held":_held("drive_mine"),"result":result_buttons.map(func(b): return QA.rect(b)),"ending_text":end_panel.text if over else "","lane":lane,"player":[car_x,car_y],"sprite":[car.position.x,car.position.y],"hitbox":[_player_rect().position.x,_player_rect().position.y,_player_rect().size.x,_player_rect().size.y],"vehicle_anim":vehicle_motion.snapshot(),"vehicle_stack":{"frame":int(car.region_rect.position.x/car.region_rect.size.x),"row":int(car.region_rect.position.y/car.region_rect.size.y)},"joystick":QA.rect(joystick),"stick":[joystick.value.x,joystick.value.y],"paused":paused,"over":over,"fire":_held("drive_fire"),"boost":boosting,"distance":distance,"speed":speed,"energy":energy,"road":[road_touch_rect.position.x,road_touch_rect.position.y,road_touch_rect.size.x,road_touch_rect.size.y],"actions":targets,"pause":QA.rect(pause_button),"journal":journal_panel.visible,"touch":touch_enabled,"portrait_hud":({"health":QA.rect(hud),"meters":QA.rect(distance_caption),"hp_bar":QA.rect(hp_bar),"score":QA.rect(score_label)} if was_portrait else {}),"route":journey.route,"mines":-1,"mine_cooldown":mine_cooldown,"mine_reload":_mine_reload(),"mine_drops":mine_drops,"active_mines":mines.map(func(m): return [m["pos"].x,m["pos"].y]),"dodge":dodge_cooldown,"settings":settings_panel.visible,"settings_ui":QA.settings(settings_panel),"settings_rect":QA.rect(settings_panel),"settings_back":QA.rect(settings_panel.back),"pause_menu":pause_panel.get_child(0).get_children().filter(func(child): return child is Button).map(func(child): return QA.rect(child)),"journal_rect":QA.rect(journal_panel),"journal_reader":journal_reader.snapshot(),"biome":Biomes.NAMES[maxi(0,biome_index)],"hp_rect":QA.rect(hp_bar),"health_panel_visible":ui_panels[0].visible,"toast_box":toast.get_theme_stylebox("normal") is not StyleBoxEmpty,"camera_bottom":_camera_bounds().end.y,"camera":{"mode":road_camera.mode,"direction":road_camera.heading,"angle":road_camera.angle,"button":QA.rect(camera_button)},"boss":boss.snapshot(),"boss_at":story_road.get("boss_at",0),"music":sounds.music_snapshot(),"journal_back":QA.rect(journal_panel.get_child(0).get_child(2))})
 	metrics_clock += delta
 	if OS.has_feature("web") and metrics_clock > 5.0:
 		metrics_clock = 0.0
@@ -1154,14 +1155,8 @@ func _simulate(delta: float) -> void:
 
 func _spawn(delta: float) -> void:
 	if Session.story_mode:
-		if distance >= 250.0:
-			return
-		var wave := fposmod(distance, 72.0)
-		if wave >= 54.0:
-			return
-		var cap := 1 if distance < 54.0 or wave < 19.0 else 2
-		if enemies.size() >= cap:
-			return
+		_spawn_story_traffic()
+		return
 	spawn_timer -= delta
 	if spawn_timer > 0.0 or enemies.size() >= int(_cfg("spawn.max_alive", 5)):
 		return
@@ -1182,29 +1177,48 @@ func _spawn(delta: float) -> void:
 		if roll <= 0.0:
 			kind = k
 			break
-	if Session.story_mode and int(campaign["stage"]) == 1 and distance < 54.0:
-		kind = "rammer"
-	var y := _traffic_spawn_y(kind)
-	var next_lane := rng.randi_range(0, lane_count - 1)
-	if Session.story_mode:
-		# Spawn into an available lane while leaving one lane clear of new traffic or cargo.
-		var occupied: Array[int] = []
-		for enemy in enemies:
-			var lane_index: int = enemy["lane"]
-			if lane_index not in occupied: occupied.append(lane_index)
-		for obstacle in obstacles:
-			var lane_index := _lane_of(obstacle["pos"].x)
-			if lane_index not in occupied: occupied.append(lane_index)
-		if occupied.size()>=2:
-			return
-		while next_lane in occupied:
-			next_lane = (next_lane+1)%lane_count
-	_add_enemy(kind, next_lane, y)
+	_add_enemy(kind, rng.randi_range(0, lane_count - 1), _traffic_spawn_y(kind))
+
+
+func _spawn_story_traffic() -> void:
+	var waves: Array = story_road["waves"]
+	while story_wave < waves.size() and distance >= float(waves[story_wave]["until"]):
+		story_wave += 1
+		story_wave_entry = 0
+	if story_wave >= waves.size():
+		return
+	var traffic: Array = waves[story_wave]["traffic"]
+	if story_wave_entry >= traffic.size() or distance < float(traffic[story_wave_entry][0]):
+		return
+	var occupied := {}
+	var engaged := 0
+	for enemy in enemies:
+		if enemy["state"] == "withdraw":
+			continue
+		occupied[int(enemy["lane"])] = true
+		engaged += 1
+	for obstacle in obstacles:
+		occupied[_lane_of(obstacle["pos"].x)] = true
+	# Two threats can overlap in time. Leave a lane available for the next entry.
+	if engaged >= 2 or occupied.size() >= lane_count - 1:
+		return
+	var free: Array[int] = []
+	for candidate in lane_count:
+		if not occupied.has(candidate):
+			free.append(candidate)
+	var kind: String = traffic[story_wave_entry][1]
+	_add_enemy(kind, free[rng.randi_range(0,free.size()-1)], _traffic_spawn_y(kind), true)
+	story_wave_entry += 1
+
+
+func _traffic_is_visible(enemy: Dictionary) -> bool:
+	var half: Vector2 = ENEMY_HALF[enemy["type"]]
+	return get_viewport_rect().intersects(transform * _rect(enemy["pos"], half))
 
 
 func _traffic_spawn_y(kind: String) -> float:
 	var visible := _camera_bounds()
-	if road_camera.turn_imminent(distance,Session.story_mode):
+	if road_camera.turn_imminent(distance):
 		# A corner reveals a diagonal of the viewport before the next scan.
 		var reach := road_camera.turn_reach(get_viewport_rect().size,world_origin,world_zoom,rear_framing_y)
 		visible = visible.expand(Vector2(W/2.0,224.0-reach)).expand(Vector2(W/2.0,224.0+reach))
@@ -1252,16 +1266,22 @@ func _spawn_enemy_for_test(kind: String, e_lane: int, y: float) -> void:
 	_add_enemy(kind, e_lane, y)
 
 
-func _add_enemy(kind: String, e_lane: int, y: float) -> void:
+func _add_enemy(kind: String, e_lane: int, y: float, scheduled: bool = false) -> void:
 	next_enemy_id+=1
 	var cfg: Dictionary = DataLoader.dig(run_cfg, "enemies." + kind, {})
+	# Read the real viewport at entry. The camera can turn before a QA sample arrives.
+	var view := _camera_bounds() if QA.active() else Rect2()
 	var e := {
 		"id": next_enemy_id, "type": kind, "pos": Vector2(_lane_x(e_lane), y), "lane": e_lane,
 		"hp": float(cfg.get("hp", 40)), "max_hp": float(cfg.get("hp", 40)),
 		"cd": float(cfg.get("fire_cooldown", cfg.get("obstacle_cooldown", 2.0))) * 0.6,
 		"state": "drive", "t": 0.0, "near": false, "passed": false, "flash": 0.0,
-		"slot": rng.randf_range(70.0, 130.0), "lane_cd": 0.0, "spawn_y": y, "hatch_open": 0.0,
+		"slot": rng.randf_range(70.0, 130.0), "lane_cd": 0.0, "spawn_y": y, "spawn_view_edge": view.end.y if y > 0.0 else view.position.y, "hatch_open": 0.0,
 	}
+	if scheduled:
+		e["scheduled"] = true
+		if kind == "pickup":
+			e["volleys_left"] = 2
 	enemies.append(e)
 
 
@@ -1385,22 +1405,32 @@ func _update_enemies(delta: float) -> void:
 		var kind := str(e["type"])
 		var cfg: Dictionary = DataLoader.dig(run_cfg, "enemies." + kind, {})
 		var e_speed := float(cfg.get("speed", 200))
+		var scheduled: bool = e.get("scheduled", false)
 		e["t"] = float(e["t"]) + delta
 		e["flash"] = maxf(0.0, float(e["flash"]) - delta)
+		if e["state"] == "withdraw":
+			e["pos"] += Vector2(0,-110.0*delta)
+			continue
 		e["cd"] = float(e["cd"]) - delta
 		e["lane_cd"] = float(e["lane_cd"]) - delta
 		var vy := speed - e_speed  # positive = moves down the screen
 		match kind:
 			"rammer":
+				if scheduled and e["pos"].y < car_y-80.0:
+					e["state"] = "withdraw"
+				if scheduled and e["pos"].y > car_y+145.0:
+					vy = minf(vy,-128.0)
 				var dist := absf(e["pos"].y - car_y)
-				if dist < float(cfg.get("aggro_distance", 180)) and float(e["lane_cd"]) <= 0.0 and int(e["lane"]) != lane:
+				if e["state"] != "withdraw" and dist < float(cfg.get("aggro_distance", 180)) and float(e["lane_cd"]) <= 0.0 and int(e["lane"]) != lane:
 					e["lane"] = lane
 					e["lane_cd"] = float(cfg.get("lane_change_seconds", 0.6)) * 2.0
 					e["state"] = "attack"
 			"pickup":
 				# Overtakes from behind, then holds a slot ahead and shoots back.
 				if e["pos"].y > float(e["slot"]) + 4.0:
-					vy = minf(vy, -60.0)
+					vy = minf(vy, -114.0 if scheduled else -60.0)
+				elif scheduled and e["volleys_left"] == 0 and str(e["state"]) != "attack":
+					e["state"] = "withdraw"
 				else:
 					vy = 0.0
 					if str(e["state"]) == "windup":
@@ -1410,16 +1440,21 @@ func _update_enemies(delta: float) -> void:
 							enemy_bullets.append({"pos":origin,"vel":dir * float(cfg.get("bullet_speed",300)),"dmg":float(cfg.get("bullet_damage",8)),"near":false,"passed":false})
 							e["state"] = "attack"
 							e["t"] = 0.0
+							if scheduled:
+								e["volleys_left"] -= 1
 					elif float(e["cd"]) <= 0.0:
 						e["cd"] = float(cfg.get("fire_cooldown", 1.6))
 						e["state"] = "windup"
 						e["aim"] = Vector2(car_x, car_y)
 						e["t"] = 0.0
-					if float(e["lane_cd"]) <= 0.0 and rng.randf() < 0.01:
+					if not scheduled and float(e["lane_cd"]) <= 0.0 and rng.randf() < 0.01:
 						e["lane"] = clampi(int(e["lane"]) + (1 if rng.randf() < 0.5 else -1), 0, lane_count - 1)
 						e["lane_cd"] = 2.0
 			"truck":
-				vy = minf(vy, 70.0) if e["pos"].y < 120 else vy
+				if scheduled and e["pos"].y < -55.0:
+					vy = maxf(vy,115.0)
+				elif e["pos"].y < 120:
+					vy = minf(vy,70.0)
 				if str(e["state"]) == "windup":
 					if e["pos"].y >= car_y - 80:
 						# A passed truck cannot drop an untelegraphed obstacle onto the car.
@@ -1773,12 +1808,18 @@ func _draw_enemy_sprite(e: Dictionary) -> void:
 	var kind: String=str(e["type"]);var index: int={"rammer":0,"pickup":1,"truck":2}[kind]
 	var dimensions: Vector2={"rammer":Vector2(48,68),"pickup":Vector2(48,72),"truck":Vector2(56,108)}[kind]
 	var p: Vector2=e["pos"]
+	var view := road_camera.view_index()
+	var footprint: Vector2 = ENEMY_HALF[kind]
+	_draw_enemy_contact_shadow(p, footprint, view)
 	var tint:=Color(1.4,1.4,1.4) if float(e["flash"])>0 else Color.WHITE
-	if kind=="truck":TruckHatch.draw(self,p,float(e.get("hatch_open",0)),str(e.get("drop_kind","crate")),str(e["state"])=="windup",tint,road_camera.view_index())
-	else:Stacks.at(self,"enemies",index+(3 if str(e["state"])=="attack" else 0),p,dimensions,tint,road_camera.view_index())
+	if kind=="truck":TruckHatch.draw(self,p,float(e.get("hatch_open",0)),str(e.get("drop_kind","crate")),str(e["state"])=="windup",tint,view)
+	else:Stacks.at(self,"enemies",index+(3 if str(e["state"])=="attack" else 0),p,dimensions,tint,view)
 	if kind=="pickup":
 		var tp:=p+Vector2(0,12)
 		var aim: Vector2=e.get("aim",Vector2(car_x,car_y)) if str(e["state"]) in ["windup","attack"] else Vector2(car_x,car_y)
+		draw_circle(tp,5.75,Color("272229"))
+		var stand_highlight := tp + Vector2(-1, -2).rotated(-view * PI * .5)
+		draw_arc(stand_highlight,4.8,0,TAU,12,Color("aa8060"),1)
 		draw_set_transform(tp,(aim-tp).angle()+PI/2)
 		var source:=Art.region("weapons",0);var scale:=Vector2(18,20)/source.size
 		Stacks.draw(self,"weapons",0,Rect2(-Vector2(313,384)*scale,Vector2(18,20)))
@@ -1788,6 +1829,15 @@ func _draw_enemy_sprite(e: Dictionary) -> void:
 		var half: Vector2 = ENEMY_HALF[e["type"]]
 		draw_rect(Rect2(p + Vector2(-half.x, -half.y - 8), Vector2(half.x * 2, 2)), Color("101018"))
 		draw_rect(Rect2(p + Vector2(-half.x, -half.y - 8), Vector2(half.x * 2 * frac, 2)), Color("e05a5a"))
+
+
+func _draw_enemy_contact_shadow(pivot: Vector2, footprint: Vector2, view: int) -> void:
+	var drop := Vector2(2, 3).rotated(-view * PI * .5)
+	var ground := PackedVector2Array()
+	for point_index in 12:
+		var outward := Vector2.from_angle(TAU * point_index / 12.0)
+		ground.append((pivot + drop + outward * footprint * Vector2(1.15, .91)).round())
+	draw_colored_polygon(ground, Color(.02, .024, .033, .58))
 
 
 func _draw_effect_sprite(fx: Dictionary) -> void:
@@ -2144,7 +2194,7 @@ func _update_encounter(delta: float) -> void:
 		biome_index=next_biome
 		if distance>1: _notice("BİYOM · "+Biomes.NAMES[biome_index])
 	if not Session.story_mode: return
-	if distance>=280 and not boss.started:
+	if distance>=float(story_road["boss_at"]) and not boss.started:
 		enemies.clear()
 		obstacles.clear()
 		enemy_bullets.clear()
@@ -2154,7 +2204,7 @@ func _update_encounter(delta: float) -> void:
 		journey.log_lines.append("%s yolunu kesti. Uyarı çizgilerinden uzaklaş; öndeyken ateş, arkadayken mayın kullan." % Boss.NAMES[boss.stage])
 		_notice("ROBOT SALDIRISI\n"+Boss.NAMES[boss.stage])
 	if boss.active:
-		distance=minf(distance,399.9)
+		distance=minf(distance,float(story_road["finish"])-.1)
 		enemy_bullets.append_array(boss.step(delta,Vector2(car_x,car_y)))
 		if boss.settled() and boss.rect().intersects(_player_rect()): _damage_player(8,false)
 	for message in boss.take_messages(): _say(message,true)

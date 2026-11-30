@@ -4,27 +4,27 @@ extends RefCounted
 const STEP := PI / 2.0
 const AUTO := -1
 const DIRECTION_LABELS := ["↑", "→", "↓", "←"]
-const ROUTE := [0, 1, 3, 2]
-const REVERSE_ROUTE := [0, 3, 2, 1]
+const ARCADE_TURNS := [[80, 1], [145, 3], [210, 2], [270, 0]]
 
 var mode := AUTO
 var heading := 0
 var angle := 0.0
 var blend := 0.0
+var story_turns: Array = []
 
 
 func advance_mode() -> void:
 	mode = AUTO if mode == 3 else mode + 1
 
 
-func update(distance: float, stage: int, story: bool, motion: bool, delta: float) -> void:
+func update(distance: float, motion: bool, delta: float) -> void:
 	if mode == AUTO:
-		var progress := _progress(distance, story)
-		var section := 0
-		if progress >= 80.0 and progress < 270.0:
-			section = 1 + int((progress - 80.0) / 65.0)
-		var directions := ROUTE if stage % 2 == 0 else REVERSE_ROUTE
-		heading = directions[section]
+		heading = 0
+		var progress := _progress(distance)
+		for turn in _turns():
+			if progress < float(turn[0]):
+				break
+			heading = int(turn[1])
 	else:
 		heading = mode
 	var target := float(heading) * STEP
@@ -53,16 +53,24 @@ static func _turned_zoom(view: Vector2) -> float:
 	return minf(1.0, minf((view.x - 14.0) / 396.0, (view.y - 20.0) / 316.0))
 
 
-static func _progress(distance: float, story: bool) -> float:
-	return distance if story else fposmod(distance, 400.0)
+func _turns() -> Array:
+	return ARCADE_TURNS if story_turns.is_empty() else story_turns
 
 
-func turn_imminent(distance: float, story: bool) -> bool:
+func _progress(distance: float) -> float:
+	return fposmod(distance, 400.0) if story_turns.is_empty() else distance
+
+
+func turn_imminent(distance: float) -> bool:
 	if absf(angle_difference(angle, float(heading)*STEP)) > .04:
 		return true
-	var progress := _progress(distance, story)
-	return mode == AUTO and (absf(progress-80.0)<10.0 or absf(progress-145.0)<10.0 or absf(progress-210.0)<10.0 or absf(progress-270.0)<10.0)
-
+	if mode != AUTO:
+		return false
+	var progress := _progress(distance)
+	for turn in _turns():
+		if absf(progress - float(turn[0])) < 10.0:
+			return true
+	return false
 
 func turn_reach(view: Vector2, origin: Vector2, base_scale: float, rear: float) -> float:
 	var upright := origin + Vector2(320,224+rear)*base_scale

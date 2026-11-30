@@ -916,7 +916,7 @@
       "sha256": "938503c573a8cf42777b24a7ca045bcd1685024b91a0892ce0531262f309f321"
     },
     "assets/art/world_stacks.png": {
-      "method": "Offline composites of 6–19 horizontal pixel slices from registered artwork",
+      "method": "Offline composites from horizontal pixel slices with authored component depth for opponents",
       "status": "GAME_ASSET",
       "derived_from": [
         "assets/art/players.png",
@@ -935,10 +935,11 @@
         "assets/road/roadside_props.png"
       ],
       "generated_by": "tools/art/author_world_stacks.py",
-      "sha256": "92820bdde9a343275aca08acdc8fb6231675fbc4578aaacee85636393316341f"
+      "geometry": "tools/art/opponent_depth.py",
+      "sha256": "72a3c0271d550e7a77f5216c21b318b3515ce499d110045778f9703565965522"
     },
     "assets/art/world_stacks_1.png": {
-      "method": "Reprojected horizontal slices for a cardinal overhead camera",
+      "method": "Directional projections of hand-registered part depths and horizontal material slices",
       "status": "GAME_ASSET",
       "derived_from": [
         "assets/art/players.png",
@@ -947,10 +948,11 @@
         "assets/art/robots.png"
       ],
       "generated_by": "tools/art/author_world_stacks.py",
-      "sha256": "6d2245eca0e2c8e85593bd86f981dfea1ac02167030342348044cff822b46c3e"
+      "geometry": "tools/art/opponent_depth.py",
+      "sha256": "0eb152d672e1fdb4a764ee794b24a17058b3f70ed0253edc9b72999e2e09d288"
     },
     "assets/art/world_stacks_2.png": {
-      "method": "Reprojected horizontal slices for a cardinal overhead camera",
+      "method": "Directional projections of hand-registered part depths and horizontal material slices",
       "status": "GAME_ASSET",
       "derived_from": [
         "assets/art/players.png",
@@ -959,10 +961,11 @@
         "assets/art/robots.png"
       ],
       "generated_by": "tools/art/author_world_stacks.py",
-      "sha256": "f1b92508628ce0c46e5e6fc459644db50095e6fd444905530cd0934fdf135b58"
+      "geometry": "tools/art/opponent_depth.py",
+      "sha256": "4877c5ccf3873de19bca70f55c8527469eab1866229604ff869d7c312e38d924"
     },
     "assets/art/world_stacks_3.png": {
-      "method": "Reprojected horizontal slices for a cardinal overhead camera",
+      "method": "Directional projections of hand-registered part depths and horizontal material slices",
       "status": "GAME_ASSET",
       "derived_from": [
         "assets/art/players.png",
@@ -971,7 +974,8 @@
         "assets/art/robots.png"
       ],
       "generated_by": "tools/art/author_world_stacks.py",
-      "sha256": "4fda67899b3f4a6ccb495be69cbb9e54d575f4fc493e36827fe039cfbca7c9d2"
+      "geometry": "tools/art/opponent_depth.py",
+      "sha256": "1e77f71c631551565cbc8194580c829699623e52f672439029c3b2fb5085edc9"
     },
     "assets/art/vehicle_stack_poses_1.png": {
       "method": "15 registered slices projected for the cardinal overhead camera",
@@ -1096,18 +1100,19 @@
     },
     "tools/art/opponent_turnarounds.png": {
       "method": "Front, right, rear and left profile projections of the gameplay cross-sections",
-      "status": "OYUN_TASLAK",
+      "status": "GAME_ASSET_PREVIEW",
       "derived_from": [
         "assets/art/players.png",
         "assets/art/enemies.png",
         "assets/art/robots.png"
       ],
       "generated_by": "tools/art/author_world_stacks.py",
+      "geometry": "tools/art/opponent_depth.py",
       "grid": [
         4,
         7
       ],
-      "sha256": "b3809af56fb7a9320bbb8630090aa3e52c6504d55adcfa260976bc722f20f38a"
+      "sha256": "27b7c209a37ba5d34dad3039687e00f70c3c953369966db70cf2939a08c1f88f"
     }
   },
   "generator": "tools/art/build.py",

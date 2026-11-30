@@ -81,7 +81,7 @@ func run() -> void:
 		game.set_process(false)
 		game.store = Store.new("user://audio-retry-fixture.json")
 		h.eq("retry %d starts on road bed" % retry_i, game.sounds.active_bed, "road")
-		game.distance = 285.0
+		game.distance = float(Book.road(Session.campaign_state)["boss_at"])+5.0
 		game._update_encounter(0.02)
 		h.eq("retry %d switches to boss bed on Mühür-01 entry" % retry_i, game.sounds.active_bed, "boss")
 		game._set_paused(true)

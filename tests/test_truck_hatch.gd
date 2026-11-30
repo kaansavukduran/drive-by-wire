@@ -17,6 +17,12 @@ func run() -> void:
  h.eq("closed door edges actually meet",closed[0]["free"],closed[1]["free"])
  h.check("fully open leaves clear both sides of the aperture",opened[0]["free"].x<Hatch.LEFT.x and opened[1]["free"].x>Hatch.RIGHT.x)
  h.check("release is aligned with the actual rear mouth",is_equal_approx(Hatch.RELEASE.x,(Hatch.LEFT.x+Hatch.RIGHT.x)/2) and Hatch.RELEASE.y>Hatch.LEFT.y)
+ for view in 4:
+  for side in 2:
+   var leaf: Dictionary = Hatch.leaves(.65,view)[side]
+   var rise: Vector2 = leaf["corners"][0]-leaf["hinge"]
+   h.check("barn doors project upward in each road heading",rise.rotated(view*PI*.5).is_equal_approx(Vector2.UP*Hatch.HEIGHT))
+   h.eq("camera angle does not move the actual hinge",leaf["hinge"],Hatch.LEFT if side==0 else Hatch.RIGHT)
  Session.story_mode=false;Session.campaign_state={}
  var game=load("res://scenes/main.tscn").instantiate();root.add_child(game);await process_frame
  game.set_process(false);game.set_physics_process(false)

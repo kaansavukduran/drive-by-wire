@@ -71,7 +71,14 @@ static func choose(state: Dictionary,id: String) -> Dictionary:
  if id!="depart" or out["stage"]>=AVAILABLE or out["phase"] not in ["briefing","combat"]:return out
  out["phase"]="combat";out["active"]=true;out["choices"]=["depart"]
  return out
-static func current(state: Dictionary) -> Dictionary:return node(state)["choices"][0] if state.get("active",false) else {}
+static func road(state: Dictionary) -> Dictionary:
+ return node(state)["road"]
+static func departure(state: Dictionary) -> Dictionary:
+ var spec: Dictionary=node(state)["choices"][0].duplicate()
+ spec["effect"]="%d m · Bölüm sonunda ara sahne" % int(road(state)["finish"])
+ return spec
+static func current(state: Dictionary) -> Dictionary:
+ return node(state)["choices"][0] if state.get("active",false) else {}
 static func complete(state: Dictionary,survived: bool,score: int,goal: bool) -> Dictionary:
  var out:=sanitize(state)
  if not out["active"]:return out

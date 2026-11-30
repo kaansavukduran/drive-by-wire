@@ -49,6 +49,8 @@ var skip_button: DialogueSkip
 var caption_skipped:=false
 var cliff_pose: Dictionary={}
 var cliff_frame:=-1
+var cliff_kurt_left:=false
+var cliff_aion_left:=false
 var aion_exit_frame:=-1
 var cast_frames: Dictionary={}
 var pause_button: Button
@@ -357,41 +359,74 @@ func _build_cliff_cast() -> void:
  Stacks.configure(cliff_kurt)
 func _sync_cliff_pose() -> void:
  if not cliff_scene:return
- cliff_pose=CliffStory.poses(chapter["step"],elapsed,not motion)
+ cliff_pose=CliffStory.poses(chapter["step"],elapsed,not motion,Vehicles.index(save.get("vehicle")))
  cliff_cast.visible=cliff_pose["actors"]
  if not cliff_cast.visible:return
  cliff_cast.transform=_cliff_projection()
  cliff_aion.position=cliff_pose["aion_foot"]
  cliff_aion.visible=cliff_pose["aion_visible"]
- if cliff_pose["aion_frame"]!=aion_exit_frame:
+ cliff_aion.z_index=1 if cliff_aion.position.y>float(cliff_pose["kurt_foot"].y) else 0
+ if cliff_pose["aion_frame"]!=aion_exit_frame or cliff_pose["aion_left"]!=cliff_aion_left:
   aion_exit_frame=cliff_pose["aion_frame"]
-  Stacks.place(cliff_aion,Stacks.region("aion_cliff",aion_exit_frame),Vector2(48,82),Vector2(96,96),.62)
+  cliff_aion_left=cliff_pose["aion_left"]
+  _place_cliff_actor(cliff_aion,Stacks.region("aion_cliff",aion_exit_frame),Vector2(48,82),Vector2(96,96),.62,cliff_aion_left)
  cliff_kurt.position=cliff_pose["kurt_foot"]
  var frame: int=cliff_pose["frame"]
- if cliff_frame!=frame:
+ if cliff_frame!=frame or cliff_pose["kurt_left"]!=cliff_kurt_left:
   cliff_frame=frame
+  cliff_kurt_left=cliff_pose["kurt_left"]
   var rect:=VisualArt.region("kurt_scene",frame)
   var contact: Array=VisualArt.data()["kurt_scene_feet"][frame]
-  Stacks.place(cliff_kurt,Stacks.region("kurt_scene",frame),Vector2(contact[0],contact[1]),rect.size,60.0/rect.size.y)
+  _place_cliff_actor(cliff_kurt,Stacks.region("kurt_scene",frame),Vector2(contact[0],contact[1]),rect.size,60.0/rect.size.y,cliff_kurt_left)
+
+func _place_cliff_actor(actor: Sprite2D,frame: Rect2,foot: Vector2,source_size: Vector2,base_scale: float,left: bool) -> void:
+ actor.flip_h=left
+ # Mirrored textures need their mirrored source-space contact on the same world pivot.
+ if left:foot.x=source_size.x-foot.x
+ Stacks.place(actor,frame,foot,source_size,base_scale*CliffStory.ACTOR_SCALE)
+
 func _draw_cliff() -> void:
  var pose:=cliff_pose
- draw_set_transform_matrix(_cliff_projection())
+ var projection:=_cliff_projection()
+ draw_set_transform_matrix(projection)
  VisualArt.backdrop(self,"cliff",VisualArt.texture("cliff"),Rect2(0,0,640,360))
- if pose["wrecked"]:Stacks.at(self,"cliff_cars",Vehicles.index(save.get("vehicle"))+1,pose["aion_car"],Vector2(48,74))
- else:VisualArt.vehicle_at(self,Vehicles.index(save.get("vehicle")),pose["aion_car"])
- draw_set_transform_matrix(_cliff_projection()*Transform2D(PI/2,pose["kurt_car"]))
- Stacks.at(self,"cliff_cars",0,Vector2.ZERO,Vector2(48,74))
- draw_set_transform_matrix(_cliff_projection())
- if chapter["step"]=="impact" and effects and motion:VisualArt.at(self,"gadgets",7,pose["aion_car"]+Vector2(-22,0),Vector2(32,32),Color(1,1,1,clampf(1-elapsed/.6,0,1)))
- if pose["wrecked"] and not pose["aion_visible"]:
-  VisualArt.portrait(self,"aion",Rect2(pose["aion_car"]-Vector2(7,10),Vector2(14,14)))
+ var aion_at: Vector2=pose["aion_car"]
+ var aion_angle: float=pose["aion_angle"]
+ var aion_transform:=projection*Transform2D(aion_angle,aion_at)
+ var kurt_transform:=projection*Transform2D(float(pose["kurt_angle"]),pose["kurt_car"])
+ if pose["actors"]:
+  draw_ellipse_shadow(pose["kurt_foot"]+Vector2(0,1),Vector2(12,3))
+  if pose["aion_visible"]:draw_ellipse_shadow(pose["aion_foot"]+Vector2(0,1),Vector2(11,3))
+ draw_set_transform_matrix(aion_transform)
+ draw_ellipse_shadow(Vector2(1,5),Vector2(15,29))
+ if pose["wrecked"]:
+  Stacks.at(self,"cliff_cars",Vehicles.index(save.get("vehicle"))+1,Vector2.ZERO,CliffStory.CAR_SIZE)
+  if not pose["aion_visible"]:
+   var face_size:=Vector2.ONE*14.0*CliffStory.ACTOR_SCALE
+   VisualArt.portrait(self,"aion",Rect2(Vector2(0,-3)-face_size*0.5,face_size))
+ else:
+  VisualArt.vehicle_at(self,Vehicles.index(save.get("vehicle")),Vector2.ZERO)
  if pose["door"]>0.0:
-  var hinge: Vector2=pose["aion_car"]+Vector2(12,-9)
-  var tip:=hinge+Vector2(2+pose["door"]*13,17-pose["door"]*6)
-  draw_line(hinge,tip,Color("150f16"),6)
-  draw_line(hinge,tip,Color("e0ab61"),3)
- if pose["wrecked"] and effects:VisualArt.at(self,"weapons",3,pose["aion_car"]+Vector2(0,-22),Vector2(24,30),Color(1,1,1,.6))
+  var hinge: Vector2=CliffStory.PASSENGER_HINGE
+  var tip:=hinge+Vector2(1,17).rotated(-1.25*float(pose["door"]))
+  var rim:=PackedVector2Array([hinge+Vector2(-1,0),tip+Vector2(-1,0),tip+Vector2(3,-2),hinge+Vector2(3,-2)])
+  draw_colored_polygon(rim,Color("150f16"))
+  draw_line(hinge,tip,Color("e0ab61"),2)
+ draw_set_transform_matrix(kurt_transform)
+ draw_ellipse_shadow(Vector2(1,5),Vector2(15,29))
+ Stacks.at(self,"cliff_cars",0,Vector2.ZERO,CliffStory.CAR_SIZE)
+ draw_set_transform_matrix(projection)
+ if chapter["step"]=="impact" and effects and motion and elapsed<.23:
+  VisualArt.at(self,"gadgets",7,pose["contact"],Vector2(24,24),Color(1,1,1,1-elapsed/.23))
+ if pose["wrecked"] and effects:
+  VisualArt.at(self,"weapons",3,aion_at+Vector2(0,-22).rotated(aion_angle),Vector2(24,30),Color(1,1,1,.6))
  draw_set_transform(Vector2.ZERO)
+
 func _cliff_snapshot() -> Dictionary:
  var pose:=cliff_pose
- return {"aion_car":[pose["aion_car"].x,pose["aion_car"].y],"kurt_car":[pose["kurt_car"].x,pose["kurt_car"].y],"edge_y":pose["edge_y"],"wrecked":pose["wrecked"],"actors":pose["actors"],"frame":pose["frame"],"aion_visible":pose["aion_visible"],"aion_foot":[pose["aion_foot"].x,pose["aion_foot"].y],"kurt_foot":[pose["kurt_foot"].x,pose["kurt_foot"].y]}
+ return {"aion_car":[pose["aion_car"].x,pose["aion_car"].y],"kurt_car":[pose["kurt_car"].x,pose["kurt_car"].y],
+  "edge_y":pose["edge_y"],"wrecked":pose["wrecked"],"actors":pose["actors"],"frame":pose["frame"],
+  "aion_visible":pose["aion_visible"],"aion_foot":[pose["aion_foot"].x,pose["aion_foot"].y],
+  "kurt_foot":[pose["kurt_foot"].x,pose["kurt_foot"].y],"aion_angle":pose["aion_angle"],"kurt_angle":pose["kurt_angle"],
+  "aion_left":pose["aion_left"],"kurt_facing":"left" if pose["kurt_left"] else "right",
+  "actor_scale":CliffStory.ACTOR_SCALE,"door":pose["door"]}

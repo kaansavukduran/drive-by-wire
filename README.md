@@ -1,4 +1,4 @@
-# Drive-By Wire · 0.20.0
+# Drive-By Wire · 0.21.0
 
 **Fragaria Interactive · AIONIA**
 
@@ -16,7 +16,7 @@ Omega-3 ile yolu aç, arkadaşlarının sesini dinle. Oyun artık lineer: **1. e
 - Gamepad: sol çubuk/D-pad; RT/A ateş, X mayın; menü/seçimlerde yönler ve A, geri B.
 - Telefon/tablet: onaylı sabit joystick + bağımsız eylem düğmeleri. Dikey/yatay oynanış ve yön değişiminde güvenli mola.
 
-Her çatışma 400m; robot durdurulmadan etap bitmez. İlkinde Mühür-01, ikincisinde Yankı-02 vardır. Ölüm aynı etap başına döndürür; önceki ara sahne ve kayıtlar korunur. Ara sahneler replik/animasyon adımını kaydeder; yarım kısa hareket yeniden o adımdan oynar. İkinci ara sahne bittikten sonra yeniden açılış da Devam edecek ekranında kalır. Baştan oynamak açık bir düğmedir.
+Çatışmalar 700 m ve 850 m sürer. Robot durdurulduğunda etap tamamlanabilir. İlkinde Mühür-01, ikincisinde Yankı-02 vardır. Ölüm aynı etap başına döndürür; önceki ara sahne ve kayıtlar korunur. Ara sahneler replik/animasyon adımını kaydeder; yarım kısa hareket yeniden o adımdan oynar. İkinci ara sahne bittikten sonra yeniden açılış da Devam edecek ekranında kalır. Baştan oynamak açık bir düğmedir.
 
 Kısa aksiyon yazıları gerçek metin yüksekliğine sığar. Normal konuşma kutuları daha dar ve kısa; uzun replikler bilgi kaybetmeden sayfalanır. Dokunmatik eylemler en az 44px kalır. Karakterler sabit kaynak ayak temasları ve ortak sahne koordinatları kullanır.
 
@@ -64,3 +64,5 @@ Canlı /version.json sürüm/build commit/giriş adresini bildirir. Build başar
 0.19.0: Araçlar, karakterler, boss’lar, yol engelleri ve yol kenarı eşyaları dikey piksel katmanlarıyla hacim kazandı. Oyuncu aracının gövde çözünürlüğü 96 × 148 piksel, boss’ların görünür genişliği ve yüksekliği %19 daha büyük.
 
 0.20.0: Altı biyomun yolları yenilendi. Otomatik kamera etap boyunca dört kuş bakışı yönden geçer. Sürüşte Açı düğmesi, V veya sağ analog çubuğa basma yönü elle sabitler. Araç seçimi dört yeni görünüm sunar.
+
+0.21.0: Araçların ayrı tepkiler verdiği, Kurt’un kapıya dönüp Aion’a yardım ettiği uçurum sahnesi. Üç düşman aracı ve iki boss için parça bazlı sprite stack gövdeleri. İki etapta hazırlanmış düşman dalgaları.

@@ -149,7 +149,7 @@ func run() -> void:
 	h.check("hatch_puff matches obstacle release point", puffs[0]["pos"].distance_to(expected_release) < 0.01)
 
 	# 2e. Boss encounter cues and defeat burst in main scene + pause freeze + Cam Ormanı RNG safety
-	game.distance = 285.0
+	game.distance = float(Book.road(Session.campaign_state)["boss_at"])+5.0
 	game.effects.clear()
 	game._update_encounter(0.02)
 	h.check("stage 1 encounter activates Mühür-01 in Cam Ormanı", game.boss.active and game.biome_index == 2)

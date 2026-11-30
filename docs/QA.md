@@ -1,5 +1,15 @@
 # Drive-By Wire · QA
 
+## 0.21.0 · Kurtarış ve karşılaşmalar
+
+Godot 4.6.3 native 33 takım ve 2.738 kontrol PASS.
+
+- Kurtarış için Godot odak paketi 141 kontrolü geçti. Her araçla yarım dünya pikseli hassasiyetindeki siluet teması, fren geçiş devamlılığı, sol yön, yüzde 90 ayak pivotu, kapıdan çıkış ve sahne kaydı ölçüldü.
+- 390 × 844 dokunmatik Chromium emülasyonunda kurtarışın yaklaşması, çarpışması, kapı yardımı ve son repliği doğrulandı.
+- İki etapta 700 m ve 850 m ile boss zaferinden sonra doğru ara sahne ve kayıt kontrol edilir. Üç ekran düzeninde ve dört farklı trafik diziliminde toplam 24 otomatik Godot sürüşü planlanan görünür düşman aralığına ulaştı.
+- Dört kamera atlası, boss namlu işaretleri, çekirdek fazları ve dört yöndeki kamyon kapağı Godot testlerinde kontrol edilir.
+- Fiziksel cihaz ve gerçek oyuncu kabulü NOT TESTED.
+
 ## 0.20.0 · Yönlü kamera ve zemin
 
 - İlk ara sahnenin yarış adımı 390 × 844 Chromium portrede yeniden üretildi. Baseline ekran görüntüsünde `#1c3835` dolgunun 17.904 pikseli, eşdeğer aday görüntüsünde 0 pikseli ölçüldü. `browser_linear.cjs` aynı adımı tekrar denetler.

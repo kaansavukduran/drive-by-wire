@@ -288,3 +288,11 @@ Taban GitHub `main` 0.19.0 (`bdf55e142104`). İlk ara sahnenin yarış adımınd
 Kamera seçimi cihaz kaydına eklendi. Otomatik mod etap yolunda dört kuş bakışı yönü kullanır. Elle seçilen yön çekirdek savaşına da taşınabilir. Oyuncu girdisi kamera dönüşünün tersine eşlenir. Hasar, şerit koordinatları, boss hareketi ve namlu/arka bölme konumları dünya uzayında kalır. Yeni trafik, otomatik dönüş sırasında genişleyen görünümün de gerisinde doğar.
 
 Dört yönlü araç ve dünya atlaslarıyla pafta bağlantıları [sanat rehberinde](ART_BIBLE.md#0200--dört-yön-ve-zemin). Web paketi, bu atlasları üretmeye yarayan eski kaynak resimleri dışarıda bırakır. Oyun kaynakları depoda durur.
+
+## 0.21.0 · Kurtarış, hacimli rakipler ve uzun etaplar
+
+Taban GitHub `main` 0.20.0 (`5e666b904bf2`). Uçurum temasında üç araç varyantının gerçek tampon ve kapı siluetlerine göre ayrı ofsetler kullanılır. Kurt’un ve Aion’un araçları ayrı hareket eğrileri, fren tepkileri ve dönüşlerle zeminde durur. Kurt kapıya doğru sola bakar, Aion yolcu kapısı açıldıktan sonra destekle dışarı çıkar. Aion ve Kurt’un sahne içi ölçeği ayak pivotlarında yüzde 90’dır. Kayıt ve replik atlama sahneyi aynı adımlardan sürdürür.
+
+Üç düşman aracı ile Mühür-01 ve Yankı-02 için tekerlek, şasi, kabin, namlu, zırh ve çekirdek gibi parçalar çizime kayıtlı ayrı kesitlerden oluşturulur. Dört kamera atlası ve boyutlandırılmış gölgeler 2D sunumda hacmi taşır. Kamera dönüşlerinde hem taret yönü hem arka kapının menteşesi kendi dünya kaydında kalır.
+
+`data/story_book.json` etap sonunu, boss girişini, kamera dönüşlerini, telsiz mesafelerini ve trafik dalgalarını birlikte tutar. 700 m ve 850 m etaplar beşer dalga içerir. Bir dalga bitince geciken araçlar dinlenme aralığına yığılmaz. Mühür-01 550 m ve Yankı-02 680 m noktasında sahneye girer.

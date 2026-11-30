@@ -16,15 +16,18 @@ static func draw_encounter(canvas: CanvasItem, boss: RefCounted, motion: bool, c
 	var scale_factor: float = boss.visual_scale()
 	var position: Vector2 = boss.position
 	var offset := Vector2.ZERO
-	if motion and boss.act_state != "telegraph":
-		offset.y = sin(boss.clock*4.2)*1.6 + (1.0 if boss.rear else -1.0)*boss.fire_recoil*12.0
+	if motion and boss.act_state in ["entering", "phase_shift"]:
+		offset = Vector2(0, sin(boss.clock * 4.2) * 1.3).rotated(-view * PI * .5)
 	var frame: int = FRAMES.get(boss.act_state,1)
-	var shadow := Color(.02,.03,.05,.44)
 	var box: Rect2 = boss.visual_rect()
 	box.position += offset
-	var shadow_origin := position+Vector2(0,24)*scale_factor
-	if shadow_origin.y-9.0*scale_factor>=clip_top:
-		_ellipse(canvas,shadow_origin,Vector2(43,9)*scale_factor,shadow)
+	var sun_offset := Vector2(3, 9).rotated(-view * PI * .5)
+	var shadow_origin := position + sun_offset * scale_factor
+	if shadow_origin.y - 17 * scale_factor >= clip_top:
+		_ellipse(canvas, shadow_origin, Vector2(43, 17) * scale_factor, Color(.025, .03, .05, .52))
+		for side in [-1, 1]:
+			var foot := position + Vector2(side * 22.0, -16.0 if boss.rear else 16.0) * scale_factor
+			_ellipse(canvas, foot, Vector2(11, 7) * scale_factor, Color(.02, .025, .04, .72))
 	var tint := Color(1.3,1.3,1.3) if boss.flash>0 else Color.WHITE
 	if box.end.y<=clip_top:
 		return

@@ -51,10 +51,11 @@ func run() -> void:
  var sample=Boss.new();sample.start(0);sample.position=Vector2(320,150)
  var rendered=Rect2(game.to_global(sample.rect().position),sample.rect().size*game.scale)
  h.check("touch landscape feedback clears front robot and steering hint",not rendered.intersects(game.toast.get_global_rect()) and not rendered.intersects(game.story_caption.get_global_rect()) and not game.touch_hint.visible)
- game.distance=279.9;game._simulate(.02)
+ var finish:=float(Book.road(Session.campaign_state)["finish"])
+ game.distance=float(Book.road(Session.campaign_state)["boss_at"])-.1;game._simulate(.02)
  h.check("real story reaches an actual boss",game.boss.active and game.boss.started)
- game.distance=399.89;game._simulate(.02)
- h.check("driving past encounter cannot skip boss",not game.over and game.distance<400)
+ game.distance=finish-.11;game._simulate(.02)
+ h.check("driving past encounter cannot skip boss",not game.over and game.distance<finish)
  Pilot.open_core(game.boss)
  var hp_before: float=game.boss.hp
  game.bullets=[{"pos":game.boss.position+Vector2(0,2),"vel":Vector2.UP}];game._update_bullets(.01)
@@ -71,10 +72,10 @@ func run() -> void:
  h.eq("pause freezes boss windup and movement",game.boss.clock,clock)
  game._set_paused(false);game._hurt_boss(10000)
  Pilot.open_core(game.boss);game._hurt_boss(10000)
- game.distance=399.89
+ game.distance=finish-.11
  for tick in 43:game._simulate(1.0/60)
  h.check("only victory opens the normal chapter completion",game.boss.defeated and game.over and game.end_result["outcome"]=="survived")
- h.eq("victory pose never advances the story odometer past 400m",game.distance,400.0)
+ h.eq("victory pose never advances the story odometer past the stage limit",game.distance,finish)
  game.store.clear();game.queue_free();await process_frame
  Session.story_mode=false;Session.campaign_state={}
  quit(h.finish())
