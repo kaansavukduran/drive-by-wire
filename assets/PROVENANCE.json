@@ -896,30 +896,37 @@
     "tools/art/vehicle_stack_sections.png": {
       "method": "Registered horizontal slices with cockpit, hood and tread relief",
       "status": "GAME_ASSET",
-      "derived_from": "assets/art/players.png",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png"
+      ],
       "generated_by": "tools/art/author_vehicle_stacks.py",
       "grid": [
         15,
         3
       ],
-      "sha256": "ed95acd3cdd29bc18cc41833a3112660a6ff74cefa3c43321cea9a273c72a34b"
+      "sha256": "fd3dbc4167c3e330ab48cb0c09d999553c792e1eda1075c4de24d25d97856102"
     },
     "assets/art/vehicle_stack_poses.png": {
       "method": "Offline composites: 13 driving bank poses and one 32-degree selection view per car",
       "status": "GAME_ASSET",
-      "derived_from": "assets/art/players.png",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png"
+      ],
       "generated_by": "tools/art/author_vehicle_stacks.py",
       "grid": [
         14,
         3
       ],
-      "sha256": "938503c573a8cf42777b24a7ca045bcd1685024b91a0892ce0531262f309f321"
+      "sha256": "a3379377c2b613e9d3af700fc46a12c95093b7d097aff471520ef2685c4406d5"
     },
     "assets/art/world_stacks.png": {
       "method": "Offline composites from horizontal pixel slices with authored component depth for opponents",
       "status": "GAME_ASSET",
       "derived_from": [
         "assets/art/players.png",
+        "tools/art/aion_cockpit.png",
         "assets/art/cliff_cars.png",
         "assets/art/enemies.png",
         "assets/art/gadgets.png",
@@ -936,79 +943,91 @@
       ],
       "generated_by": "tools/art/author_world_stacks.py",
       "geometry": "tools/art/opponent_depth.py",
-      "sha256": "72a3c0271d550e7a77f5216c21b318b3515ce499d110045778f9703565965522"
+      "sha256": "9b0349ac313c156b034c32692519fd542d4b4977b44b271374cbcacb4a0ac6c6"
     },
     "assets/art/world_stacks_1.png": {
       "method": "Directional projections of hand-registered part depths and horizontal material slices",
       "status": "GAME_ASSET",
       "derived_from": [
         "assets/art/players.png",
+        "tools/art/aion_cockpit.png",
         "assets/art/cliff_cars.png",
         "assets/art/enemies.png",
         "assets/art/robots.png"
       ],
       "generated_by": "tools/art/author_world_stacks.py",
       "geometry": "tools/art/opponent_depth.py",
-      "sha256": "0eb152d672e1fdb4a764ee794b24a17058b3f70ed0253edc9b72999e2e09d288"
+      "sha256": "556279d4795b564ffffaeec4bcbe33e8e33dd7af323b103148d38c97a158edb9"
     },
     "assets/art/world_stacks_2.png": {
       "method": "Directional projections of hand-registered part depths and horizontal material slices",
       "status": "GAME_ASSET",
       "derived_from": [
         "assets/art/players.png",
+        "tools/art/aion_cockpit.png",
         "assets/art/cliff_cars.png",
         "assets/art/enemies.png",
         "assets/art/robots.png"
       ],
       "generated_by": "tools/art/author_world_stacks.py",
       "geometry": "tools/art/opponent_depth.py",
-      "sha256": "4877c5ccf3873de19bca70f55c8527469eab1866229604ff869d7c312e38d924"
+      "sha256": "666f05371e1e5e6b2eeb88bcf7760a40a6a8044886586cf074249d0a5483d6e8"
     },
     "assets/art/world_stacks_3.png": {
       "method": "Directional projections of hand-registered part depths and horizontal material slices",
       "status": "GAME_ASSET",
       "derived_from": [
         "assets/art/players.png",
+        "tools/art/aion_cockpit.png",
         "assets/art/cliff_cars.png",
         "assets/art/enemies.png",
         "assets/art/robots.png"
       ],
       "generated_by": "tools/art/author_world_stacks.py",
       "geometry": "tools/art/opponent_depth.py",
-      "sha256": "1e77f71c631551565cbc8194580c829699623e52f672439029c3b2fb5085edc9"
+      "sha256": "c1a4e88e389e1fbd19b856ca3a993a9cd606b8a5791ce19b2572ef7f3e180455"
     },
     "assets/art/vehicle_stack_poses_1.png": {
       "method": "15 registered slices projected for the cardinal overhead camera",
       "status": "GAME_ASSET",
-      "derived_from": "assets/art/players.png",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png"
+      ],
       "generated_by": "tools/art/author_vehicle_stacks.py",
       "grid": [
         14,
         3
       ],
-      "sha256": "4d579968a9451a5c00402af45247ea63c755b1edb160259d73e6c187cd612025"
+      "sha256": "7fe295e6a6b6555fd3c612a5bb19464c6d297bf868f2dc0c2915a8e4963c9722"
     },
     "assets/art/vehicle_stack_poses_2.png": {
       "method": "15 registered slices projected for the cardinal overhead camera",
       "status": "GAME_ASSET",
-      "derived_from": "assets/art/players.png",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png"
+      ],
       "generated_by": "tools/art/author_vehicle_stacks.py",
       "grid": [
         14,
         3
       ],
-      "sha256": "10688a29342d5350800d6a26e8f426e06ebfe0f8cada2e6d4c499f00022f5ac8"
+      "sha256": "a279c0bae538b09616debcd3e63504e7ffff68f09fca12deba194d18444e3a4b"
     },
     "assets/art/vehicle_stack_poses_3.png": {
       "method": "15 registered slices projected for the cardinal overhead camera",
       "status": "GAME_ASSET",
-      "derived_from": "assets/art/players.png",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png"
+      ],
       "generated_by": "tools/art/author_vehicle_stacks.py",
       "grid": [
         14,
         3
       ],
-      "sha256": "e8635e45e269889f2e1731e6443a45fcb30399e932b86aef0903b5f963699b62"
+      "sha256": "eba40da6f6fd46d1da20c71e899fb1433ab43d231623ef0df2ef8e74c126feb7"
     },
     "assets/road/surface_0.png": {
       "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
@@ -1076,13 +1095,16 @@
     "assets/art/vehicle_turnarounds.png": {
       "method": "Front, right, rear and left orthographic projections of the 15 registered vehicle slices",
       "status": "GAME_ASSET",
-      "derived_from": "assets/art/players.png",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png"
+      ],
       "generated_by": "tools/art/author_vehicle_stacks.py",
       "grid": [
         4,
         3
       ],
-      "sha256": "9711d732efb6bf2418ec410c6b2936c5b935d15a66ff647eadf2aecb536b6cad"
+      "sha256": "6f38e3c840a3ce57372b11d86f48daa1ffa248d0f7f33c1ce2a856ef88a52d00"
     },
     "assets/art/cast_views.png": {
       "method": "Registered front, left and right angled profiles and a repainted rear view with 10 depth slices",
@@ -1113,6 +1135,16 @@
         7
       ],
       "sha256": "27b7c209a37ba5d34dad3039687e00f70c3c953369966db70cf2939a08c1f88f"
+    },
+    "tools/art/aion_cockpit.png": {
+      "method": "Approved A cockpit concept isolated into a registered pixel-art head and lab coat",
+      "status": "GAME_ASSET_SOURCE",
+      "concept_sha256": "caaa2bac2f51fe4dd3f8ecc48bee2e6f13634b27bb6fe06ba69a44fdb0cb44a5",
+      "size": [
+        32,
+        34
+      ],
+      "sha256": "6b6b678441d126ff6dba7ec1436cedca0c644431e188aa17df8d2922a973b61a"
     }
   },
   "generator": "tools/art/build.py",

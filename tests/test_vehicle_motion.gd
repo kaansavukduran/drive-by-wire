@@ -43,6 +43,9 @@ func run() -> void:
 		var neutral: Rect2 = game.car.region_rect
 		h.eq("higher density preserves the neutral world dimensions " + vid, neutral.size * Stack.WORLD_SCALE, Vector2(64,96))
 		h.eq("neutral stack uses its registered column " + vid, neutral.position.x, Stack.NEUTRAL * Stack.CELL.x)
+		var cockpit_origin := Vector2i(43,56) if vid == "courier" else Vector2i(44,56)
+		if vid == "comet": cockpit_origin.y += 2
+		_check_aion_cockpit(atlas,Vector2i(neutral.position)+cockpit_origin,vid)
 		var bank_images := {}
 		for column in Stack.PREVIEW + 1:
 			var bounds := Rect2i(Vector2(column * Stack.CELL.x, neutral.position.y), Stack.CELL)
@@ -131,3 +134,12 @@ func run() -> void:
 	game.queue_free()
 	await process_frame
 	quit(h.finish())
+
+func _check_aion_cockpit(atlas: Image, origin: Vector2i, vehicle: String) -> void:
+	# Each paired tip is sampled separately in the neutral overhead projection.
+	var tips := [Vector2i(6,1),Vector2i(25,1),Vector2i(2,8),Vector2i(29,8),Vector2i(3,19),Vector2i(29,19)]
+	for tip in tips:
+		var pixel := atlas.get_pixelv(origin+tip)
+		h.check("Aion's blue gill tip is visible %s %s" % [vehicle,tip],pixel.a>.95 and pixel.b-pixel.r>.14 and pixel.b-pixel.g>.08)
+	var coat := atlas.get_pixelv(origin+Vector2i(16,26))
+	h.check("Aion's white coat collar is visible "+vehicle,coat.a>.95 and coat.r>.68 and coat.g>.60 and coat.b>.62 and absf(coat.r-coat.b)<.15)

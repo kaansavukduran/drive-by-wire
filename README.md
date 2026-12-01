@@ -1,4 +1,4 @@
-# Drive-By Wire · 0.21.1
+# Drive-By Wire · 0.21.2
 
 **Fragaria Interactive · AIONIA**
 
@@ -68,3 +68,5 @@ Canlı /version.json sürüm/build commit/giriş adresini bildirir. Build başar
 0.21.0: Araçların ayrı tepkiler verdiği, Kurt’un kapıya dönüp Aion’a yardım ettiği uçurum sahnesi. Üç düşman aracı ve iki boss için parça bazlı sprite stack gövdeleri. İki etapta hazırlanmış düşman dalgaları.
 
 0.21.1: Hazırlıkta ve ara sahnelerde Atla düğmesi kalan replikleri tek basışta geçer.
+
+0.21.2: Aion’un araç içi görünüşü onaylanan A tasarımına uyarlandı. Altı mavi uçlu solungaç ve beyaz önlük yakası kokpitte ayrı katmanlarda çizilir.

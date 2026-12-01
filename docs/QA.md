@@ -1,5 +1,14 @@
 # Drive-By Wire · QA
 
+## 0.21.2 · Aion kokpit çizimi
+
+Godot 4.6.3 native 33 takım ve 2.759 kontrol PASS.
+
+- 168 sürüş ve açılı önizleme karesinde araç alfa silüeti önceki sürümle piksel bazında aynı. Dört dünya atlasında yalnızca üç oyuncu aracının kokpit bölgeleri değişti.
+- Godot araç testi üç aracın her birinde altı mavi solungaç ucunu ve beyaz yakayı nötr sürüş karesinden örnekler.
+- Chromium masaüstü ve dokunmatik portre emülasyonunda üç araç, iki yönlü araç yatışı, dört kamera yönü ve dört galeri açısı PASS.
+- Fiziksel cihaz ve gerçek oyuncu kabulü NOT TESTED.
+
 ## 0.21.1 · Tek basışla diyalog atlama
 
 Godot 4.6.3 native 33 takım ve 2.738 kontrol PASS.

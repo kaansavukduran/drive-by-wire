@@ -7,6 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageFilter
 from author_forge_0170 import BOSS_STATES, make_boss_frame
+from author_vehicle_stacks import AION_COCKPIT, DRIVER_ORIGINS, clear_driver, driver_slices
 import opponent_depth
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -97,15 +98,21 @@ def cross_sections(source, profile):
         yield z, section
 
 
-def bake(source, profile, *, preserve_outline=False, view=0):
+def bake(source, profile, *, preserve_outline=False, view=0, details=None):
     """Project depth toward the top of the current overhead camera."""
     count, rise, lean, _ = PROFILES[profile]
     # Express screen-up depth in lane space so the camera's turn shows
     # different sidewalls while preserving the ground rectangle.
     offset_x, offset_y = ((lean, -rise), (-rise, -lean), (-lean, rise), (rise, lean))[view]
     result = Image.new("RGBA", source.size)
-    for z, section in cross_sections(source, profile):
-        result.alpha_composite(section, (round(offset_x*z/(count-1)), round(offset_y*z/(count-1))))
+    sections = dict(cross_sections(source, profile))
+    details = details or {}
+    for z in sorted(sections.keys() | details.keys()):
+        offset = (round(offset_x*z/(count-1)), round(offset_y*z/(count-1)))
+        if z in sections:
+            result.alpha_composite(sections[z], offset)
+        if z in details:
+            result.alpha_composite(details[z], offset)
     if preserve_outline:
         mask = source.getchannel("A")
         result = Image.composite(result, Image.new("RGBA", source.size), mask)
@@ -191,6 +198,10 @@ def bake_frames(view):
         spec = opponent_spec(group, index)
         if spec:
             frame = bake_opponent(source, spec, view)
+        elif group == "traffic" and index < len(DRIVER_ORIGINS):
+            driver = driver_slices(image(AION_COCKPIT), index)
+            frame = bake(clear_driver(source, index), profile,
+                         preserve_outline=fixed, view=view, details=driver)
         else:
             frame = bake(source, profile, preserve_outline=fixed, view=view)
         frames.append((group, index, frame))
@@ -254,11 +265,12 @@ def main():
     MANIFEST.write_text(json.dumps(regions, indent=2) + "\n")
     provenance = ROOT / "assets/PROVENANCE.json"
     data = read_json(provenance)
+    driver_source = AION_COCKPIT.relative_to(ROOT).as_posix()
     data["files"][ATLAS] = {
         "method": "Offline composites from horizontal pixel slices with authored component depth for opponents",
         "status": "GAME_ASSET",
         "derived_from": [
-            "assets/art/players.png", "assets/art/cliff_cars.png", "assets/art/enemies.png",
+            "assets/art/players.png", driver_source, "assets/art/cliff_cars.png", "assets/art/enemies.png",
             "assets/art/gadgets.png", "assets/art/weapons.png", "assets/art/robots.png",
             "assets/art/cast_a.png", "assets/art/cast_b.png", "assets/art/aion_cliff_0170.png",
             "assets/art/kurt_scene.png", "assets/sprites/aion_story.png",
@@ -277,7 +289,7 @@ def main():
         data["files"][relative_path] = {
             "method": "Directional projections of hand-registered part depths and horizontal material slices",
             "status": "GAME_ASSET",
-            "derived_from": ["assets/art/players.png", "assets/art/cliff_cars.png",
+            "derived_from": ["assets/art/players.png", driver_source, "assets/art/cliff_cars.png",
                              "assets/art/enemies.png", "assets/art/robots.png"],
             "generated_by": "tools/art/author_world_stacks.py",
             "geometry": "tools/art/opponent_depth.py",

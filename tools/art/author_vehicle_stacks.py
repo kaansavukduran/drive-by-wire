@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "assets/art"
@@ -17,6 +17,9 @@ BANK_PIXELS = tuple(range(-6, 7))
 
 # Longitudinal centers of Aion's open cockpit differ with each hood and trunk.
 COCKPITS = ((23, 36, 11, 17), (23, 37, 11, 17), (24, 37, 10, 17))
+AION_COCKPIT = Path(__file__).with_name("aion_cockpit.png")
+DRIVER_ORIGINS = ((32, 50), (31, 50), (32, 52))
+HEAD_ROWS = 22
 
 
 def car_source(sheet, index):
@@ -25,6 +28,43 @@ def car_source(sheet, index):
     source = source.resize(BODY, Image.Resampling.NEAREST)
     source.putalpha(source.getchannel("A").point(lambda a: 255 if a >= 240 else 0))
     return source
+
+
+def clear_driver(source, index):
+    """Replace the old painted driver with recessed seat tones inside the cabin."""
+    source = source.copy()
+    ox, oy = DRIVER_ORIGINS[index]
+    for y in range(oy - 1, oy + 34):
+        for x in range(ox, ox + 32):
+            r, g, b, a = source.getpixel((x, y))
+            pink = y < oy + 27 and r >= 100 and r - g >= 19 and b - g >= 5
+            blue = y < oy + 25 and b >= 68 and b - r >= 8 and b - g >= 4
+            cloth = y >= oy + 20 and 37 <= x <= 57 and r >= 75 and r - g <= 36 and b >= g - 12
+            if a and (pink or blue or cloth):
+                light = max(0, 9 - abs(x - ox - 16)) + ((x * 3 + y * 5) % 5)
+                source.putpixel((x, y), (48 + light * 2, 24 + light, 21 + light // 2, a))
+    return source
+
+
+def driver_slices(sprite, index):
+    """Seat and head share the car's registration through every projection."""
+    x, y = DRIVER_ORIGINS[index]
+    head = sprite.crop((0, 0, sprite.width, HEAD_ROWS))
+    coat = sprite.crop((0, HEAD_ROWS, sprite.width, sprite.height))
+    layers = {}
+    for z, part, origin, shade, inset in (
+            (12, coat, (x, y + HEAD_ROWS - 1), .73, 1),
+            (13, coat, (x, y + HEAD_ROWS - 1), 1.0, 0),
+            (12, head, (x, y + 1), .69, 2),
+            (13, head, (x, y + 1), .86, 1),
+            (14, head, (x, y), 1.0, 0)):
+        pixels = ImageEnhance.Brightness(part).enhance(shade)
+        if inset:
+            pixels.putalpha(part.getchannel("A").filter(ImageFilter.MinFilter(inset * 2 + 1)))
+        if z not in layers:
+            layers[z] = Image.new("RGBA", BODY)
+        layers[z].alpha_composite(pixels, origin)
+    return layers
 
 
 def relief(source, index):
@@ -74,6 +114,13 @@ def sections(source, index):
     return frames
 
 
+def keep_outline(painted, original):
+    """The gallery and driving retain the approved exterior silhouette."""
+    painted = Image.composite(painted, original, painted.getchannel("A"))
+    painted.putalpha(original.getchannel("A"))
+    return painted
+
+
 def project(frames, bank, angle=0, view=0):
     result = Image.new("RGBA", POSE_CELL)
     offset_x = (POSE_CELL[0] - BODY[0]) // 2
@@ -108,26 +155,27 @@ def elevated(frames, direction):
 
 def main():
     sheet = Image.open(ART / "players.png").convert("RGBA")
+    driver = Image.open(AION_COCKPIT).convert("RGBA")
     layers = Image.new("RGBA", (BODY[0] * SECTION_COUNT, BODY[1] * len(COCKPITS)))
     poses = Image.new("RGBA", (POSE_CELL[0] * (len(BANK_PIXELS) + 1), POSE_CELL[1] * len(COCKPITS)))
     side_poses = [Image.new("RGBA", poses.size) for _ in range(3)]
     reference = Image.new("RGBA", (TURNAROUND[0]*4, TURNAROUND[1]*len(COCKPITS)))
     for index in range(len(COCKPITS)):
         source = car_source(sheet, index)
-        stack = sections(source, index)
+        original = sections(source, index)
+        stack = sections(clear_driver(source, index), index)
+        for z, layer in driver_slices(driver, index).items():
+            stack[z].alpha_composite(layer)
         for direction in range(4):
-            reference.paste(elevated(stack, direction), (direction * TURNAROUND[0], index * TURNAROUND[1]))
+            frame = keep_outline(elevated(stack, direction), elevated(original, direction))
+            reference.paste(frame, (direction * TURNAROUND[0], index * TURNAROUND[1]))
         for z, frame in enumerate(stack):
             layers.paste(frame, (z * BODY[0], index * BODY[1]))
-        for column, bank in enumerate(BANK_PIXELS):
-            origin = (column * POSE_CELL[0], index * POSE_CELL[1])
-            poses.paste(project(stack, bank), origin)
-            for view, atlas in enumerate(side_poses, 1):
-                atlas.paste(project(stack, bank, view=view), origin)
-        preview = (len(BANK_PIXELS) * POSE_CELL[0], index * POSE_CELL[1])
-        poses.paste(project(stack, 0, -32), preview)
-        for view, atlas in enumerate(side_poses, 1):
-            atlas.paste(project(stack, 0, -32, view=view), preview)
+        frames = [(bank, 0) for bank in BANK_PIXELS] + [(0, -32)]
+        for view, atlas in enumerate([poses, *side_poses]):
+            for column, (bank, angle) in enumerate(frames):
+                frame = keep_outline(project(stack, bank, angle, view), project(original, bank, angle, view))
+                atlas.paste(frame, (column * POSE_CELL[0], index * POSE_CELL[1]))
     layers.save(Path(__file__).with_name("vehicle_stack_sections.png"), optimize=True)
     poses_path = ART / "vehicle_stack_poses.png"
     poses.save(poses_path, optimize=True)
@@ -138,15 +186,25 @@ def main():
     art_path.write_text(json.dumps(art, indent=2, ensure_ascii=False) + "\n")
     provenance = ROOT / "assets/PROVENANCE.json"
     records = json.loads(provenance.read_text())
+    driver_source = AION_COCKPIT.relative_to(ROOT).as_posix()
+    sources = ["assets/art/players.png", driver_source]
     for path in [poses_path, Path(__file__).with_name("vehicle_stack_sections.png")]:
-        records["files"][path.relative_to(ROOT).as_posix()]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        record = records["files"][path.relative_to(ROOT).as_posix()]
+        record.update(derived_from=sources, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    records["files"][driver_source] = {
+        "method": "Approved A cockpit concept isolated into a registered pixel-art head and lab coat",
+        "status": "GAME_ASSET_SOURCE",
+        "concept_sha256": "caaa2bac2f51fe4dd3f8ecc48bee2e6f13634b27bb6fe06ba69a44fdb0cb44a5",
+        "size": list(driver.size),
+        "sha256": hashlib.sha256(AION_COCKPIT.read_bytes()).hexdigest(),
+    }
     for view, atlas in enumerate(side_poses, 1):
         output = ART / f"vehicle_stack_poses_{view}.png"
         atlas.save(output, optimize=True)
         records["files"][output.relative_to(ROOT).as_posix()] = {
             "method": "15 registered slices projected for the cardinal overhead camera",
             "status": "GAME_ASSET",
-            "derived_from": "assets/art/players.png",
+            "derived_from": sources,
             "generated_by": "tools/art/author_vehicle_stacks.py",
             "grid": [14, 3],
             "sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
@@ -156,7 +214,7 @@ def main():
     records["files"][output.relative_to(ROOT).as_posix()] = {
         "method": "Front, right, rear and left orthographic projections of the 15 registered vehicle slices",
         "status": "GAME_ASSET",
-        "derived_from": "assets/art/players.png",
+        "derived_from": sources,
         "generated_by": "tools/art/author_vehicle_stacks.py",
         "grid": [4, 3],
         "sha256": hashlib.sha256(output.read_bytes()).hexdigest(),

@@ -187,3 +187,9 @@ Karakter paftası ayak işaretine kayıtlı ön, iki üç çeyrek yan ve yeniden
 ## 0.21.0 · Rakip gövdeleri
 
 `tools/art/opponent_depth.py` üç araç ve iki robot için parçaların çizimdeki yerini, fiziksel kesit aralığını ve yan yüzey malzemelerini kayıtlar. `python3 tools/art/author_world_stacks.py` dört kuş bakışı atlası, bölge verisini ve [rakipler için dönüş paftasını](../tools/art/opponent_turnarounds.png) yeniden üretir. Gövde ve namlu yükseklikleri kamera yönü değiştiğinde yeniden yansıtılır. Karakter ve temas kontrolü [QA kaydında](QA.md).
+
+## 0.21.2 · Aion’un kokpit görünüşü
+
+Onaylanan A tasarımı 32 × 34 piksel, saydam sürücü kaynağına alındı. Üç araca ayrı kokpit hizasıyla yerleşir. Başın arka silüeti, üç çift mavi uçlu solungaç ve beyaz önlük yakası aynı 15 dilimli sistemle sürüş pozlarına ve araç galerisine yansıtılır. Kokpitteki sürücü ara sahnelerin sağlam araç karelerinde de bu kaynaktan üretilir. Araç dış silüeti ve fizik pivotları korunur.
+
+Yeniden üretmek için sırayla `python3 tools/art/author_vehicle_stacks.py` ve `python3 tools/art/author_world_stacks.py` çalıştırılır.
