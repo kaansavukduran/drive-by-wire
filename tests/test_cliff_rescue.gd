@@ -99,7 +99,7 @@ func run() -> void:
    if dimensions==Vector2i(640,360):
     game.chapter={"step":"wreck","reply":""}
     game._present()
-    game._skip_remaining()
+    game.skip_button.pressed.emit()
     h.eq("skip all reaches the authored passenger exit",game.chapter["step"],"aion_exit")
     h.check("skipping text leaves the exit animation running",game._cinematic() and not game.panel.visible and not game.completed)
     game._process(1.0)

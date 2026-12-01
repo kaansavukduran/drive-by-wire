@@ -1,4 +1,4 @@
-# Drive-By Wire · 0.21.0
+# Drive-By Wire · 0.21.1
 
 **Fragaria Interactive · AIONIA**
 
@@ -10,7 +10,7 @@ Omega-3 ile yolu aç, arkadaşlarının sesini dinle. Oyun artık lineer: **1. e
 
 ## Oyna
 
-[Yayımdaki web oyunu (GitHub Pages)](https://kaansavukduran.github.io/drive-by-wire/) kendi sürümünü ana ekranda gösterir. 0.17.0 akışı, ana menüden Hikâyeye başla ile açılır. Replikleri Devam ile oku veya Atla menüsünü kullan. Etap ekranında Yola çık ile sürüş başlar. Kazanınca Ara sahneye geç düğmesini kullan. Tüm replikleri atlama sırasında yarış, çarpışma ve kurtarış animasyonları oynar.
+[Yayımdaki web oyunu (GitHub Pages)](https://kaansavukduran.github.io/drive-by-wire/) kendi sürümünü ana ekranda gösterir. 0.17.0 akışı, ana menüden Hikâyeye başla ile açılır. Devam ile sıradaki metne geç veya Atla ile o konuşmadaki kalan replikleri tek dokunuşta geç. Etap ekranında Yola çık ile sürüş başlar. Kazanınca Ara sahneye geç düğmesini kullan. Tüm replikleri atlama sırasında yarış, çarpışma ve kurtarış animasyonları oynar.
 
 - PC: oklar/WASD dört yönlü sürüş; fare sol/Space öne ateş; fare sağ/X sınırsız arka mayın; Esc/P mola.
 - Gamepad: sol çubuk/D-pad; RT/A ateş, X mayın; menü/seçimlerde yönler ve A, geri B.
@@ -66,3 +66,5 @@ Canlı /version.json sürüm/build commit/giriş adresini bildirir. Build başar
 0.20.0: Altı biyomun yolları yenilendi. Otomatik kamera etap boyunca dört kuş bakışı yönden geçer. Sürüşte Açı düğmesi, V veya sağ analog çubuğa basma yönü elle sabitler. Araç seçimi dört yeni görünüm sunar.
 
 0.21.0: Araçların ayrı tepkiler verdiği, Kurt’un kapıya dönüp Aion’a yardım ettiği uçurum sahnesi. Üç düşman aracı ve iki boss için parça bazlı sprite stack gövdeleri. İki etapta hazırlanmış düşman dalgaları.
+
+0.21.1: Hazırlıkta ve ara sahnelerde Atla düğmesi kalan replikleri tek basışta geçer.

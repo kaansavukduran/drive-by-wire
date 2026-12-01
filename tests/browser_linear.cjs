@@ -23,8 +23,7 @@ try{
   let q=await state();assert.equal(q.stage,stage);
   assert.equal(q.page,0,'briefing starts on the authored dialogue');
   if(mode==='keyboard'&&stage===1){
-   await tap(q.radio_skip);await wait(()=>window.__dbwQA.skip_menu);
-   await page.keyboard.press('Enter');await wait(()=>window.__dbwQA.line_index===1);
+   await tap(q.radio_skip);await wait(()=>window.__dbwQA.page===1);
   }
   while((q=await state()).page===0){await tap(q.radio_next);await sleep(80);}
   await tap(q.depart);await wait(()=>window.__dbwQA?.screen==='run');
@@ -70,9 +69,7 @@ try{
   q=await state();if(mode==='pad'){await axis(-.9);await wait(()=>window.__dbwQA.result_focus===0);await axis(0);}await tap(q.result[0]);await wait(()=>window.__dbwQA?.screen==='road_story');
   const steps=new Set(),frames=new Set();let rotated=false,reloaded=false,capturedCliffExit=false;const started=Date.now();
   if(mode==='touch'&&stage===0){
-   await tap((await state()).skip);await wait(()=>window.__dbwQA.skip_menu);
-   const [x,y,w,h]=(await state()).skip_popup;
-   await tap([x,y+h/2,w,h/2]);
+   await tap((await state()).skip);
    await wait(()=>window.__dbwQA.chapter.skip_dialogue);
   }
   while(true){

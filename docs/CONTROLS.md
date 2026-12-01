@@ -10,7 +10,7 @@ Son açık kullanıcı kararı: sürüşte yalnız Ateş ve Mayın eylemleri. Se
 | Mola | Esc/P | Start | Mola |
 | Menü / sohbet | Yönler, Enter, Esc | Analog/D-pad, A/B | Görünür düğmeler |
 
-Hazırlık ve ara sahneler yazılmış replikleri sırayla gösterir. Devam sonraki sayfaya veya repliğe geçer. Atla menüsünde Bu repliği atla ve Tüm replikleri atla seçenekleri vardır. Toplu atlama yarış, çarpışma ve iniş animasyonlarını oynatır. Hazırlık bittiğinde Yola çık sürüşü başlatır. T, Omega-3’e isteğe bağlı yazı kutusunu açar; eski hız/sıyrılma komutları sürüş yeteneğini geri açmaz.
+Hazırlık ve ara sahneler yazılmış replikleri sırayla gösterir. Devam sonraki sayfaya veya repliğe geçer. Atla, bulunduğun konuşmadaki kalan replikleri tek dokunuşta geçer. Yarış, çarpışma ve iniş animasyonları oynar. Hazırlık bittiğinde Yola çık sürüşü başlatır. T, Omega-3’e isteğe bağlı yazı kutusunu açar; eski hız/sıyrılma komutları sürüş yeteneğini geri açmaz.
 
 Ateş ve mayın aynı anda kullanılabilir; parmak sahipliği, bırakma/iptal, odak kaybı ve ekran dönüşü basılı girdileri temizler. Mayın sınırsız ve beklemelidir. Atamalar/deadzone mevcut Ayarlar içindedir; yalnız etkin hareket ve iki eylem listelenir. Emekli turbo/tampon yükseltmeleri yeni teklifler arasında görünmez; kayıtları silinmez.
 

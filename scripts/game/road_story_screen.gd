@@ -14,7 +14,6 @@ const Vehicles=preload("res://scripts/core/vehicles.gd")
 const UiSkin=preload("res://scripts/game/ui_skin.gd")
 const Controls=preload("res://scripts/game/controls.gd")
 const Portrait=preload("res://scripts/game/cast_portrait.gd")
-const DialogueSkip=preload("res://scripts/game/dialogue_skip.gd")
 const TextFit=preload("res://scripts/game/text_fit.gd")
 const Sounds=preload("res://scripts/game/sounds.gd")
 const Sheets=preload("res://scripts/game/sheets.gd")
@@ -45,8 +44,7 @@ var body: Label
 var page_caption: Label
 var portrait: Control
 var next_button: Button
-var skip_button: DialogueSkip
-var caption_skipped:=false
+var skip_button: Button
 var cliff_pose: Dictionary={}
 var cliff_frame:=-1
 var cliff_kurt_left:=false
@@ -92,8 +90,7 @@ func _ready() -> void:
  page_caption=_label(panel,"",10);page_caption.theme_type_variation="MutedLabel"
  portrait=Portrait.new();panel.add_child(portrait);portrait.custom_minimum_size=Vector2.ZERO
  next_button=_button(panel,"Devam · A / Enter",_next)
- skip_button=DialogueSkip.new();skip_button.theme=UiSkin.theme();UiSkin.style_button(skip_button);panel.add_child(skip_button)
- skip_button.skip_line.connect(_skip_line);skip_button.skip_remaining.connect(_skip_remaining)
+ skip_button=_button(panel,"Atla",_skip_remaining)
  pause_button=_button(self,"Mola",func():_pause(true))
  pause_panel=Panel.new();pause_panel.theme=UiSkin.theme();pause_panel.add_theme_stylebox_override("panel",UiSkin.panel());pause_panel.z_index=20;add_child(pause_panel)
  warning=_label(pause_panel,"Mola · Sahne durdu. İlerlemen bu cihazda saklanır.",13)
@@ -116,7 +113,7 @@ func _present() -> void:
  var cinema:=_cinematic()
  speaker.text=str(Portrait.NAMES[node.get("speaker","omega")])
  portrait.speaker=node.get("speaker","omega")
- panel.visible=not paused and not (cinema and (caption_skipped or chapter.get("skip_dialogue",false)))
+ panel.visible=not paused and not (cinema and chapter.get("skip_dialogue",false))
  next_button.visible=not cinema
  skip_button.visible=panel.visible
  next_button.text=("Devam edecek" if cliff_scene else "2. etaba geç") if chapter["step"]=="complete" else "Devam"
@@ -158,12 +155,6 @@ func _advance_dialogue() -> void:
  if chapter["step"]=="complete":_finish();return
  chapter=story_model.advance(chapter)
  _enter()
-func _skip_line() -> void:
- if paused or completed:return
- if _cinematic():
-  caption_skipped=true
-  _present()
- else:_advance_dialogue()
 func _skip_remaining() -> void:
  if paused or completed:return
  chapter["skip_dialogue"]=true
@@ -177,7 +168,7 @@ func _fast_forward_dialogue() -> void:
  if chapter["step"]=="complete":_finish()
  else:_enter()
 func _enter() -> void:
- elapsed=0;page=0;reading_offset=0;step_time=0;caption_skipped=false
+ elapsed=0;page=0;reading_offset=0;step_time=0
  if chapter.get("skip_dialogue",false) and not _cinematic():
   _fast_forward_dialogue()
   return
@@ -211,7 +202,7 @@ func _pause(value: bool) -> void:
  paused=value;pause_panel.visible=value
  if is_instance_valid(sounds):sounds.set_paused(value)
  warning.text="Kayıt yazılamadı. İlerleme bu oturumda." if save_failed else "Mola · Sahne durdu. İlerlemen bu cihazda saklanır."
- panel.visible=not value and not (_cinematic() and (caption_skipped or chapter.get("skip_dialogue",false)))
+ panel.visible=not value and not (_cinematic() and chapter.get("skip_dialogue",false))
  pause_button.disabled=value;_links();_focus()
 func _leave() -> void:
  if is_instance_valid(sounds):sounds.stop_all()
@@ -345,7 +336,7 @@ func draw_ellipse_shadow(at: Vector2,extent: Vector2) -> void:
  for i in 20:polygon.append(at+Vector2(cos(i*TAU/20)*extent.x,sin(i*TAU/20)*extent.y))
  draw_colored_polygon(polygon,Color(0.02,0.025,0.04,0.26))
 func snapshot() -> Dictionary:
- return {"view":[get_viewport_rect().size.x,get_viewport_rect().size.y],"chapter":chapter.duplicate(true),"elapsed":elapsed,"paused":paused,"page":page,"anchor":reading_offset,"pages":pages.size(),"text":body.text,"speaker":speaker.text,"body":QA.rect(body),"portrait":QA.rect(portrait),"speaker_rect":QA.rect(speaker),"panel":QA.rect(panel),"next":QA.rect(next_button),"next_visible":next_button.visible,"skip":QA.rect(skip_button),"skip_visible":skip_button.is_visible_in_tree(),"skip_menu":skip_button.get_popup().visible,"skip_popup":skip_button.popup_bounds(),"caption_visible":panel.is_visible_in_tree(),"pause":QA.rect(pause_button),"resume":QA.rect(resume_button),"leave":QA.rect(leave_button),"fits":TextFit.fits(heading) and TextFit.fits(body) and TextFit.fits(speaker) and TextFit.fits(page_caption),"cast":_cast_snapshot(),"actors":actor_positions().map(func(pos):return [pos.x,pos.y]),"frame":injury_frame(),"interlude":2 if cliff_scene else 1,"cliff":_cliff_snapshot() if cliff_scene else {},"combat":false,"music":sounds.music_snapshot(),"vehicle":save["vehicle"],"save_failed":save_failed}
+ return {"view":[get_viewport_rect().size.x,get_viewport_rect().size.y],"chapter":chapter.duplicate(true),"elapsed":elapsed,"paused":paused,"page":page,"anchor":reading_offset,"pages":pages.size(),"text":body.text,"speaker":speaker.text,"body":QA.rect(body),"portrait":QA.rect(portrait),"speaker_rect":QA.rect(speaker),"panel":QA.rect(panel),"next":QA.rect(next_button),"next_visible":next_button.visible,"skip":QA.rect(skip_button),"skip_visible":skip_button.is_visible_in_tree(),"caption_visible":panel.is_visible_in_tree(),"pause":QA.rect(pause_button),"resume":QA.rect(resume_button),"leave":QA.rect(leave_button),"fits":TextFit.fits(heading) and TextFit.fits(body) and TextFit.fits(speaker) and TextFit.fits(page_caption),"cast":_cast_snapshot(),"actors":actor_positions().map(func(pos):return [pos.x,pos.y]),"frame":injury_frame(),"interlude":2 if cliff_scene else 1,"cliff":_cliff_snapshot() if cliff_scene else {},"combat":false,"music":sounds.music_snapshot(),"vehicle":save["vehicle"],"save_failed":save_failed}
 
 func _cliff_projection() -> Transform2D:
  var zoom:=minf(stage_rect.size.x/(360.0 if last_portrait else 640.0),stage_rect.size.y/164.0)

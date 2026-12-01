@@ -42,10 +42,8 @@ func run() -> void:
  await tap(JOY_BUTTON_DPAD_RIGHT)
  h.eq("D-pad moves from Devam to Atla",root.gui_get_focus_owner(),current_scene.radio_skip)
  await tap(JOY_BUTTON_A)
- h.check("A opens the skip menu",current_scene.radio_skip.get_popup().visible)
- await tap(JOY_BUTTON_DPAD_DOWN)
- await tap(JOY_BUTTON_A)
- h.eq("skip all leads to the departure page",current_scene.page_index,1)
+ h.eq("one press on Atla leads to the departure page",current_scene.page_index,1)
+ h.eq("briefing skip focuses departure for the next press",root.gui_get_focus_owner(),current_scene.choices[0])
  await tap(JOY_BUTTON_A)
  await frames()
  var game := current_scene

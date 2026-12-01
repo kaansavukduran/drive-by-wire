@@ -1,5 +1,14 @@
 # Drive-By Wire · QA
 
+## 0.21.1 · Tek basışla diyalog atlama
+
+Godot 4.6.3 native 33 takım ve 2.738 kontrol PASS.
+
+- Godot gamepad testi Atla üzerindeki tek A basışıyla Etap sayfasına geçişi ve Yola çık odağını kontrol eder.
+- Chromium hikâye testi hazırlıkta tek tıklamayla Etap sayfasını, birinci ara sahnede tek dokunuşla kalan repliklerin geçildiğini ve yarış ile tuzağın oynadığını kontrol eder.
+- Godot uçurum testi Atla düğmesinden yolcu çıkışına geçişi ve bunun kayıtla birlikte saklandığını kontrol eder.
+- Fiziksel cihaz ve gerçek oyuncu kabulü NOT TESTED.
+
 ## 0.21.0 · Kurtarış ve karşılaşmalar
 
 Godot 4.6.3 native 33 takım ve 2.738 kontrol PASS.
