@@ -1,4 +1,4 @@
-# Drive-By Wire · 0.21.2
+# Drive-By Wire · 0.22.0
 
 **Fragaria Interactive · AIONIA**
 
@@ -16,7 +16,7 @@ Omega-3 ile yolu aç, arkadaşlarının sesini dinle. Oyun artık lineer: **1. e
 - Gamepad: sol çubuk/D-pad; RT/A ateş, X mayın; menü/seçimlerde yönler ve A, geri B.
 - Telefon/tablet: onaylı sabit joystick + bağımsız eylem düğmeleri. Dikey/yatay oynanış ve yön değişiminde güvenli mola.
 
-Çatışmalar 700 m ve 850 m sürer. Robot durdurulduğunda etap tamamlanabilir. İlkinde Mühür-01, ikincisinde Yankı-02 vardır. Ölüm aynı etap başına döndürür; önceki ara sahne ve kayıtlar korunur. Ara sahneler replik/animasyon adımını kaydeder; yarım kısa hareket yeniden o adımdan oynar. İkinci ara sahne bittikten sonra yeniden açılış da Devam edecek ekranında kalır. Baştan oynamak açık bir düğmedir.
+Çatışmalar 2.100 m ve 2.550 m sürer. Altı şeritli yolda düşman grupları önden ve arkadan gelir. Art arda puan getiren hamleler skor çarpanını yükseltir. Robot durdurulduğunda etap tamamlanabilir. İlkinde Mühür-01, ikincisinde Yankı-02 vardır. Ölüm aynı etap başına döndürür; önceki ara sahne ve kayıtlar korunur. Ara sahneler replik/animasyon adımını kaydeder; yarım kısa hareket yeniden o adımdan oynar. İkinci ara sahne bittikten sonra yeniden açılış da Devam edecek ekranında kalır. Baştan oynamak açık bir düğmedir.
 
 Kısa aksiyon yazıları gerçek metin yüksekliğine sığar. Normal konuşma kutuları daha dar ve kısa; uzun replikler bilgi kaybetmeden sayfalanır. Dokunmatik eylemler en az 44px kalır. Karakterler sabit kaynak ayak temasları ve ortak sahne koordinatları kullanır.
 
@@ -70,3 +70,5 @@ Canlı /version.json sürüm/build commit/giriş adresini bildirir. Build başar
 0.21.1: Hazırlıkta ve ara sahnelerde Atla düğmesi kalan replikleri tek basışta geçer.
 
 0.21.2: Aion’un araç içi görünüşü onaylanan A tasarımına uyarlandı. Altı mavi uçlu solungaç ve beyaz önlük yakası kokpitte ayrı katmanlarda çizilir.
+
+0.22.0: Etaplar üç kat uzadı. Altı şeritli yol iki kat genişledi. Düşman araçları %20 küçüldü ve iki etaba toplam 79 planlı düşman girişi eklendi.

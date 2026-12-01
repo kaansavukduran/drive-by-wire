@@ -140,7 +140,7 @@ func run() -> void:
 	truck["state"] = "windup"
 	truck["t"] = game._warning_seconds("truck") - 0.01
 	truck["drop_kind"] = "crate"
-	var expected_release: Vector2 = truck["pos"] + TruckHatch.RELEASE
+	var expected_release: Vector2 = truck["pos"] + TruckHatch.RELEASE * game.npc_scale
 	game._update_enemies(0.02)
 	h.eq("truck release spawns one obstacle", game.obstacles.size(), 1)
 	h.check("truck obstacle spawns at exact TruckHatch.RELEASE", game.obstacles[0]["pos"].distance_to(expected_release) < 0.01)

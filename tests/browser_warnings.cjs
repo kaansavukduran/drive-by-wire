@@ -34,7 +34,7 @@ try{
    }
    const danger=new Set(s.warnings.filter(w=>['rear','ram','shot','drop'].includes(w.kind)).map(w=>w.lane));
    if(danger.has(s.lane)){
-    const lane=[0,1,2].filter(l=>!danger.has(l)).sort((a,b)=>Math.abs(a-s.lane)-Math.abs(b-s.lane))[0];
+    const lane=s.lane_centers.map((_,index)=>index).filter(l=>!danger.has(l)).sort((a,b)=>Math.abs(a-s.lane)-Math.abs(b-s.lane))[0];
     if(lane!==undefined)await page.keyboard.press(lane<s.lane?'ArrowLeft':'ArrowRight');
     else await page.keyboard.press('KeyR');
    }else{

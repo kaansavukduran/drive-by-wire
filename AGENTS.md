@@ -33,3 +33,5 @@ Garaj sahnesi: Aion ve Ömer ayrı sabit zemin alanlarında, ortak ayak pivotuyl
 0.17.0 açık kullanıcı kararı: hazırlık ve ara sahnelerde oyuncu repliği seçmez. Devam, tek replik atlama ve o sahnedeki tüm replikleri atlama sunulur. Toplu atlama sırasında yarış, tuzak, çarpışma, fren ve iniş oynar. Kurt’un kurtarışında Aion sıkışan kapı repliğinde araç içindedir. Mühür-01 önden, Yankı-02 ikinci fazda arkadan dövüşür. İki fazın her birinde uyarı ve gerçek saldırı tamamlandıktan sonra çekirdek açılır. Görsel pozlar, mermi çıkışları ve fizik aynı dünya pivotunu kullanır.
 
 0.21.1 açık kullanıcı kararı: Hazırlıkta ve iki ara sahnede Atla düğmesi kalan replikleri doğrudan geçer. Devam sıradaki sayfa veya repliği açar. Ara sahnelerin hareketli hikâye adımları oynar.
+
+0.22.0 açık kullanıcı kararı: Oynanabilir iki hikâye etabı 2.100 ve 2.550 m. Hikâye sürüşünde altı şerit ve 512 dünya birimi genişliğinde asfalt kullanılır. Düşman araçlarının gövde, temas ve bağlı parça ölçeği yüzde 80, oyuncu ve boss ölçekleri mevcut değerleridir. Dört kamera yönünde dış şeritler erişilebilir kalır.

@@ -1,6 +1,7 @@
 // Real input only. QA is an observer: no game/save setters, no teleport or HP edits.
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
 const assertHud=require('./hud_contract.cjs');
+const finishes=[2100,2550], minimumTraffic=[25,31], plannedTraffic=[35,44];
 const base=process.env.DBW_URL||'http://127.0.0.1:8915',mode=process.env.DBW_INPUT||'keyboard',out=process.env.DBW_EVIDENCE_DIR||'work/v012/browser-'+mode;
 fs.mkdirSync(out,{recursive:true});const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const browser=await require('./browser_launch.cjs').launchChromium();const result={status:'FAIL',input:mode,errors:[],combat:[],interludes:[],bosses:[]};let page;
@@ -27,7 +28,8 @@ try{
   }
   while((q=await state()).page===0){await tap(q.radio_next);await sleep(80);}
   await tap(q.depart);await wait(()=>window.__dbwQA?.screen==='run');
-  assert.equal((await state()).health_panel_visible,false);assert.deepEqual(Object.keys((await state()).actions).sort(),['drive_fire','drive_mine']);
+  q=await state();assert.equal(q.road_width,512);assert.equal(q.npc_scale,.8);assert.equal(q.lane_centers.length,6);
+  assert.equal(q.health_panel_visible,false);assert.deepEqual(Object.keys((await state()).actions).sort(),['drive_fire','drive_mine']);
   const biomes=new Set(),seenTraffic=new Set(),visibleTraffic=new Map(),directions=new Set();let rearSpawns=0, photographedRear=false;
   const start=Date.now();
   if(mode==='pad')await button(7,true);else if(mode==='keyboard'){const p=await point((await state()).road);await page.mouse.move(p.x,p.y);await page.mouse.down({button:'left'});}
@@ -41,15 +43,15 @@ try{
     if(e.visible&&!q.boss.active)visibleTraffic.set(e.id,e.type);
     if(!seenTraffic.has(e.id)){seenTraffic.add(e.id);if(e.spawn_y>0){rearSpawns++;assert(e.spawn_view_edge===undefined ? e.y-54>q.camera_bottom : e.spawn_y-54>e.spawn_view_edge,'new rear traffic starts wholly beyond camera');}}
    }
-   if(q.over){await release();result.combat.push({stage:stage+1,biome:[...biomes][0],rearSpawns,visibleTraffic:visibleTraffic.size,kinds:[...new Set(visibleTraffic.values())],directions:[...directions],hp:q.hp,distance:q.distance,boss:q.boss,ending:q.ending_text});assert.equal(q.distance,q.finish,'story odometer stops at the goal');assert(q.boss.casts>=2,'at least one real attack in both phases');assert(q.boss.defeated&&q.ending_text.includes('ETAP TAMAMLANDI'),'actual boss victory, not timeout/death');if(q.camera)assert.equal(directions.size,4,'story automatically shows all directions');if(q.boss_at){assert.equal(q.finish,[700,850][stage]);assert(visibleTraffic.size>=[7,9][stage]&&visibleTraffic.size<=[9,12][stage],`visible combat traffic for stage ${stage+1}: ${visibleTraffic.size}`);assert.equal(new Set(visibleTraffic.values()).size,3);}break;}
+   if(q.over){await release();result.combat.push({stage:stage+1,biome:[...biomes][0],rearSpawns,visibleTraffic:visibleTraffic.size,kinds:[...new Set(visibleTraffic.values())],directions:[...directions],hp:q.hp,distance:q.distance,boss:q.boss,ending:q.ending_text});assert.equal(q.distance,q.finish,'story odometer stops at the goal');assert(q.boss.casts>=2,'at least one real attack in both phases');assert(q.boss.defeated&&q.ending_text.includes('ETAP TAMAMLANDI'),'actual boss victory, not timeout/death');if(q.camera)assert.equal(directions.size,4,'story automatically shows all directions');if(q.boss_at){assert.equal(q.finish,finishes[stage]);assert(visibleTraffic.size>=minimumTraffic[stage]&&visibleTraffic.size<=plannedTraffic[stage],`visible combat traffic for stage ${stage+1}: ${visibleTraffic.size}`);assert.equal(new Set(visibleTraffic.values()).size,3);}break;}
    assert(Date.now()-start<(q.finish*165+80000),'combat timeout at '+JSON.stringify({player:q.player,boss:q.boss,camera:q.camera}));
    if(stage===1&&!q.boss.active&&!q.boss.defeated)assert(q.music.track.endsWith('icyadventure-loopable.ogg')&&q.music.playing,'packaged road music is playing');
    if(q.boss.active)assert(q.music.track.endsWith('retrobossfight-loopable.ogg')&&q.music.playing,'packaged battle music is playing');
    if(q.boss.rear&&q.boss.vulnerable&&!photographedRear){photographedRear=true;await page.screenshot({path:out+'/stage2-rear-core.png'});}
    if(q.boss.active&&!result.bosses.some(b=>b.name===q.boss.name&&b.phase===q.boss.phase)){result.bosses.push({name:q.boss.name,phase:q.boss.phase});await page.screenshot({path:out+`/stage${stage+1}-boss${q.boss.phase}.png`});}
    const [px,py]=q.player;let best=q.lane,bestCost=Infinity;
-   for(let lane=0;lane<3;lane++){const x=256+lane*64;let cost=Math.abs(x-px)*.04;for(const e of q.traffic)if(e.lane===lane&&Math.abs(e.y-py)<165)cost+=(165-Math.abs(e.y-py))*2;for(const o of q.hazards)if(Math.abs(o.x-x)<25&&Math.abs(o.y-py)<150)cost+=250;if(q.pickup_targets.some(p=>p.lane===lane&&p.y>130&&p.y<py))cost-=30;if(q.boss.active){for(const t of q.boss.targets)if(Math.abs(t[0]-x)<34)cost+=180;if(q.boss.vulnerable)cost+=Math.abs(q.boss.position[0]-x)*1.5;}if(cost<bestCost){bestCost=cost;best=lane;}}
-   const dx=256+best*64-px,v=Math.abs(dx)<8?0:Math.sign(dx)*.95,rear=q.boss.rear||q.traffic.some(e=>Math.abs(e.x-px)<26&&e.y>py+25&&e.y<py+140);
+   for(let lane=0;lane<q.lane_centers.length;lane++){const x=q.lane_centers[lane];let cost=Math.abs(x-px)*.04;for(const e of q.traffic)if(e.state!=="withdraw"&&e.lane===lane&&Math.abs(e.y-py)<165)cost+=(165-Math.abs(e.y-py))*2;for(const o of q.hazards)if(Math.abs(o.x-x)<25&&Math.abs(o.y-py)<150)cost+=250;if(q.pickup_targets.some(p=>p.lane===lane&&p.y>100&&p.y<py))cost-=q.hp<75?90:30;for(const warning of q.warnings){if(warning.kind==="shot"&&Math.abs(warning.target[0]-x)<34)cost+=110;}if(q.boss.active){for(const t of q.boss.targets)if(Math.abs(t[0]-x)<34)cost+=180;if(q.boss.vulnerable)cost+=Math.abs(q.boss.position[0]-x)*1.5;}if(cost<bestCost){bestCost=cost;best=lane;}}
+   const dx=q.lane_centers[best]-px,v=Math.abs(dx)<8?0:Math.sign(dx)*.95,rear=q.boss.rear||q.traffic.some(e=>e.state!=="withdraw"&&Math.abs(e.x-px)<36&&e.y>py-5&&e.y<py+210);
    const vyWorld=Math.abs(py-282)<9?0:Math.sign(282-py)*.8;
    const speedScale=Math.max(1,Math.hypot(v,vyWorld));
    const vx=(v*Math.cos(angle)-vyWorld*Math.sin(angle))/speedScale;
@@ -111,7 +113,7 @@ try{
   assert(steps.has(stage===0?'trap':'impact'));
   if(mode==='touch'&&stage===0)assert(steps.has('race')&&!steps.has('eren'),'skip all retains animation and passes the lines');
   else assert(steps.has(stage===0?'eren':'promise'));
-  if(stage===1){if(result.combat[1].distance===850)assert(capturedCliffExit,'observed both actors during the passenger exit');assert(steps.has('aion_exit'),'passenger-side exit played');assert(frames.has(0)&&frames.has(1)&&frames.has(2)&&frames.has(3),'all four new Kurt poses actually play');result.cliffFrames=[...frames];result.cliffReload=reloaded;result.cliffRotation=rotated;}
+  if(stage===1){if(result.combat[1].distance===finishes[1])assert(capturedCliffExit,'observed both actors during the passenger exit');assert(steps.has('aion_exit'),'passenger-side exit played');assert(frames.has(0)&&frames.has(1)&&frames.has(2)&&frames.has(3),'all four new Kurt poses actually play');result.cliffFrames=[...frames];result.cliffReload=reloaded;result.cliffRotation=rotated;}
   result.interludes.push({number:stage+1,steps:[...steps]});
   await wait(stage===0?()=>window.__dbwQA?.screen==='briefing':()=>window.__dbwQA?.screen==='ending');
  }

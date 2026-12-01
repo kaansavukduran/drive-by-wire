@@ -71,4 +71,35 @@ func run() -> void:
    h.check("world coordinates stay inside physical lanes at %s"%[view],game.car_x>=235 and game.car_x<=405 and game.car_y>=86 and game.car_y<=318)
    h.check("camera and pause buttons have separate input geometry at %s"%[view],not game.camera_button.get_global_rect().intersects(game.pause_button.get_global_rect()))
   game.queue_free();await frames()
+ Session.story_mode=true;Session.campaign_state=Book.choose(Book.defaults(),"depart")
+ root.size=Vector2i(320,568);root.content_scale_size=root.size;await frames()
+ var wide=load("res://scenes/main.tscn").instantiate();root.add_child(wide);await frames()
+ wide.set_physics_process(false);wide.set_process(false);wide.motion_enabled=false
+ h.eq("expanded road has six evenly spaced centers",[wide.lane_count,wide._lane_x(0),wide._lane_x(5)],[6,160.0,480.0])
+ h.eq("horizontal travel doubles",[wide.drive_bounds.position.x,wide.drive_bounds.end.x],[150.0,490.0])
+ for kind in ["rammer","pickup","truck"]:
+  h.check("traffic hitbox scales with body "+kind,wide._enemy_half(kind).is_equal_approx(wide.ENEMY_HALF[kind]*.8))
+ h.eq("player keeps the physical dimensions",wide._player_rect().size,Vector2(22,52))
+ wide.car_y=290
+ var visible: Rect2=wide.get_viewport_rect()
+ visible=visible.grow_individual(0,-68,0,-120)
+ for direction in 4:
+  wide.road_camera.mode=direction
+  for edge in [150.0,490.0]:
+   wide.car_x=edge;wide._update_camera(0)
+   var screen: Vector2=wide.to_global(Vector2(edge,wide.car_y))
+   h.check("portrait camera keeps outer lane visible in direction %d"%direction,visible.encloses(Rect2(screen,Vector2.ZERO).grow(20.0)),str([edge,screen,visible]))
+ wide.car_x=wide._lane_x(3)
+ wide._add_enemy("truck",3,wide.car_y,true)
+ wide._update_enemies(0.0)
+ h.eq("contact sends a scheduled truck out of combat",wide.enemies[0]["state"],"withdraw")
+ h.near("smaller truck applies scaled impact damage",wide.max_hp-wide.hp,28.0,.001)
+ wide.invulnerable=0
+ var after_impact: float=wide.hp
+ wide._update_enemies(.01)
+ h.eq("overlapping withdrawing traffic cannot drain health again",wide.hp,after_impact)
+ for i in 4:wide.arcade.award(40)
+ wide._update_hud()
+ h.check("arcade multiplier fits narrow score label","×2" in wide.score_label.text and TextFit.fits(wide.score_label))
+ wide.queue_free();await frames()
  Controls.install();Session.story_mode=false;quit(h.finish())

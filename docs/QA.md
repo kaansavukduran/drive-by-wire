@@ -1,5 +1,15 @@
 # Drive-By Wire · QA
 
+## 0.22.0 · Uzun etaplar ve altı şerit
+
+Godot 4.6.3 native 33 takım ve 2.779 kontrol PASS.
+
+- 2.100 m ve 2.550 m hedefleri gerçek boss zaferi, ara sahne ve kayıt akışı üzerinden kontrol edilir. Cam Ormanı’nda 35, Buzlu Arşiv’de 44 planlı düşman girişi bulunur.
+- Altı şerit, 512 dünya birimi asfalt, iki kat yatay sürüş aralığı ve dört kamera yönünde dış şeridin dar ekranda görünürlüğü kontrol edilir.
+- Üç düşman aracının gövdesi, çarpışma kutusu, atış ve kamyon kapağı çıkışı %80 ölçek kullanır. Aion’un ve boss’ların gövde ölçeği korunur.
+- Yedi saniyelik skor serisi çarpanı dar ekranda ölçülür. Planlı araç çarpışmadan sonra çekilir ve aynı temas yeni can kaybı oluşturmaz.
+- Fiziksel cihaz ve gerçek oyuncu kabulü NOT TESTED.
+
 ## 0.21.2 · Aion kokpit çizimi
 
 Godot 4.6.3 native 33 takım ve 2.759 kontrol PASS.

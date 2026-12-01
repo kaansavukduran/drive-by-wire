@@ -87,7 +87,7 @@ async function savedFiles(page){
   result.cache_upgrade='PASS';result.save_preserved='PASS';result.asset_paths=assetPaths;
   await page.screenshot({path:path.join(output,'updated-phone-title.png')});
   await tap((await state()).play);await screen('briefing');await require('./browser_briefing.cjs').depart(page,tap);await screen('run');
-  const q=await state();assert(q.touch&&q.view[1]>q.view[0]);assert.equal(q.finish,700);
+  const q=await state();assert(q.touch&&q.view[1]>q.view[0]);assert.equal(q.finish,2100);
   await tap(q.pause);await page.waitForFunction(()=>window.__dbwQA.paused);
   const distance=(await state()).distance;
   future=true;

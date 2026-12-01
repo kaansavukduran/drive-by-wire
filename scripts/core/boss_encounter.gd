@@ -40,7 +40,9 @@ var positioning_step:=0
 var state_time:=0.0
 var aim_origins: Array[Vector2]=[]
 var aim_velocities: Array[Vector2]=[]
-func start(index: int) -> void:
+var wide_road:=false
+func start(index: int,wide:=false) -> void:
+ wide_road=wide
  stage=clampi(index,0,2);active=true;started=true;defeated=false
  max_hp=[200.0,260.0,340.0][stage];hp=max_hp;clock=0;phase=1;cooldown=.45
  warning_left=0;casts=0;phase_casts=0;positioning_step=0;rear=false;flash=0.0
@@ -101,7 +103,11 @@ func _aim(player: Vector2) -> void:
  if stage==0 and phase==1:
   targets.assign([player+Vector2(-10,0),player+Vector2(10,0)])
  elif stage==1 and phase==1:
-  targets.assign([Vector2(clampf(player.x+34,246,394),aim_y),Vector2(clampf(player.x-34,246,394),aim_y)])
+  var edge:=74.0 if wide_road else 0.0
+  targets.assign([Vector2(clampf(player.x+34,246-edge,394+edge),aim_y),Vector2(clampf(player.x-34,246-edge,394+edge),aim_y)])
+ elif wide_road:
+  var focus:=clampf(player.x+(-38.0 if phase_casts%2==0 else 38.0),216,424)
+  targets.assign([Vector2(focus-64,aim_y),Vector2(focus+64,aim_y)])
  else:
   targets.assign([Vector2(256,aim_y),Vector2(384,aim_y)])
  for i in targets.size():

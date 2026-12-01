@@ -6,7 +6,7 @@ static func drive(game: Node) -> void:
 
 	var best: int=game.lane
 	var best_cost:=INF
-	for candidate in 3:
+	for candidate in game.lane_count:
 		var cost:=absf(game._lane_x(candidate)-game.car_x)*0.04
 		for enemy in game.enemies:
 			var gap: float=absf(enemy["pos"].y-game.car_y)
