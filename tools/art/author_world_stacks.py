@@ -47,8 +47,10 @@ def cell(sheet, index):
 
 
 def opponent_spec(group, index):
-    if group in ("enemies", "wrecks"):
-        return ("enemy", index % 3, "charge" if group == "enemies" and index >= 3 else "idle", False)
+    if group == "wrecks":
+        return ("enemy", index, "wreck", False)
+    if group == "enemies":
+        return ("enemy", index % 3, "charge" if index >= 3 else "idle", False)
     if group in ("boss", "boss_rear") and index < 14:
         return ("boss", index // 7, BOSS_STATES[index % 7], group == "boss_rear")
     if group == "weapons" and index == 0:

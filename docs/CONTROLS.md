@@ -19,3 +19,7 @@ Ateş ve mayın aynı anda kullanılabilir; parmak sahipliği, bırakma/iptal, o
 ## Sürüş kamerası
 
 Açı düğmesi, klavyede V veya gamepad’de sağ analog çubuğa basma otomatik, yukarı, sağa, aşağı ve sola bakan kuş bakışı görünümleri sırayla seçer. Seçim cihazdaki oyun kaydıyla açılır. Otomatik mod etap yolunda dönüşler uygular ve çatışma sonu için yukarı bakan görünüşe gelir. Azaltılmış hareket seçeneğinde geçişler anlıktır. Kamera dönerken oklar ve joystick ekrandaki yönü izler. Ateş aracın önü, mayın aracın arkası boyunca çalışır.
+
+## Boss antrenmanı
+
+Ana menüde Bölümler’i aç. Hikâyede ulaştığın boss’un Antrenman düğmesini seç. Mühür-01’de işaretli şeritleri boşalt ve açık çekirdeğe ateş et. Yankı-02 arka faza geçtiğinde açık çekirdeğe mayın bırak. Sonuç ekranından aynı boss’u tekrar dene veya Bölümler’e dön. Hikâye ilerlemesi, güven, garaj ödülü ve rekor ayrı kayıtlardır.

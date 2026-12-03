@@ -8,6 +8,9 @@ const VICTORY: Array[String]=["omer: Bu makine kapıyı korumuyordu; kimin geri 
 const WARNING_DURATION:=1.05
 const RECOVER_DURATION:=1.8
 const CAST_RECOIL:=0.24
+const ECHO_WARNING:=1.15
+const ECHO_RECOIL:=0.34
+const ECHO_RECOVER:=2.15
 const GROWTH := 1.19
 const ART_SIZE := Vector2(100,76)
 const REAR_CAMERA_OFFSET := -66.0
@@ -40,15 +43,21 @@ var positioning_step:=0
 var state_time:=0.0
 var aim_origins: Array[Vector2]=[]
 var aim_velocities: Array[Vector2]=[]
-var wide_road:=false
-func start(index: int,wide:=false) -> void:
- wide_road=wide
+var lane_centers: Array[float]=[]
+
+func start(index: int,wide:=false,lane_width:=64.0) -> void:
+ lane_centers.clear()
+ var lanes:=6 if wide else 3
+ for i in lanes:
+  lane_centers.append(320.0+(float(i)-float(lanes-1)*.5)*lane_width)
  stage=clampi(index,0,2);active=true;started=true;defeated=false
  max_hp=[200.0,260.0,340.0][stage];hp=max_hp;clock=0;phase=1;cooldown=.45
  warning_left=0;casts=0;phase_casts=0;positioning_step=0;rear=false;flash=0.0
  act_state="entering";state_time=0.0;fire_recoil=0.0;phase_burst=0.0
  targets.clear();aim_origins.clear();aim_velocities.clear();messages.clear();cues.clear()
- position=Vector2(320,-70);messages.append(IDS[stage]+": "+INTRO[stage])
+ position=Vector2(320,-70)
+ messages.append(IDS[stage]+": "+INTRO[stage])
+ cues.append("boss_enter")
 func vulnerable() -> bool:
  return active and act_state=="recover" and phase_casts>0
 func settled() -> bool:
@@ -61,12 +70,13 @@ func hit(amount: float) -> bool:
   _begin_phase()
  if hp>0:return false
  active=false;defeated=true;warning_left=0.0;fire_recoil=0.0
- _state("defeated");targets.clear()
+ _state("defeated");_clear_aim()
  messages.append(VICTORY[stage]);cues.append("boss_defeat")
  return true
 func _begin_phase() -> void:
  phase=2;phase_casts=0;phase_burst=.75;cooldown=.65
  positioning_step=0;rear=stage>0
+ _clear_aim()
  _state("phase_shift")
  cues.append("boss_phase")
  messages.append(("aion" if stage==2 else IDS[stage])+": "+PHASE[stage])
@@ -77,35 +87,102 @@ func visual_scale() -> float:
 func visual_rect() -> Rect2:
  var extent := ART_SIZE * visual_scale()
  return Rect2(position - extent * 0.5, extent)
+func _rear_echo() -> bool:
+ return stage==1 and rear
+
+func _warning_span() -> float:
+ return ECHO_WARNING if _rear_echo() else WARNING_DURATION
+
 func warning_progress() -> float:
- return clampf(1.0-warning_left/WARNING_DURATION,0.0,1.0) if warning_left>0.0 else 0.0
+ return clampf(1.0-warning_left/_warning_span(),0.0,1.0) if warning_left>0.0 else 0.0
+
 func recover_ratio() -> float:
- return clampf(cooldown/RECOVER_DURATION,0.0,1.0) if vulnerable() else 0.0
+ var duration:=ECHO_RECOVER if _rear_echo() else RECOVER_DURATION
+ return clampf(cooldown/duration,0.0,1.0) if vulnerable() else 0.0
+
+func warning_kind() -> String:
+ if stage==0:return "boss_lane"
+ return "boss_echo" if _rear_echo() else "shot"
+
+func hint() -> String:
+ match act_state:
+  "entering":return "ÖNDE · YOL KAPANIYOR" if stage==0 else "ÖNDE · SİNYAL YAKLAŞIYOR"
+  "phase_shift":return "ARKAYA GEÇİYOR" if rear else "ÖNDE · İKİNCİ MÜHÜR"
+  "telegraph":
+   if _rear_echo():return "ARKANDA · YANKI ATIŞI"
+   return "İŞARETLİ ŞERİTTEN ÇIK" if stage==0 else "İŞARETLİ ÇİZGİDEN ÇIK"
+  "firing":return "ARKANDA · MAYINA HAZIRLAN" if rear else "ATIŞ · AÇILMASINI BEKLE"
+  "recover":return "ÇEKİRDEK AÇIK · "+("MAYIN" if rear else "ATEŞ")
+ return "UYARIYI İZLE"
+
 func muzzle(index: int) -> Vector2:
- # The charged sprite registers both emitters before projecting the layers up.
+ # Each projected casing registers this world-space socket. The same position
+ # starts both the warning and the projectile, independent of camera angle.
  var socket := Vector2(-17.5 if index==0 else 17.5,-15.2 if rear else 15.2)
  return position+socket*visual_scale()+Vector2(0,-6.5)
+
 func _state(next: String) -> void:
  act_state=next
  state_time=0.0
+
+func _clear_aim() -> void:
+ targets.clear()
+ aim_origins.clear()
+ aim_velocities.clear()
+
 func _position(delta: float) -> bool:
  var destination:=Vector2(320.0,REAR_Y if rear else FRONT_Y)
  if rear and positioning_step<2:
-  destination=Vector2(515.0,position.y if positioning_step==0 else REAR_Y)
+  var shoulder_x:=558.0 if lane_centers.size()>3 else 515.0
+  destination=Vector2(shoulder_x,position.y if positioning_step==0 else REAR_Y)
   position=position.move_toward(destination,210.0*delta)
   if position.distance_squared_to(destination)<.01:positioning_step+=1
   return false
  position=position.move_toward(destination,175.0*delta)
  return position==destination and phase_burst<=0.0
+
+func _lane_of(x: float) -> int:
+ var nearest:=0
+ for i in range(1,lane_centers.size()):
+  if absf(lane_centers[i]-x)<absf(lane_centers[nearest]-x):
+   nearest=i
+ return nearest
+
+func _flanking_lanes(lane: int) -> Vector2i:
+ var last:=lane_centers.size()-1
+ # A lane on the road edge has only one direct neighbor. Leave that lane
+ # free by shifting the outer warning inward by two.
+ if lane==0:return Vector2i(0,2)
+ if lane==last:return Vector2i(last-2,last)
+ return Vector2i(lane-1,lane+1)
+
+func _seal_lanes(lane: int) -> Vector2i:
+ if phase==2 and phase_casts%2==0:return _flanking_lanes(lane)
+ var offset:=-1 if phase_casts%2==0 else 1
+ if lane+offset<0 or lane+offset>=lane_centers.size():offset=-offset
+ return Vector2i(mini(lane,lane+offset),maxi(lane,lane+offset))
+
 func _aim(player: Vector2) -> void:
- targets.clear();aim_origins.clear();aim_velocities.clear()
- var aim_y:=player.y
- if stage==0 and phase==1:
-  targets.assign([player+Vector2(-10,0),player+Vector2(10,0)])
+ _clear_aim()
+ var aim_y:=minf(player.y,REAR_Y-36.0) if rear else maxf(player.y,FRONT_Y+45.0)
+ if stage==0:
+  var covered:=_seal_lanes(_lane_of(player.x))
+  targets.assign([Vector2(lane_centers[covered.x],aim_y),Vector2(lane_centers[covered.y],aim_y)])
+ elif _rear_echo() and phase_casts%2==0:
+  # The first return pulse brackets the player's previous position. Next
+  # time the wider echo covers the neighboring lanes and leaves a clear
+  # approach to the center for the mine window.
+  var lock:=clampf(player.x,lane_centers.front()+8.0,lane_centers.back()-8.0)
+  targets.assign([Vector2(lock-8.0,aim_y),Vector2(lock+8.0,aim_y)])
+ elif _rear_echo():
+  var covered:=_flanking_lanes(_lane_of(player.x))
+  targets.assign([Vector2(lane_centers[covered.x],aim_y),Vector2(lane_centers[covered.y],aim_y)])
  elif stage==1 and phase==1:
-  var edge:=74.0 if wide_road else 0.0
-  targets.assign([Vector2(clampf(player.x+34,246-edge,394+edge),aim_y),Vector2(clampf(player.x-34,246-edge,394+edge),aim_y)])
- elif wide_road:
+  var left: float=lane_centers.front()-10.0
+  var right: float=lane_centers.back()+10.0
+  var lock:=clampf(player.x,left+34.0,right-34.0)
+  targets.assign([Vector2(lock+34.0,aim_y),Vector2(lock-34.0,aim_y)])
+ elif lane_centers.size()>3:
   var focus:=clampf(player.x+(-38.0 if phase_casts%2==0 else 38.0),216,424)
   targets.assign([Vector2(focus-64,aim_y),Vector2(focus+64,aim_y)])
  else:
@@ -114,9 +191,10 @@ func _aim(player: Vector2) -> void:
   var origin:=muzzle(i)
   aim_origins.append(origin)
   aim_velocities.append((targets[i]-origin).normalized()*(155.0+stage*16.0))
- warning_left=WARNING_DURATION
+ warning_left=_warning_span()
  _state("telegraph")
- cues.append("boss_warn")
+ cues.append("boss_echo" if _rear_echo() else "boss_warn")
+
 func step(delta: float,player: Vector2) -> Array[Dictionary]:
  var shots: Array[Dictionary]=[]
  if not active:return shots
@@ -133,19 +211,22 @@ func step(delta: float,player: Vector2) -> Array[Dictionary]:
    if warning_left>0:return shots
    for i in targets.size():
     shots.append({"pos":aim_origins[i],"vel":aim_velocities[i],"dmg":8.0+stage*2,"near":false,"passed":false})
-   casts+=1;phase_casts+=1;targets.clear();fire_recoil=CAST_RECOIL
+   casts+=1;phase_casts+=1;targets.clear()
+   fire_recoil=ECHO_RECOIL if _rear_echo() else CAST_RECOIL
    _state("firing");cues.append("boss_fire")
   "firing":
    if fire_recoil<=0.0:
-    cooldown=RECOVER_DURATION
+    cooldown=ECHO_RECOVER if _rear_echo() else RECOVER_DURATION
     _state("recover")
+    cues.append("boss_open")
   "recover":
    cooldown-=delta
    if cooldown<=0.0:_aim(player)
  return shots
+
 func take_messages() -> Array[String]:
  var output:=messages.duplicate();messages.clear();return output
 func take_cues() -> Array[String]:
  var output:=cues.duplicate();cues.clear();return output
 func snapshot() -> Dictionary:
- return {"active":active,"started":started,"defeated":defeated,"stage":stage,"name":NAMES[stage],"hp":hp,"max_hp":max_hp,"phase":phase,"position":[position.x,position.y],"rear":rear,"warning":warning_left,"warning_progress":warning_progress(),"act_state":act_state,"targets":targets.map(func(p):return [p.x,p.y]),"casts":casts,"phase_casts":phase_casts,"vulnerable":vulnerable(),"scale":visual_scale()}
+ return {"active":active,"started":started,"defeated":defeated,"stage":stage,"name":NAMES[stage],"hp":hp,"max_hp":max_hp,"phase":phase,"position":[position.x,position.y],"rear":rear,"warning":warning_left,"warning_progress":warning_progress(),"act_state":act_state,"targets":targets.map(func(p):return [p.x,p.y]),"casts":casts,"phase_casts":phase_casts,"vulnerable":vulnerable(),"recover_ratio":recover_ratio(),"warning_kind":warning_kind(),"scale":visual_scale()}

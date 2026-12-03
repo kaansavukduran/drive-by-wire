@@ -28,7 +28,38 @@ func _init(save_path: String = DEFAULT_PATH, trust_default: float = 50.0) -> voi
 
 
 func defaults() -> Dictionary:
-	return {"version": VERSION, "campaign": Book.defaults(), "vehicle": "roadster", "trust": default_trust, "memory": Garage.default_memory(), "upgrades": {}, "best_score": 0, "settings": {"camera_mode": -1, "effects": true, "sound": true, "motion": true, "volume": 0.7, "auto_fire": false, "low_power": false, "bindings": {}, "pad_bindings": {}, "deadzone": 0.35, "vibration": false, "theme": "dark", "font": "system"}}
+	return {"version": VERSION, "campaign": Book.defaults(), "boss_practice": [], "vehicle": "roadster", "trust": default_trust, "memory": Garage.default_memory(), "upgrades": {}, "best_score": 0, "settings": {"camera_mode": -1, "effects": true, "sound": true, "motion": true, "volume": 0.7, "auto_fire": false, "low_power": false, "bindings": {}, "pad_bindings": {}, "deadzone": 0.35, "vibration": false, "theme": "dark", "font": "system"}}
+
+
+## Prior saves already prove a boss was reached when the route is further along.
+static func boss_practice_unlocked(state: Dictionary, boss_index: int) -> bool:
+	if boss_index < 0 or boss_index >= Book.AVAILABLE:
+		return false
+	var reached: Variant = state.get("boss_practice")
+	if reached is Array and (reached.has(boss_index) or reached.has(float(boss_index))):
+		return true
+	var campaign: Variant = state.get("campaign")
+	if not campaign is Dictionary:
+		return false
+	return int(campaign.get("stage", 0)) > boss_index or (
+		int(campaign.get("stage", 0)) == boss_index and campaign.get("phase") == "interlude"
+	)
+
+
+## Called only when the corresponding encounter is reached in the story.
+func unlock_boss_practice(state: Dictionary, boss_index: int) -> bool:
+	if boss_index < 0 or boss_index >= Book.AVAILABLE:
+		return false
+	if boss_practice_unlocked(state, boss_index):
+		return true
+	var previous: Array = state.get("boss_practice", [])
+	var reached := previous.duplicate()
+	reached.append(boss_index)
+	state["boss_practice"] = reached
+	if save_data(state):
+		return true
+	state["boss_practice"] = previous
+	return false
 
 
 func exists() -> bool:
@@ -101,6 +132,10 @@ func _read(candidate: String) -> Dictionary:
 func sanitize(raw: Dictionary) -> Dictionary:
 	var out := defaults()
 	out["campaign"]=Book.sanitize(raw.get("campaign",{}))
+	var reached: Variant = raw.get("boss_practice")
+	for i in Book.AVAILABLE:
+		if (reached is Array and (reached.has(i) or reached.has(float(i)))) or boss_practice_unlocked(out, i):
+			out["boss_practice"].append(i)
 	out["vehicle"]=Vehicles.sanitize(raw.get("vehicle"))
 	var t: Variant = raw.get("trust", null)
 	if (t is float or t is int) and is_finite(float(t)):

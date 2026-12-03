@@ -193,3 +193,7 @@ Karakter paftası ayak işaretine kayıtlı ön, iki üç çeyrek yan ve yeniden
 Onaylanan A tasarımı 32 × 34 piksel, saydam sürücü kaynağına alındı. Üç araca ayrı kokpit hizasıyla yerleşir. Başın arka silüeti, üç çift mavi uçlu solungaç ve beyaz önlük yakası aynı 15 dilimli sistemle sürüş pozlarına ve araç galerisine yansıtılır. Kokpitteki sürücü ara sahnelerin sağlam araç karelerinde de bu kaynaktan üretilir. Araç dış silüeti ve fizik pivotları korunur.
 
 Yeniden üretmek için sırayla `python3 tools/art/author_vehicle_stacks.py` ve `python3 tools/art/author_world_stacks.py` çalıştırılır.
+
+## 0.23.0 · Telefon ölçeğinde karşılaşmalar
+
+Takipçinin far ve kabin ayrımı, kamyonetin taret çevresi ve kamyonun kasa çizgileri beş düşman karesinde yeniden işlendi. Altı şeridin dış kenarları, yüzeyle aynı periyotta kayan ince metal ve titreşim işaretleri kullanır. Mühür’ün iki tehdit şeridi çizgili birer zemin şekliyle, Yankı’nın arka uyarıları eşkenar dörtgenlerle işaretlenir. Açık çekirdekler ayrı renk ve halka biçimlerinden okunur. Namlu ve mermi dünya bağlantısı, düşman araçlarının %80 ölçeği ve kaynak pivotları korunur.

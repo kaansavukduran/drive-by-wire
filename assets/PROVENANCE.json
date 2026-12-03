@@ -943,7 +943,7 @@
       ],
       "generated_by": "tools/art/author_world_stacks.py",
       "geometry": "tools/art/opponent_depth.py",
-      "sha256": "9b0349ac313c156b034c32692519fd542d4b4977b44b271374cbcacb4a0ac6c6"
+      "sha256": "6e1fc14a7fe9b78777187cc6e226923166cf8d4d62492c2afd215249c5354574"
     },
     "assets/art/world_stacks_1.png": {
       "method": "Directional projections of hand-registered part depths and horizontal material slices",
@@ -957,7 +957,7 @@
       ],
       "generated_by": "tools/art/author_world_stacks.py",
       "geometry": "tools/art/opponent_depth.py",
-      "sha256": "556279d4795b564ffffaeec4bcbe33e8e33dd7af323b103148d38c97a158edb9"
+      "sha256": "c9aff138904ef81be4cceb45b98dee58dc12790d7e06a1d0c729d22be657a1b9"
     },
     "assets/art/world_stacks_2.png": {
       "method": "Directional projections of hand-registered part depths and horizontal material slices",
@@ -971,7 +971,7 @@
       ],
       "generated_by": "tools/art/author_world_stacks.py",
       "geometry": "tools/art/opponent_depth.py",
-      "sha256": "666f05371e1e5e6b2eeb88bcf7760a40a6a8044886586cf074249d0a5483d6e8"
+      "sha256": "a43f88ca18f0e82f205694c562cbdf6457d26c089f0f7f78594e87c2a106ca6e"
     },
     "assets/art/world_stacks_3.png": {
       "method": "Directional projections of hand-registered part depths and horizontal material slices",
@@ -985,7 +985,7 @@
       ],
       "generated_by": "tools/art/author_world_stacks.py",
       "geometry": "tools/art/opponent_depth.py",
-      "sha256": "c1a4e88e389e1fbd19b856ca3a993a9cd606b8a5791ce19b2572ef7f3e180455"
+      "sha256": "59d93ea10f440640919d29f2c8a0cbfbb89fc55898b4a691c8a42b4d0463a1f0"
     },
     "assets/art/vehicle_stack_poses_1.png": {
       "method": "15 registered slices projected for the cardinal overhead camera",
@@ -1134,7 +1134,7 @@
         4,
         7
       ],
-      "sha256": "27b7c209a37ba5d34dad3039687e00f70c3c953369966db70cf2939a08c1f88f"
+      "sha256": "e7c3b9d8acbad7db27a449e52203e0ca5ea1a661b090052fe7d99b5deea22778"
     },
     "tools/art/aion_cockpit.png": {
       "method": "Approved A cockpit concept isolated into a registered pixel-art head and lab coat",

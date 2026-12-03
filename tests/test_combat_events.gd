@@ -29,7 +29,7 @@ func run() -> void:
 		if b.act_state == "telegraph":
 			break
 	h.eq("muhur enters telegraph state", b.act_state, "telegraph")
-	h.check("boss_warn cue emitted exactly once for first telegraph", cues.count("boss_warn") == 1)
+	h.check("boss enters with exactly one entrance and one first telegraph cue", cues.count("boss_enter") == 1 and cues.count("boss_warn") == 1)
 	var wp0 := b.warning_progress()
 	b.step(0.3, Vector2(320, 290))
 	var wp1 := b.warning_progress()
@@ -44,6 +44,7 @@ func run() -> void:
 	b.step(0.35, Vector2(320, 290))
 	h.eq("muhur enters recover punish window after recoil", b.act_state, "recover")
 	h.check("recover_ratio is positive during recover window", b.recover_ratio() > 0.0)
+	h.eq("opening cue fires once after recoil", b.take_cues(), ["boss_open"])
 	# Trigger Phase 2 at 50% HP
 	b.hit(b.max_hp * 0.5)
 	b.step(0.05, Vector2(320, 290))
@@ -62,6 +63,7 @@ func run() -> void:
 	var snap := b.snapshot()
 	h.check("boss snapshot exposes read-only act_state and warning_progress", snap.has("act_state") and snap.has("warning_progress"))
 	# Defeat Mühür-01
+	Pilot.open_core(b)
 	var died_first := b.hit(9999.0)
 	var died_second := b.hit(9999.0)
 	cues.append_array(b.take_cues())
@@ -153,6 +155,7 @@ func run() -> void:
 	game.effects.clear()
 	game._update_encounter(0.02)
 	h.check("stage 1 encounter activates Mühür-01 in Cam Ormanı", game.boss.active and game.biome_index == 2)
+	_check_warning_projection(game)
 	var rng_state_before: int = game.rng.state
 	game.queue_redraw()
 	await process_frame
@@ -180,7 +183,11 @@ func run() -> void:
 	# Boss defeat emits mine_blast + two flank small bursts
 	game.effects.clear()
 	Pilot.open_core(game.boss)
+	game.arcade.chain = 3
+	game.hp = game.max_hp - 6
+	var boss_score_before: int = game.arcade.score
 	game._hurt_boss(9999.0)
+	h.check("boss victory displays actual doubled points and partial healing", game.arcade.score==boss_score_before+800 and game.hp==game.max_hp and "+800 puan · +6 can" in game.toast.text)
 	h.check("boss defeat spawns center mine_blast and flank explosions", game.effects.filter(func(fx): return str(fx["kind"]) == "mine_blast").size() == 1 and game.effects.filter(func(fx): return str(fx["kind"]) == "small").size() == 2)
 
 	game.store.clear()
@@ -189,3 +196,26 @@ func run() -> void:
 	Session.story_mode = false
 	Session.campaign_state = {}
 	quit(h.finish())
+
+func _check_warning_projection(game: Node2D) -> void:
+	var prior_motion: bool = game.motion_enabled
+	var prior_mode: int = game.road_camera.mode
+	var anchored := true
+	var warning_node: Node2D = game.get_node("EnemyWarnings")
+	game.motion_enabled = false
+	game.boss.position = Vector2(320,Boss.FRONT_Y)
+	for view in 4:
+		game.road_camera.mode = view
+		game._update_camera(0.0)
+		var player := Vector2(320,282)
+		game.boss._aim(player)
+		var warnings: Array = game._enemy_warnings()
+		var shots: Array = game.boss.step(Boss.WARNING_DURATION+.02,player)
+		anchored = anchored and warnings.size()==2 and shots.size()==2
+		for i in mini(warnings.size(),shots.size()):
+			anchored = anchored and warnings[i]["kind"]=="boss_lane" and warning_node.to_global(warnings[i]["origin"]).is_equal_approx(game.to_global(shots[i]["pos"]))
+	h.check("all four real camera headings share warning and shot screen origins",anchored)
+	game.boss.start(0,true,game.lane_width)
+	game.road_camera.mode = prior_mode
+	game._update_camera(0.0)
+	game.motion_enabled = prior_motion

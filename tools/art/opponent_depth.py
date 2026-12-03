@@ -135,6 +135,47 @@ TURRET_PARTS = (
 
 HEIGHTS = {"enemy": 24, "boss": 30, "turret": 21}
 
+# Broad enamel and reflector faces still resolve when the road renders a
+# vehicle at 80%. Coordinates belong to the approved north-facing texture.
+ENEMY_READABILITY = (
+    (
+        ((44, 26, 55, 30), (213, 128, 85, 170)),
+        ((32, 22, 38, 26), (255, 211, 148, 230)),
+        ((67, 22, 73, 26), (255, 211, 148, 230)),
+        ((40, 49, 63, 53), (252, 198, 161, 135)),
+        ((34, 83, 42, 87), (249, 82, 56, 220)),
+        ((65, 83, 73, 87), (249, 82, 56, 220)),
+    ),
+    (
+        ((33, 20, 39, 24), (205, 229, 232, 220)),
+        ((62, 20, 68, 24), (205, 229, 232, 220)),
+        ((37, 48, 64, 53), (187, 217, 220, 170)),
+        ((35, 58, 39, 75), (203, 164, 102, 177)),
+        ((61, 58, 65, 75), (203, 164, 102, 177)),
+        ((34, 89, 42, 93), (242, 82, 58, 215)),
+        ((60, 89, 68, 93), (242, 82, 58, 215)),
+    ),
+    (
+        ((22, 13, 30, 18), (248, 204, 135, 225)),
+        ((61, 13, 69, 18), (248, 204, 135, 225)),
+        ((27, 48, 65, 53), (216, 190, 139, 145)),
+        ((29, 60, 63, 63), (228, 205, 154, 145)),
+        ((29, 76, 63, 79), (228, 205, 154, 145)),
+    ),
+)
+
+
+def _paint_vehicle_cues(source, alpha, model):
+    w, h = source.size
+    accents = Image.new("RGBA", source.size)
+    draw = ImageDraw.Draw(accents)
+    for (x0, y0, x1, y1), tint in ENEMY_READABILITY[model]:
+        box = (round(x0 * w / 100), round(y0 * h / 100),
+               round(x1 * w / 100), round(y1 * h / 100))
+        draw.rectangle(box, fill=tint)
+    source.alpha_composite(accents)
+    source.putalpha(alpha)
+
 
 def _height_for_pose(part, profile, pose):
     if profile == "enemy":
@@ -156,6 +197,8 @@ def cross_sections(source, profile, model, pose, rear=False):
     """Yield material-colored sections with separately registered feet, plates, and crowns."""
     alpha = source.getchannel("A").point(lambda value: 255 if value >= 240 else 0)
     source.putalpha(alpha)
+    if profile == "enemy" and pose != "wreck":
+        _paint_vehicle_cues(source, alpha, model)
     w, h = source.size
     top = Image.new("L", source.size, 5)
     bottom = Image.new("L", source.size, 1)

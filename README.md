@@ -1,4 +1,4 @@
-# Drive-By Wire · 0.22.0
+# Drive-By Wire · 0.23.0
 
 **Fragaria Interactive · AIONIA**
 
@@ -72,3 +72,5 @@ Canlı /version.json sürüm/build commit/giriş adresini bildirir. Build başar
 0.21.2: Aion’un araç içi görünüşü onaylanan A tasarımına uyarlandı. Altı mavi uçlu solungaç ve beyaz önlük yakası kokpitte ayrı katmanlarda çizilir.
 
 0.22.0: Etaplar üç kat uzadı. Altı şeritli yol iki kat genişledi. Düşman araçları %20 küçüldü ve iki etaba toplam 79 planlı düşman girişi eklendi.
+
+0.23.0: Etap ritmi ve yerleştirilmiş ikmaller yenilendi. İki boss ayrı saldırılar ve ses işaretleri kullanıyor. Ulaşılan boss, Bölümler ekranından antrenmana açılıyor.

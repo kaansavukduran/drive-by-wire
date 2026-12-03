@@ -65,6 +65,8 @@ var run_cfg: Dictionary
 var story_road: Dictionary = {}
 var story_wave := 0
 var story_wave_entry := 0
+var story_supply := 0
+var practice_stage := -1
 var wide_road := false
 var npc_scale := 1.0
 var drive_bounds := Rect2(235,86,170,232)
@@ -218,9 +220,15 @@ func _ready() -> void:
 	var base_balance := DataLoader.load_json(DataLoader.BALANCE_PATH)
 	store = SaveStore.new()
 	save = store.load_data()
-	road_camera.mode = int(save["settings"]["camera_mode"])
+	practice_stage = Session.practice_boss
+	road_camera.mode = 0 if practice_stage>=0 else int(save["settings"]["camera_mode"])
 	journey = Journey.new(Session.next_route)
-	if Session.story_mode:
+	if practice_stage>=0:
+		campaign=Book.defaults()
+		campaign["stage"]=practice_stage
+		campaign=Book.choose(campaign,"depart")
+		journey.configure_book(campaign)
+	elif Session.story_mode:
 		campaign=Book.sanitize(Session.campaign_state if not Session.campaign_state.is_empty() else save["campaign"])
 		if not campaign["active"]:
 			get_tree().call_deferred("change_scene_to_file","res://scenes/journey.tscn")
@@ -228,10 +236,10 @@ func _ready() -> void:
 		journey.configure_book(campaign)
 	Controls.install(save["settings"]["bindings"], save["settings"]["pad_bindings"], save["settings"]["deadzone"])
 	var garage := Garage.new(DataLoader.load_json(DataLoader.GARAGE_PATH), base_balance)
-	balance = garage.effective_balance(base_balance, save.get("upgrades", {}), Session.next_run_modifiers)
-	Session.next_run_modifiers = []
+	balance = garage.effective_balance(base_balance, save.get("upgrades", {}), Session.next_run_modifiers if practice_stage<0 else [])
+	if practice_stage<0:Session.next_run_modifiers = []
 	run_cfg = balance.get("run", {}).duplicate(true)
-	if Session.story_mode:
+	if Session.story_mode or practice_stage>=0:
 		story_road = Book.road(campaign)
 		road_camera.story_turns = story_road["camera_turns"]
 		wide_road = true
@@ -252,7 +260,7 @@ func _ready() -> void:
 	motion_enabled = bool(save["settings"]["motion"])
 	add_child(sounds)
 	sounds.set_bed(_drive_bed())
-	if Session.story_mode: sounds.prepare_track.call_deferred("boss")
+	if wide_road: sounds.prepare_track.call_deferred("boss")
 	Input.joy_connection_changed.connect(func(_device: int, connected: bool):
 		if not connected:
 			Controls.last_device = "keyboard"
@@ -275,13 +283,15 @@ func _ready() -> void:
 	prev_lane = lane
 	_build_ui()
 	face.decorative_motion = motion_enabled
-	_say("Kayıt yazılamadı; bu oturumda devam edebilirsin." if Session.story_mode and Session.campaign_save_failed else str(journey.spec()["opening"]))
-	bubble_left = 7.0
+	if practice_stage<0:
+		_say("Kayıt yazılamadı; bu oturumda devam edebilirsin." if Session.story_mode and Session.campaign_save_failed else str(journey.spec()["opening"]))
+		bubble_left = 7.0
 	for child in ui_layer.get_children():
 		if child is Control and child != settings_panel:
 			base_rects[child] = Rect2(child.position,child.size)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	if practice_stage>=0:_start_boss(practice_stage)
 	if OS.has_feature("web"):
 		web_help_callback = JavaScriptBridge.create_callback(_on_web_help)
 		JavaScriptBridge.get_interface("window").addEventListener("hashchange", web_help_callback)
@@ -498,7 +508,7 @@ func _build_pause(parent: Node) -> void:
 		["Ayarlar", func():
 			pause_panel.hide()
 			settings_panel.open()],
-		["Yeniden sür", func(): _confirm_abandon(_restart_run)], ["Garaja dön", func(): _confirm_abandon(_to_garage)], ["Ana menü", func(): _confirm_abandon(_to_title)],
+		["Tekrar antrenman" if practice_stage>=0 else "Yeniden sür", func(): _confirm_abandon(_restart_run)], ["Bölümlere dön" if practice_stage>=0 else "Garaja dön", func(): _confirm_abandon(_to_garage)], ["Ana menü", func(): _confirm_abandon(_to_title)],
 		["Yol günlüğü", _open_journal],
 	]
 	for item in items:
@@ -530,7 +540,7 @@ func _build_pause(parent: Node) -> void:
 	abandon_dialog = ConfirmationDialog.new()
 	UiSkin.prepare_confirmation(abandon_dialog)
 	abandon_dialog.title = "Bu sürüşten ayrıl?"
-	abandon_dialog.dialog_text = "Bu sürüşün tamamlanmamış puanı kaybolacak. Önceki rekor ve kayıtlar korunur."
+	abandon_dialog.dialog_text = "Antrenman oturumu kapanacak." if practice_stage>=0 else "Bu sürüşün tamamlanmamış puanı kaybolacak. Önceki rekor ve kayıtlar korunur."
 	abandon_dialog.ok_button_text = "Sürüşten ayrıl"
 	abandon_dialog.cancel_button_text = "Sürüşe dön"
 	abandon_dialog.confirmed.connect(func(): pending_exit.call())
@@ -561,6 +571,7 @@ func _apply_settings(value: Dictionary) -> void:
 
 func _to_title() -> void:
 	Engine.time_scale = 1.0
+	Session.end_practice()
 	get_tree().call_deferred("change_scene_to_file", "res://scenes/title.tscn")
 
 
@@ -593,6 +604,12 @@ func _build_touch(parent: Node) -> void:
 func _notice(text: String) -> void:
 	toast.text = text
 	toast_left = 2.0
+
+
+func _repair(amount: float) -> int:
+	var before := ceili(hp)
+	hp = minf(max_hp, hp + amount)
+	return ceili(hp) - before
 
 
 func _lane_x(index: int) -> float:
@@ -671,8 +688,9 @@ func _input(event: InputEvent) -> void:
 
 func _cycle_camera() -> void:
 	road_camera.advance_mode()
-	save["settings"]["camera_mode"] = road_camera.mode
-	store.save_data(save)
+	if practice_stage<0:
+		save["settings"]["camera_mode"] = road_camera.mode
+		store.save_data(save)
 	camera_button.text = road_camera.label()
 	queue_redraw()
 
@@ -760,6 +778,9 @@ func _notification(what: int) -> void:
 
 func _restart_run() -> void:
 	Engine.time_scale = 1.0
+	if practice_stage>=0:
+		get_tree().call_deferred("reload_current_scene")
+		return
 	Session.next_route = journey.route
 	get_tree().call_deferred("change_scene_to_file",Session.play_scene() if Session.story_mode and campaign.get("phase")=="interlude" else "res://scenes/journey.tscn")
 
@@ -850,6 +871,7 @@ func _advance_radio(delta: float) -> void:
 
 
 func _event(ev: Variant) -> void:
+	if practice_stage>=0:return
 	var res: Dictionary = momo.apply_event(ev, companion_rng)
 	if str(res.get("line", "")) != "" and not (radio_is_story and bubble_left>0):
 		_say(str(res["line"]))
@@ -997,7 +1019,7 @@ func _process(delta: float) -> void:
 		qa_clock=0
 		var targets := {}
 		for action in touch_by_action: targets[action]=QA.rect(touch_by_action[action])
-		QA.publish("run",{"view":[get_viewport_rect().size.x,get_viewport_rect().size.y],"chapter":campaign.get("stage",-1),"hp":hp,"kills":kills,"collected":arcade.collected,"finish":_cfg("arcade.finish_distance",1200),"warnings":_enemy_warnings().map(func(w): return {"kind":w["kind"],"lane":w["lane"],"progress":w["progress"],"origin":[w["origin"].x,w["origin"].y],"target":[w["target"].x,w["target"].y]}),"traffic":enemies.map(func(e): return {"id":e["id"],"spawn_y":e["spawn_y"],"spawn_view_edge":e["spawn_view_edge"],"visible":_traffic_is_visible(e),"type":e["type"],"state":e["state"],"t":e["t"],"hatch":e.get("hatch_open",0),"x":e["pos"].x,"y":e["pos"].y,"lane":e["lane"]}),"hazards":obstacles.map(func(o): return {"x":o["pos"].x,"y":o["pos"].y,"kind":o["kind"],"source_id":o.get("source_id",-1)}),"shield":shield_left,"bonds":campaign.get("bonds",{}),"pickup_targets":pickups.map(func(p): return {"lane":_lane_of(p["pos"].x),"y":p["pos"].y}),"radio_ui":_radio_snapshot(),"result_focus":result_buttons.find(get_viewport().gui_get_focus_owner()),"support":comfort_cooldown,"pulse_count":comfort_count,"mine_held":_held("drive_mine"),"result":result_buttons.map(func(b): return QA.rect(b)),"ending_text":end_panel.text if over else "","lane":lane,"lane_centers":range(lane_count).map(_lane_x),"drive_bounds":[drive_bounds.position.x,drive_bounds.end.x],"road_width":Surface.ROAD_WIDTH*(2.0 if wide_road else 1.0),"npc_scale":npc_scale,"chain_multiplier":arcade.multiplier(),"player":[car_x,car_y],"sprite":[car.position.x,car.position.y],"hitbox":[_player_rect().position.x,_player_rect().position.y,_player_rect().size.x,_player_rect().size.y],"vehicle_anim":vehicle_motion.snapshot(),"vehicle_stack":{"frame":int(car.region_rect.position.x/car.region_rect.size.x),"row":int(car.region_rect.position.y/car.region_rect.size.y)},"joystick":QA.rect(joystick),"stick":[joystick.value.x,joystick.value.y],"paused":paused,"over":over,"fire":_held("drive_fire"),"boost":boosting,"distance":distance,"speed":speed,"energy":energy,"road":[road_touch_rect.position.x,road_touch_rect.position.y,road_touch_rect.size.x,road_touch_rect.size.y],"actions":targets,"pause":QA.rect(pause_button),"journal":journal_panel.visible,"touch":touch_enabled,"portrait_hud":({"health":QA.rect(hud),"meters":QA.rect(distance_caption),"hp_bar":QA.rect(hp_bar),"score":QA.rect(score_label)} if was_portrait else {}),"route":journey.route,"mines":-1,"mine_cooldown":mine_cooldown,"mine_reload":_mine_reload(),"mine_drops":mine_drops,"active_mines":mines.map(func(m): return [m["pos"].x,m["pos"].y]),"dodge":dodge_cooldown,"settings":settings_panel.visible,"settings_ui":QA.settings(settings_panel),"settings_rect":QA.rect(settings_panel),"settings_back":QA.rect(settings_panel.back),"pause_menu":pause_panel.get_child(0).get_children().filter(func(child): return child is Button).map(func(child): return QA.rect(child)),"journal_rect":QA.rect(journal_panel),"journal_reader":journal_reader.snapshot(),"biome":Biomes.NAMES[maxi(0,biome_index)],"hp_rect":QA.rect(hp_bar),"health_panel_visible":ui_panels[0].visible,"toast_box":toast.get_theme_stylebox("normal") is not StyleBoxEmpty,"camera_bottom":_camera_bounds().end.y,"camera":{"mode":road_camera.mode,"direction":road_camera.heading,"angle":road_camera.angle,"button":QA.rect(camera_button)},"boss":boss.snapshot(),"boss_at":story_road.get("boss_at",0),"music":sounds.music_snapshot(),"journal_back":QA.rect(journal_panel.get_child(0).get_child(2))})
+		QA.publish("run",{"practice":practice_stage,"view":[get_viewport_rect().size.x,get_viewport_rect().size.y],"chapter":campaign.get("stage",-1),"hp":hp,"kills":kills,"collected":arcade.collected,"finish":_cfg("arcade.finish_distance",1200),"warnings":_enemy_warnings().map(func(w): return {"kind":w["kind"],"lane":w["lane"],"progress":w["progress"],"origin":[w["origin"].x,w["origin"].y],"target":[w["target"].x,w["target"].y]}),"traffic":enemies.map(func(e): return {"id":e["id"],"spawn_y":e["spawn_y"],"spawn_view_edge":e["spawn_view_edge"],"visible":_traffic_is_visible(e),"type":e["type"],"state":e["state"],"t":e["t"],"hatch":e.get("hatch_open",0),"x":e["pos"].x,"y":e["pos"].y,"lane":e["lane"]}),"hazards":obstacles.map(func(o): return {"x":o["pos"].x,"y":o["pos"].y,"kind":o["kind"],"source_id":o.get("source_id",-1)}),"shield":shield_left,"bonds":campaign.get("bonds",{}),"pickup_targets":pickups.map(func(p): return {"lane":_lane_of(p["pos"].x),"y":p["pos"].y}),"radio_ui":_radio_snapshot(),"result_focus":result_buttons.find(get_viewport().gui_get_focus_owner()),"support":comfort_cooldown,"pulse_count":comfort_count,"mine_held":_held("drive_mine"),"result":result_buttons.map(func(b): return QA.rect(b)),"ending_text":end_panel.text if over else "","lane":lane,"lane_centers":range(lane_count).map(_lane_x),"drive_bounds":[drive_bounds.position.x,drive_bounds.end.x],"road_width":Surface.ROAD_WIDTH*(2.0 if wide_road else 1.0),"npc_scale":npc_scale,"chain_multiplier":arcade.multiplier(),"player":[car_x,car_y],"sprite":[car.position.x,car.position.y],"hitbox":[_player_rect().position.x,_player_rect().position.y,_player_rect().size.x,_player_rect().size.y],"vehicle_anim":vehicle_motion.snapshot(),"vehicle_stack":{"frame":int(car.region_rect.position.x/car.region_rect.size.x),"row":int(car.region_rect.position.y/car.region_rect.size.y)},"joystick":QA.rect(joystick),"stick":[joystick.value.x,joystick.value.y],"paused":paused,"over":over,"fire":_held("drive_fire"),"boost":boosting,"distance":distance,"speed":speed,"energy":energy,"road":[road_touch_rect.position.x,road_touch_rect.position.y,road_touch_rect.size.x,road_touch_rect.size.y],"actions":targets,"pause":QA.rect(pause_button),"journal":journal_panel.visible,"touch":touch_enabled,"portrait_hud":({"health":QA.rect(hud),"meters":QA.rect(distance_caption),"hp_bar":QA.rect(hp_bar),"score":QA.rect(score_label)} if was_portrait else {}),"route":journey.route,"mines":-1,"mine_cooldown":mine_cooldown,"mine_reload":_mine_reload(),"mine_drops":mine_drops,"active_mines":mines.map(func(m): return [m["pos"].x,m["pos"].y]),"dodge":dodge_cooldown,"settings":settings_panel.visible,"settings_ui":QA.settings(settings_panel),"settings_rect":QA.rect(settings_panel),"settings_back":QA.rect(settings_panel.back),"pause_menu":pause_panel.get_child(0).get_children().filter(func(child): return child is Button).map(func(child): return QA.rect(child)),"journal_rect":QA.rect(journal_panel),"journal_reader":journal_reader.snapshot(),"biome":Biomes.NAMES[maxi(0,biome_index)],"hp_rect":QA.rect(hp_bar),"health_panel_visible":ui_panels[0].visible,"toast_box":toast.get_theme_stylebox("normal") is not StyleBoxEmpty,"camera_bottom":_camera_bounds().end.y,"camera":{"mode":road_camera.mode,"direction":road_camera.heading,"angle":road_camera.angle,"button":QA.rect(camera_button)},"boss":boss.snapshot(),"boss_at":story_road.get("boss_at",0),"music":sounds.music_snapshot(),"journal_back":QA.rect(journal_panel.get_child(0).get_child(2))})
 	metrics_clock += delta
 	if OS.has_feature("web") and metrics_clock > 5.0:
 		metrics_clock = 0.0
@@ -1046,17 +1068,13 @@ func _update_hud() -> void:
 	story_caption.visible=not paused and not over
 	var chapter: int=int(campaign.get("stage",0))
 	var biome_name: String=Biomes.NAMES[Biomes.index(chapter,distance)]
-	story_caption.text=biome_name+" · "+("ETAP %d / 13" % (chapter+1) if Session.story_mode else "YOL")
+	story_caption.text=biome_name+" · "+("ETAP %d / %d" % [chapter+1,Book.AVAILABLE] if Session.story_mode else "YOL")
 	if boss.active:
-		var cue := "UYARIYI İZLE"
-		if boss.act_state=="phase_shift" and boss.rear:cue="ARKAYA GEÇİYOR"
-		elif boss.vulnerable():cue="ÇEKİRDEK AÇIK · "+("MAYIN" if boss.rear else "ATEŞ")
-		elif boss.rear:cue="ARKANDA · MAYINA HAZIRLAN"
-		story_caption.text="%s · %d / %d CAN\n%s" % [Boss.NAMES[boss.stage],ceili(boss.hp),int(boss.max_hp),cue]
+		story_caption.text="%s · %d / %d CAN\n%s" % [Boss.NAMES[boss.stage],ceili(boss.hp),int(boss.max_hp),boss.hint()]
 		route_bar.value=boss.hp/boss.max_hp*100
 	route_bar.visible=boss.active and not paused and not over
 
-	distance_caption.text="%d / %d m" % [int(distance),int(_cfg("arcade.finish_distance",1200))]
+	distance_caption.text="Antrenman" if practice_stage>=0 else "%d / %d m" % [int(distance),int(_cfg("arcade.finish_distance",1200))]
 	var speaking:=not radio_text.is_empty() and bubble_left>0 and not paused and not over
 	ui_panels[1].visible=speaking
 	bubble.visible=speaking;radio_page_caption.visible=speaking;momo_title.visible=speaking
@@ -1135,7 +1153,7 @@ func _simulate(delta: float) -> void:
 	_move_player(delta)
 	speed = move_toward(speed, target_speed, _cfg("player.acceleration", 160) * delta)
 	scroll = fposmod(scroll + speed * delta, 48.0)
-	distance += speed * delta * float(run_cfg.get("distance_per_pixel", 0.05))
+	if practice_stage<0:distance += speed * delta * float(run_cfg.get("distance_per_pixel", 0.05))
 	var finish_distance := _cfg("arcade.finish_distance", 1200)
 	if Session.story_mode:
 		distance = minf(distance,finish_distance)
@@ -1152,12 +1170,17 @@ func _simulate(delta: float) -> void:
 	_update_enemies(delta)
 	if over:
 		return
-	_update_pickups(delta)
-	if arcade.complete_contract(distance, kills):
-		hp = minf(max_hp, hp + _cfg("arcade.contract_heal", 10))
-		mine_cooldown = 0.0
-		_notice("GÖREV TAMAM! +%d puan\n+onarım · mayın hazır" % int(_cfg("arcade.contract_reward", 200)))
-	if distance >= finish_distance and (not Session.story_mode or (boss.defeated and boss_fall_left<=0.0)):
+	if practice_stage<0:
+		_update_pickups(delta)
+		var score_before: int = arcade.score
+		if arcade.complete_contract(distance, kills):
+			var healed := _repair(_cfg("arcade.contract_heal", 10))
+			mine_cooldown = 0.0
+			var recovery := "+%d can · " % healed if healed > 0 else ""
+			_notice("GÖREV TAMAM! +%d puan\n%smayın hazır" % [arcade.score-score_before,recovery])
+		if distance >= finish_distance and (not Session.story_mode or (boss.defeated and boss_fall_left<=0.0)):
+			_end_run("survived")
+	elif boss.defeated and boss_fall_left<=0.0:
 		_end_run("survived")
 	for fx in effects:
 		fx["t"] = float(fx["t"]) + delta
@@ -1173,6 +1196,7 @@ func _simulate(delta: float) -> void:
 
 
 func _spawn(delta: float) -> void:
+	if practice_stage>=0:return
 	if Session.story_mode:
 		_spawn_story_traffic()
 		return
@@ -1229,7 +1253,8 @@ func _spawn_story_traffic() -> void:
 	var kind: String = entry[1]
 	var preferred := int(entry[2]) if entry.size()>2 else -1
 	var chosen := preferred if free.has(preferred) else free[rng.randi_range(0,free.size()-1)]
-	_add_enemy(kind, chosen, _traffic_spawn_y(kind), true)
+	var cargo := str(entry[3]) if entry.size()>3 else ""
+	_add_enemy(kind, chosen, _traffic_spawn_y(kind), true, cargo)
 	story_wave_entry += 1
 
 
@@ -1248,6 +1273,12 @@ func _traffic_spawn_y(kind: String) -> float:
 
 
 func _update_pickups(delta: float) -> void:
+	if Session.story_mode and not boss.started:
+		var supplies: Array = story_road.get("supplies",[])
+		while story_supply<supplies.size() and distance>=float(supplies[story_supply][0]):
+			var entry: Array = supplies[story_supply]
+			pickups.append({"pos":Vector2(_lane_x(int(entry[1])),-18),"kind":entry[2]})
+			story_supply+=1
 	pickup_timer -= delta
 	if pickup_timer <= 0.0:
 		pickup_timer = _cfg("arcade.pickup_interval", 5.5) * rng.randf_range(0.85, 1.15)
@@ -1275,8 +1306,8 @@ func _collect_pickup(kind: String) -> void:
 	arcade.award(int(_cfg("arcade.pickup_points", 15)))
 	match kind:
 		"repair":
-			hp = minf(max_hp, hp + _cfg("arcade.repair_amount", 18))
-			_notice("ONARIM +%d" % int(_cfg("arcade.repair_amount", 18)))
+			var healed := _repair(_cfg("arcade.repair_amount", 18))
+			_notice("ONARIM +%d CAN" % healed if healed > 0 else "CAN DOLU")
 		"energy":
 			energy = minf(_cfg("arcade.boost_capacity", 100), energy + _cfg("arcade.energy_amount", 30))
 			mine_cooldown = 0.0
@@ -1291,7 +1322,7 @@ func _spawn_enemy_for_test(kind: String, e_lane: int, y: float) -> void:
 	_add_enemy(kind, e_lane, y)
 
 
-func _add_enemy(kind: String, e_lane: int, y: float, scheduled: bool = false) -> void:
+func _add_enemy(kind: String, e_lane: int, y: float, scheduled: bool = false, cargo := "") -> void:
 	next_enemy_id+=1
 	var cfg: Dictionary = DataLoader.dig(run_cfg, "enemies." + kind, {})
 	# Read the real viewport at entry. The camera can turn before a QA sample arrives.
@@ -1305,6 +1336,7 @@ func _add_enemy(kind: String, e_lane: int, y: float, scheduled: bool = false) ->
 	}
 	if scheduled:
 		e["scheduled"] = true
+		if cargo!="":e["cargo"]=cargo
 		if kind == "pickup":
 			e["volleys_left"] = 2
 	enemies.append(e)
@@ -1498,7 +1530,7 @@ func _update_enemies(delta: float) -> void:
 					e["cd"] = float(cfg.get("obstacle_cooldown", 3.0))
 					e["state"] = "windup"
 					e["t"] = 0.0
-					e["drop_kind"] = ["crate","barrel","spikes"][rng.randi()%3]
+					e["drop_kind"] = e["cargo"] if e.has("cargo") else ["crate","barrel","spikes"][rng.randi()%3]
 		if kind=="truck":e["hatch_open"]=TruckHatch.step(float(e.get("hatch_open",0)),str(e["state"]),float(e["t"]),delta)
 		if str(e["state"]) == "attack" and float(e["t"]) > 0.5 and kind != "rammer":
 			e["state"] = "drive"
@@ -1609,6 +1641,10 @@ func _shake(power: float) -> void:
 
 
 func _to_garage() -> void:
+	if practice_stage>=0:
+		Session.end_practice()
+		get_tree().call_deferred("change_scene_to_file",Session.PRACTICE_MENU)
+		return
 	Engine.time_scale = 1.0
 	Session.came_from_run = true
 	get_tree().call_deferred("change_scene_to_file", "res://scenes/garage.tscn")
@@ -1629,6 +1665,11 @@ func _end_run(outcome := "destroyed") -> void:
 	anim = "destroyed" if outcome == "destroyed" else "drive"
 	anim_t = 0.0
 	pending.clear()
+	if practice_stage>=0:
+		end_result={"outcome":outcome}
+		end_panel.text=("%s durduruldu." if outcome=="survived" else "%s antrenmanı sona erdi.") % Boss.NAMES[practice_stage]
+		_show_result("Tekrar antrenman","Bölümlere dön")
+		return
 	if outcome == "survived":
 		arcade.score += int(_cfg("arcade.finish_reward", 500))
 	end_result = momo.end_run(outcome, companion_rng)
@@ -1657,14 +1698,19 @@ func _end_run(outcome := "destroyed") -> void:
 		arcade.score,int(save["best_score"]),int(distance),kills,arcade.best_chain,
 		"Yol hedefi tamamlandı" if journey.goal_met(comfort_count,arcade.collected) else "Yol hedefi bir sonraki sefere kaldı",
 		int(momo.trust),"+" if d>=0 else "",int(round(d)),"" if saved else "Kayıt yazılamadı."]
+	var retry_label := ("Ara sahneye geç" if outcome=="survived" else "Yeniden dene") if Session.story_mode else "Yeniden sür"
+	_show_result(retry_label,"Garaj")
+
+
+func _show_result(retry_label: String,exit_label: String) -> void:
 	for button in touch_controls:
 		button.hide()
 	var layer := end_panel.get_parent()
-	var retry := _control_button(layer, Rect2(166, 300, 148, 44), ("Ara sahneye geç" if outcome=="survived" else "Yeniden dene") if Session.story_mode else "Yeniden sür", _restart_run)
+	var retry := _control_button(layer, Rect2(166, 300, 148, 44), retry_label, _restart_run)
 	retry.grab_focus()
 	retry.z_index=40
 	result_buttons.append(retry)
-	result_buttons.append(_control_button(layer, Rect2(326, 300, 148, 44), "Garaj", _to_garage))
+	result_buttons.append(_control_button(layer, Rect2(326, 300, 148, 44), exit_label, _to_garage))
 	result_buttons[-1].z_index=40
 	for i in result_buttons.size():
 		var button: Button=result_buttons[i]
@@ -1749,7 +1795,7 @@ func _enemy_warnings() -> Array[Dictionary]:
 	if over: return warnings
 	var rear_lanes := {}
 	for enemy in enemies:
-		if enemy.has("dead"): continue
+		if enemy.has("dead") or enemy["state"]=="withdraw": continue
 		var p: Vector2 = enemy["pos"]
 		var enemy_lane: int = int(enemy["lane"])
 		if p.y > H:
@@ -1766,7 +1812,7 @@ func _enemy_warnings() -> Array[Dictionary]:
 		if boss.rear and boss.position.y>H: warnings.append({"kind":"rear","lane":_lane_of(boss.position.x),"progress":0.0,"origin":boss.position,"target":Vector2(clampf(boss.position.x,drive_bounds.position.x,drive_bounds.end.x),H-13)})
 		for i in boss.targets.size():
 			var target: Vector2=boss.targets[i]
-			warnings.append({"kind":"shot","lane":_lane_of(target.x),"progress":boss.warning_progress(),"origin":boss.aim_origins[i],"target":target})
+			warnings.append({"kind":boss.warning_kind(),"lane":_lane_of(target.x),"progress":boss.warning_progress(),"origin":boss.aim_origins[i],"target":target})
 	return warnings
 
 
@@ -1776,11 +1822,13 @@ func _camera_bounds() -> Rect2:
 
 func _draw() -> void:
 	var coverage := _camera_bounds()
+	var near_view := coverage.grow(24.0)
+	var vehicle_view := coverage.grow(70.0)
 	Surface.draw(self,maxi(0,biome_index),road_scroll,coverage.grow(2),wide_road)
 	Biomes.draw(self,maxi(0,biome_index),distance*9,motion_enabled,effects_enabled and motion_enabled,wide_road)
-	_draw_roadside_props()
+	_draw_roadside_props(coverage)
 	for pickup in pickups:
-		_draw_pickup(pickup)
+		if near_view.has_point(pickup["pos"]):_draw_pickup(pickup)
 	vehicle_motion.draw_underlay(self, Vector2(car_x, car_y), save.get("vehicle"), motion_enabled, over)
 	if shield_left > 0.0 and not over:
 		draw_arc(Vector2(car_x, car_y), 32, 0, TAU, 32, Color("79d4ff"), 2)
@@ -1790,6 +1838,7 @@ func _draw() -> void:
 	for m in mines:
 		var armed := float(m["arm"]) <= 0.0
 		var mp: Vector2 = m["pos"]
+		if not near_view.has_point(mp):continue
 		if not armed:
 			var arm_ratio := clampf(float(m["arm"]) / maxf(0.01, _cfg("mine.arm_seconds", 0.12)), 0.0, 1.0)
 			var deploy_r := 11.0 + arm_ratio * 9.0 if motion_enabled else 14.0
@@ -1800,9 +1849,10 @@ func _draw() -> void:
 			draw_arc(mp, ring_r, 0.0, TAU, 20, Color(0.95, 0.36, 0.42, 0.32 + pulse * 0.36), 1.4)
 		Stacks.at(self,"gadgets",0,mp,Vector2(24,24),Color.WHITE if armed else Color(.8,.8,.8))
 	for o in obstacles:
-		Stacks.at(self,"gadgets",{"crate":4,"barrel":5,"spikes":6}.get(str(o["kind"]),4),o["pos"],Vector2(32,32))
+		if near_view.has_point(o["pos"]):
+			Stacks.at(self,"gadgets",{"crate":4,"barrel":5,"spikes":6}.get(str(o["kind"]),4),o["pos"],Vector2(32,32))
 	for e in enemies:
-		_draw_enemy_sprite(e)
+		if vehicle_view.has_point(e["pos"]):_draw_enemy_sprite(e)
 	if boss.active or boss_fall_left>0.0:
 		if coverage.intersects(boss.visual_rect().grow(12)):
 			var clip_top := -INF
@@ -1810,19 +1860,20 @@ func _draw() -> void:
 				clip_top = to_local(Vector2(0,story_caption.get_global_rect().end.y+4)).y
 				if was_portrait and bubble.visible:
 					clip_top = maxf(clip_top,to_local(Vector2(0,ui_panels[1].get_global_rect().end.y+4)).y)
-			BossArt.draw_encounter(self,boss,motion_enabled,clip_top,road_camera.view_index())
+			BossArt.draw_encounter(self,boss,motion_enabled,clip_top,road_camera.view_index(),boss_fall_left)
 	for b in bullets:
-		Stacks.at(self,"weapons",1,b["pos"],Vector2(12,22))
+		if near_view.has_point(b["pos"]):Stacks.at(self,"weapons",1,b["pos"],Vector2(12,22))
 	for b in enemy_bullets:
-		Stacks.at(self,"weapons",2,b["pos"],Vector2(14,14))
+		if near_view.has_point(b["pos"]):Stacks.at(self,"weapons",2,b["pos"],Vector2(14,14))
 	for fx in effects:
 		_draw_effect_sprite(fx)
 
 
-func _draw_roadside_props() -> void:
+func _draw_roadside_props(coverage: Rect2) -> void:
+	var visible := coverage.grow(72.0)
 	for prop in props:
 		var p: Vector2 = prop["pos"]
-		if p.y < 0.0 or p.y > H - rear_framing_y + 60.0:
+		if not visible.has_point(p) or p.y < 0.0 or p.y > H - rear_framing_y + 60.0:
 			continue
 		var name: String = prop["anim"]
 		var frame := sheets.frame_at("roadside_props", name, game_time if motion_enabled else 0.0)
@@ -2219,7 +2270,21 @@ func _close_journal() -> void:
 
 
 func _drive_bed() -> String:
-	return "ice" if Session.story_mode and int(campaign.get("stage",0))==1 else "road"
+	return "ice" if wide_road and int(campaign.get("stage",0))==1 else "road"
+
+
+func _start_boss(stage: int) -> void:
+	enemies.clear()
+	obstacles.clear()
+	enemy_bullets.clear()
+	boss.start(stage,wide_road,lane_width)
+	if is_instance_valid(sounds):
+		sounds.set_bed("boss")
+	if practice_stage<0:
+		if not store.unlock_boss_practice(save,stage):
+			Session.campaign_save_failed=true
+		journey.log_lines.append("%s yolunu kesti. Uyarı çizgilerinden uzaklaş; öndeyken ateş, arkadayken mayın kullan." % Boss.NAMES[boss.stage])
+	_notice("ROBOT SALDIRISI\n"+Boss.NAMES[boss.stage])
 
 
 func _update_encounter(delta: float) -> void:
@@ -2228,21 +2293,15 @@ func _update_encounter(delta: float) -> void:
 	if biome_index!=next_biome:
 		biome_index=next_biome
 		if distance>1: _notice("BİYOM · "+Biomes.NAMES[biome_index])
-	if not Session.story_mode: return
-	if distance>=float(story_road["boss_at"]) and not boss.started:
-		enemies.clear()
-		obstacles.clear()
-		enemy_bullets.clear()
-		boss.start(stage,wide_road)
-		if is_instance_valid(sounds):
-			sounds.set_bed("boss")
-		journey.log_lines.append("%s yolunu kesti. Uyarı çizgilerinden uzaklaş; öndeyken ateş, arkadayken mayın kullan." % Boss.NAMES[boss.stage])
-		_notice("ROBOT SALDIRISI\n"+Boss.NAMES[boss.stage])
+	if not wide_road: return
+	if practice_stage<0 and distance>=float(story_road["boss_at"]) and not boss.started:
+		_start_boss(stage)
 	if boss.active:
 		distance=minf(distance,float(story_road["finish"])-.1)
 		enemy_bullets.append_array(boss.step(delta,Vector2(car_x,car_y)))
 		if boss.settled() and boss.rect().intersects(_player_rect()): _damage_player(8,false)
-	for message in boss.take_messages(): _say(message,true)
+	for message in boss.take_messages():
+		if practice_stage<0: _say(message,true)
 	for cue in boss.take_cues():
 		if cue == "boss_phase":
 			effects.append({"pos": boss.position, "t": 0.0, "kind": "boss_phase_ring", "still": true})
@@ -2256,11 +2315,13 @@ func _hurt_boss(amount: float) -> void:
 	if boss.hit(amount):
 		boss_fall_left = .6
 		enemy_bullets.clear()
-		hp=minf(max_hp,hp+15)
-		arcade.award(400);kills+=1
+		var healed := _repair(15)
+		var points: int = arcade.award(400)
+		kills+=1
 		effects.append({"pos": center, "t": 0.0, "kind": "mine_blast", "still": true})
 		for x in [-28,28]: effects.append({"pos":center+Vector2(x,0),"t":0.0,"kind":"small","still":true})
 		_shake(3.5)
 		if is_instance_valid(sounds):
 			sounds.set_bed(_drive_bed())
-		_notice("%s DURDURULDU\n+400 puan · +15 onarım" % Boss.NAMES[boss.stage])
+		var recovery := " · +%d can" % healed if healed > 0 else ""
+		_notice("%s DURDURULDU\n+%d puan%s" % [Boss.NAMES[boss.stage],points,recovery])

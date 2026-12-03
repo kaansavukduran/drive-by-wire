@@ -5,6 +5,8 @@ const ROAD_WIDTH := 256.0
 const PERIOD := 640.0
 const DENSITY := 2.0
 const ASSET_DIR := "res://assets/road/surface_%d.png"
+const SHOULDER_STEP := 32.0
+const WIDE_LANE_EDGES := Vector2(128, 512)
 static var _biome := -1
 static var _texture: Texture2D
 
@@ -33,6 +35,23 @@ static func draw(canvas: CanvasItem, kind: int, scroll: float, coverage: Rect2, 
 		_draw_shoulder(canvas, tile, y, coverage.position.x, -extension, 0.0)
 		_draw_shoulder(canvas, tile, y, WIDTH + extension, coverage.end.x, WIDTH - 96.0)
 		y += PERIOD
+	if wide:
+		_draw_wide_road_edges(canvas, scroll, coverage)
+
+
+static func _draw_wide_road_edges(canvas: CanvasItem, scroll: float, coverage: Rect2) -> void:
+	# Tactile ribs mark the edges of the six travel lanes. Their spacing repeats
+	# with the asphalt period, so scrolling and camera turns never move a seam.
+	var first := floorf((coverage.position.y - scroll) / SHOULDER_STEP) * SHOULDER_STEP + scroll
+	var last := coverage.end.y + SHOULDER_STEP
+	for side in [-1, 1]:
+		var edge := WIDE_LANE_EDGES.x if side < 0 else WIDE_LANE_EDGES.y
+		if edge + 7 < coverage.position.x or edge - 7 > coverage.end.x:
+			continue
+		var shoulder := edge + float(side) * 4.0
+		canvas.draw_line(Vector2(edge, first), Vector2(edge, last), Color("202630"), 3)
+		canvas.draw_line(Vector2(edge, first), Vector2(edge, last), Color("ad9b81"), 1)
+		canvas.draw_dashed_line(Vector2(shoulder, first), Vector2(shoulder, last), Color("655f60"), 3, SHOULDER_STEP * .5, false)
 
 
 static func _draw_strip(canvas: CanvasItem, tile: Texture2D, y: float, x: float, source: float, width: float) -> void:

@@ -31,6 +31,7 @@ func run() -> void:
     if game._traffic_is_visible(enemy):visible_traffic[enemy["id"]]=enemy["type"]
   h.check("real authored distance and boss completed",game.over and game.end_result.get("outcome")=="survived" and game.boss.defeated)
   h.eq("authored stage finish reached",game.distance,float([2100,2550][stage]))
+  h.eq("every authored supply entry appears before the boss",game.story_supply,game.story_road["supplies"].size())
   h.check("visible traffic fills the planned stage range: %d" % visible_traffic.size(),
    visible_traffic.size()>=[25,31][stage] and visible_traffic.size()<=[35,44][stage])
   h.eq("formations can reach three live attacks without filling all six lanes",max_traffic,3)

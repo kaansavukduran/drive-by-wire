@@ -1,5 +1,17 @@
 # Drive-By Wire · QA
 
+## 0.23.0 · Etap temposu, boss ve antrenman
+
+Godot 4.6.3 native 34 takım ve 2.898 kontrol PASS.
+
+- İlk 700 m aynı girişlerden Chromium klavye ve dokunmatik ile ölçüldü. Tek örnekli klavye karşılaştırmasında en uzun baskısız aralık 89 m → 59 m, dokunmatikte 48 m → 57 m oldu. Dokunmatik örneğinde hasar olayı 4 → 2, 700 m canlılığı 123 → 135 oldu. Trafik ve ikmal değişkenliği nedeniyle bu değerler oyuncu kabulü sayılmaz.
+- Tüm etap takviminde arka arkaya planlı girişler arasındaki en uzun süre Cam Ormanı’nda 9,5 sn, Buzlu Arşiv’de 11 sn. Her rotada altı elle yerleştirilmiş ikmal var. Godot akış testi bunların boss başlangıcından önce doğduğunu denetler.
+- Boss karşılaşması 155 kontrolü geçti. Mühür’ün şerit uyarıları, Yankı’nın arka atışları, çekirdekler ve dört yöndeki namlu/mermi eşleşmesi denendi. Chromium odak turunda iki boss görseli, ses seviyesi geçişi ve mola gözlendi.
+- Antrenman 22 native kontrolü geçti. Chromium masaüstünde Mühür, dokunmatik portrede Yankı, gerçek mayın girişi, tekrar deneme, çıkış, yeniden açılış ve kayıt eşitliği denendi.
+- Chromium 156’da klavye ve dokunmatik tam oyun turları PASS. İki boss ve ara sahneler tamamlandı, yeniden açılış kapanış kaydına döndü.
+- Aynı makinede sırayla çalıştırılan 1280 × 720 Chromium SwiftShader karşılaştırmasında 0.22.0 → 0.23.0 soğuk açılışı 2.900 → 2.153 ms, Cam Ormanı kare süresi p95 16,7 → 16,7 ms. İki sürümde beşer yeniden sürüş PASS. Web PCK 41.441.016 → 41.452.248 bayt.
+- Fiziksel telefon, gerçek kumanda, kullanıcı kabulü ve kulakla ses dengesi NOT TESTED.
+
 ## 0.22.0 · Uzun etaplar ve altı şerit
 
 Godot 4.6.3 native 33 takım ve 2.779 kontrol PASS.
