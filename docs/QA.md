@@ -1,5 +1,19 @@
 # Drive-By Wire · QA
 
+## 0.24.0 · Okunur HUD, dik otomatik kamera, dikişsiz kenar
+
+Godot 4.6.3 native 35 takım ve 2.978 kontrol PASS.
+
+- HUD-24-01: telefon portresinde skor ve mesafe kutusu 16 birim, yazı 12 punto idi. Chromium hud_contract ilk FAIL kanıtı "HUD text fits: score"; Godot Label tek satırdan kısa kutuda hiçbir şey çizmedi. Kutular 20 birime büyütüldü, yerleşim çakışmaları yeniden düzenlendi. test_ui_readability tek satırlık kutularda yükseklik ≥ 1,4 × punto koşulunu denetler.
+- CAM-24-01: otomatik kamera portrede dik kalır; yatayda aşağı yön ve 180° adım yoktur. Her dönüş 24 m önce "YOL DÖNÜYOR" bildirimiyle duyurulur. test_camera_auto 15 kontrol PASS. Chromium klavye turunda yönler [0,1,3] ve [0,3,1], dokunmatik portrede [0].
+- EDGE-24-01: yatay ara sahne yarışında kenar dolgusu. Negatif genişlikli ayna çizimi web çizicisinde çizilmedi; ilk FAIL kanıtı dış %10 bantlarda sideVoidRatio 0,99. UV ile çevrilmiş poligon kullanıldı, oran 0,055. Kaynak karonun sol sütunundaki üç birimlik koyu kenar ayrı bir dikiş çizgisi yapıyordu; sol kenar şeridi bu sütunu örter. Ayna simetrisi gözle fark edilebilir, kozmetik ödünleşim olarak açık.
+- HINT-24-01: masaüstü kontrol ipucu yalnız ilk 12 saniye, kutu/menü kapalıyken görünür.
+- KR-02 yanlış bulgu: Bull Bar main’de zaten retired idi; denetim çıktısı kesildiği için yanlış raporlandı, kod değiştirilmedi.
+- Kullanılmayan çarpma/hız/sıyrılma dalları kaldırıldı. Garajda sunulan her yükseltmenin canlı sürüş değerini değiştirdiği test edilir. Boss canları 380/480/620 (~1,9 kat). Kusursuz otomatik pilotla boss süresi 14 → 21 sn ve 17 → 22 sn.
+- Başlık ekranı portrede biyom arka planı ve kadroyu panel içinde gösterir.
+- Chromium klavye (1280 × 720) ve dokunmatik (390 × 844) tam oyun turları PASS, konsol hatası yok, iki boss ve iki ara sahne tamamlandı. browser_road_camera masaüstü ve portrede dört yön, galeri ve yeniden açılış PASS.
+- Fiziksel telefon, gerçek kumanda, insan eğlence testi, kulakla ses dengesi ve canlı Pages NOT TESTED.
+
 ## 0.23.0 · Etap temposu, boss ve antrenman
 
 Godot 4.6.3 native 34 takım ve 2.898 kontrol PASS.
