@@ -75,3 +75,12 @@ static func backdrop(canvas: CanvasItem, name: String, base: Texture2D, box: Rec
  if not _backdrops.has(name):_backdrops[name]=load("res://assets/art/detail_%s.png"%name)
  canvas.draw_texture_rect(base,box,false)
  canvas.draw_texture_rect(_backdrops[name],box,false)
+## Same layered backdrop, centre-cropped to fill a box of another aspect without stretching.
+static func backdrop_cover(canvas: CanvasItem, name: String, base: Texture2D, box: Rect2) -> void:
+ if not _backdrops.has(name):_backdrops[name]=load("res://assets/art/detail_%s.png"%name)
+ for texture in [base,_backdrops[name]]:
+  var full:=Vector2(texture.get_size())
+  var crop:=full
+  if full.x/full.y>box.size.x/box.size.y:crop.x=full.y*box.size.x/box.size.y
+  else:crop.y=full.x*box.size.y/box.size.x
+  canvas.draw_texture_rect_region(texture,box,Rect2((full-crop)/2,crop))

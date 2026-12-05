@@ -59,12 +59,26 @@ static func _draw_strip(canvas: CanvasItem, tile: Texture2D, y: float, x: float,
 
 
 static func _draw_shoulder(canvas: CanvasItem, tile: Texture2D, y: float, left: float, right: float, source_x: float) -> void:
+	# Swaths are laid outward from the road edge and every other one is mirrored, so
+	# each swath meets its neighbour (and the road tile) on the same source column
+	# instead of cutting scenery at a hard repeat seam.
 	const SWATH := 96.0
-	var x := floorf(left / SWATH) * SWATH
-	while x < right:
-		var start := maxf(x, left)
-		var end := minf(x + SWATH, right)
+	var outward_left := source_x < WIDTH * .5
+	var inner := right if outward_left else left
+	var k := 0
+	while true:
+		var a := inner - (k + 1) * SWATH if outward_left else inner + k * SWATH
+		var b := a + SWATH
+		if (outward_left and b <= left) or (not outward_left and a >= right):
+			break
+		var start := maxf(a, left)
+		var end := minf(b, right)
 		if end > start:
-			var src := Rect2((source_x + start - x) * DENSITY, 0, (end - start) * DENSITY, PERIOD * DENSITY)
-			canvas.draw_texture_rect_region(tile, Rect2(start, y, end - start, PERIOD), src)
-		x += SWATH
+			var width := end - start
+			if k % 2 == 0:
+				var src := Rect2((source_x + b - end) * DENSITY, 0, width * DENSITY, PERIOD * DENSITY)
+				canvas.draw_texture_rect_region(tile, Rect2(end, y, -width, PERIOD), src)
+			else:
+				var src := Rect2((source_x + start - a) * DENSITY, 0, width * DENSITY, PERIOD * DENSITY)
+				canvas.draw_texture_rect_region(tile, Rect2(start, y, width, PERIOD), src)
+		k += 1

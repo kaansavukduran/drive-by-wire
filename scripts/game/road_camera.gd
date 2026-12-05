@@ -11,6 +11,9 @@ var heading := 0
 var angle := 0.0
 var blend := 0.0
 var story_turns: Array = []
+## Automatic framing keeps a tall phone screen upright: sideways driving there leaves
+## only a short strip of road ahead. Manual directions are never overridden.
+var portrait := false
 
 
 func advance_mode() -> void:
@@ -19,12 +22,7 @@ func advance_mode() -> void:
 
 func update(distance: float, motion: bool, delta: float) -> void:
 	if mode == AUTO:
-		heading = 0
-		var progress := _progress(distance)
-		for turn in _turns():
-			if progress < float(turn[0]):
-				break
-			heading = int(turn[1])
+		heading = auto_heading(distance)
 	else:
 		heading = mode
 	var target := float(heading) * STEP
@@ -59,6 +57,45 @@ func _turns() -> Array:
 
 func _progress(distance: float) -> float:
 	return fposmod(distance, 400.0) if story_turns.is_empty() else distance
+
+
+## Automatic heading after the authored turns up to `distance`. A half turn would flip
+## steering mid-fight, so any 180° step (including an authored "down") resolves upright.
+func auto_heading(distance: float) -> int:
+	if portrait:
+		return 0
+	var progress := _progress(distance)
+	var current := 0
+	for turn in _turns():
+		if progress < float(turn[0]):
+			break
+		current = _settle(current, int(turn[1]))
+	return current
+
+
+static func _settle(current: int, wanted: int) -> int:
+	if wanted == 2 or posmod(wanted - current, 4) == 2:
+		return 0
+	return wanted
+
+
+## The next automatic change within `lookahead` metres as [metres_left, new_heading], or [].
+func upcoming_turn(distance: float, lookahead: float) -> Array:
+	if mode != AUTO or portrait:
+		return []
+	var progress := _progress(distance)
+	var current := auto_heading(distance)
+	for turn in _turns():
+		var at := float(turn[0])
+		if at <= progress:
+			continue
+		if at - progress > lookahead:
+			return []
+		var next := _settle(current, int(turn[1]))
+		if next != current:
+			return [at - progress, next]
+		current = next
+	return []
 
 
 func turn_imminent(distance: float) -> bool:

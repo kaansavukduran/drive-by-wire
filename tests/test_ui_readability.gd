@@ -37,6 +37,12 @@ func run() -> void:
       for widget in game._radio_snapshot()["widgets"]:
        if not widget["fits"]:complete=false
       h.check("all visible HUD words fit",complete)
+      # Web fallback fonts are taller than headless metrics; a Label whose box is
+      # shorter than one line draws nothing in the browser. Keep 1.4 x font size.
+      var tall_enough:=true
+      for label in [game.hud,game.score_label,game.distance_caption,game.touch_hint,game.momo_title]:
+       if label.is_visible_in_tree() and label.size.y<label.get_theme_font_size("font_size")*1.4:tall_enough=false
+      h.check("single-line HUD boxes keep a full browser line %s %s"%[view,touch],tall_enough)
       h.check("bare world text remains readable in both themes",game.hud.get_theme_color("font_color").get_luminance()>.8 and game.toast.get_theme_color("font_color").get_luminance()>.6)
     game.queue_free();await frames()
  var reader:=Reader.new();reader.theme=UiSkin.theme();root.add_child(reader);reader.size=Vector2(190,210)
