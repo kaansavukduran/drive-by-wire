@@ -43,7 +43,7 @@ try{
     if(e.visible&&!q.boss.active)visibleTraffic.set(e.id,e.type);
     if(!seenTraffic.has(e.id)){seenTraffic.add(e.id);if(e.spawn_y>0){rearSpawns++;assert(e.spawn_view_edge===undefined ? e.y-54>q.camera_bottom : e.spawn_y-54>e.spawn_view_edge,'new rear traffic starts wholly beyond camera');}}
    }
-   if(q.over){await release();result.combat.push({stage:stage+1,biome:[...biomes][0],rearSpawns,visibleTraffic:visibleTraffic.size,kinds:[...new Set(visibleTraffic.values())],directions:[...directions],hp:q.hp,distance:q.distance,boss:q.boss,ending:q.ending_text});assert.equal(q.distance,q.finish,'story odometer stops at the goal');assert(q.boss.casts>=2,'at least one real attack in both phases');assert(q.boss.defeated&&q.ending_text.includes('ETAP TAMAMLANDI'),'actual boss victory, not timeout/death');if(q.camera)assert.equal(directions.size,4,'story automatically shows all directions');if(q.boss_at){assert.equal(q.finish,finishes[stage]);assert(visibleTraffic.size>=minimumTraffic[stage]&&visibleTraffic.size<=plannedTraffic[stage],`visible combat traffic for stage ${stage+1}: ${visibleTraffic.size}`);assert.equal(new Set(visibleTraffic.values()).size,3);}break;}
+   if(q.over){await release();result.combat.push({stage:stage+1,biome:[...biomes][0],rearSpawns,visibleTraffic:visibleTraffic.size,kinds:[...new Set(visibleTraffic.values())],directions:[...directions],hp:q.hp,distance:q.distance,boss:q.boss,ending:q.ending_text});assert.equal(q.distance,q.finish,'story odometer stops at the goal');assert(q.boss.casts>=2,'at least one real attack in both phases');assert(q.boss.defeated&&q.ending_text.includes('ETAP TAMAMLANDI'),'actual boss victory, not timeout/death');if(q.camera)if(q.view[1]>q.view[0])assert.deepEqual([...directions],[0],'automatic camera keeps a portrait phone upright');else{assert(directions.has(1)&&directions.has(3),'automatic camera turns both ways in landscape');assert(!directions.has(2),'automatic camera never flips the road screen-down');}if(q.boss_at){assert.equal(q.finish,finishes[stage]);assert(visibleTraffic.size>=minimumTraffic[stage]&&visibleTraffic.size<=plannedTraffic[stage],`visible combat traffic for stage ${stage+1}: ${visibleTraffic.size}`);assert.equal(new Set(visibleTraffic.values()).size,3);}break;}
    assert(Date.now()-start<(q.finish*165+80000),'combat timeout at '+JSON.stringify({player:q.player,boss:q.boss,camera:q.camera}));
    if(stage===1&&!q.boss.active&&!q.boss.defeated)assert(q.music.track.endsWith('icyadventure-loopable.ogg')&&q.music.playing,'packaged road music is playing');
    if(q.boss.active)assert(q.music.track.endsWith('retrobossfight-loopable.ogg')&&q.music.playing,'packaged battle music is playing');
@@ -89,7 +89,7 @@ try{
    if(!steps.has(q.chapter.step)){
     steps.add(q.chapter.step);
     const png=await page.screenshot({path:out+`/interlude${stage+1}-${q.chapter.step}.png`});
-    if(stage===0&&q.chapter.step==='race'&&q.view[1]>q.view[0]&&directions.size===4){
+    if(stage===0&&q.chapter.step==='race'&&q.view[1]>q.view[0]){
      result.greenFallbackPixels=await page.evaluate(async base64=>{
       const blob=await (await fetch('data:image/png;base64,'+base64)).blob();
       const image=await createImageBitmap(blob);
@@ -102,6 +102,23 @@ try{
       return count;
      },png.toString('base64'));
      assert(result.greenFallbackPixels<10,'road art covers the lower edge throughout the portrait race');
+    }
+    if(stage===0&&q.chapter.step==='race'&&q.view[0]>q.view[1]){
+     // 0.24.0: shoulder swaths must still fill both sides of a wide screen.
+     result.sideVoidRatio=await page.evaluate(async base64=>{
+      const blob=await (await fetch('data:image/png;base64,'+base64)).blob();
+      const image=await createImageBitmap(blob);
+      const canvas=new OffscreenCanvas(image.width,image.height);
+      const context=canvas.getContext('2d');context.drawImage(image,0,0);
+      const band=Math.floor(image.width*.1),top=Math.floor(image.height*.12),bottom=Math.floor(image.height*.7);
+      let dark=0,total=0;
+      for(const x0 of [0,image.width-band]){
+       const {data}=context.getImageData(x0,top,band,bottom-top);
+       for(let i=0;i<data.length;i+=4){total++;if(data[i]<22&&data[i+1]<22&&data[i+2]<26)dark++;}
+      }
+      return dark/total;
+     },png.toString('base64'));
+     assert(result.sideVoidRatio<.2,'roadside scenery fills both screen edges in the landscape race');
     }
    }
    if(q.paused){await tap(q.resume);continue;}

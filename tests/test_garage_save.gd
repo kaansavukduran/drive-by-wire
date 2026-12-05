@@ -123,6 +123,15 @@ func _initialize() -> void:
 	for u in g.offer_upgrades(owned, null, 99):
 		all_ids.append(u["id"])
 	h.check("maxed upgrade not offered", not all_ids.has("armor") and not all_ids.has("turbo") and not all_ids.has("bull_bar") and all_ids.has("quick_trigger"))
+	# Ram, boost and top speed were removed from driving (0.13.0); an offer that only
+	# changes them would spend a choice for nothing.
+	var dead_paths := ["run.player.ram_damage","run.player.ram_self_damage","run.player.max_speed","run.player.speed_step"]
+	var offers_live := true
+	for u in g.offer_upgrades({}, null, 99):
+		for level in u.get("levels", []):
+			for modifier in level:
+				if str(modifier.get("path","")) in dead_paths: offers_live = false
+	h.check("every offered upgrade changes a live run value", offers_live)
 	owned = g.apply_upgrade(owned, "quick_trigger")
 	owned = g.apply_upgrade(owned, "calm_core")
 	owned = g.apply_upgrade(owned, "extra_mine")

@@ -51,7 +51,7 @@ func start(index: int,wide:=false,lane_width:=64.0) -> void:
  for i in lanes:
   lane_centers.append(320.0+(float(i)-float(lanes-1)*.5)*lane_width)
  stage=clampi(index,0,2);active=true;started=true;defeated=false
- max_hp=[200.0,260.0,340.0][stage];hp=max_hp;clock=0;phase=1;cooldown=.45
+ max_hp=[380.0,480.0,620.0][stage];hp=max_hp;clock=0;phase=1;cooldown=.45
  warning_left=0;casts=0;phase_casts=0;positioning_step=0;rear=false;flash=0.0
  act_state="entering";state_time=0.0;fire_recoil=0.0;phase_burst=0.0
  targets.clear();aim_origins.clear();aim_velocities.clear();messages.clear();cues.clear()

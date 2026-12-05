@@ -42,6 +42,8 @@ const FONT_FALLBACK := preload("res://assets/fonts/Lexend.ttf")
 const FONT_TERM := preload("res://assets/fonts/VT323.ttf")
 
 const W := 640.0
+const HUD_FONT_MIN := 12
+const CONTROL_HINT_SECONDS := 12.0
 const H := 360.0
 const FW := 64
 const FH := 96
@@ -96,7 +98,6 @@ var max_hp := 100.0
 var invulnerable := 0.0
 var dodge_left := 0.0
 var dodge_cooldown := 0.0
-var ram_left := 0.0
 var scroll := 0.0
 var distance := 0.0
 var game_time := 0.0
@@ -188,6 +189,8 @@ var mouse_mine := false
 var world_origin := Vector2.ZERO
 var world_zoom := 1.0
 var road_camera := RoadCamera.new()
+var camera_turn_warned_at := -1
+const CAMERA_TURN_NOTICE_METRES := 24.0
 var camera_button: Button
 var ui_layer: CanvasLayer
 var ui_panels: Array[Panel] = []
@@ -696,7 +699,9 @@ func _cycle_camera() -> void:
 
 
 func _update_camera(delta: float) -> void:
+	road_camera.portrait = was_portrait
 	road_camera.update(distance, motion_enabled, delta)
+	_warn_camera_turn()
 	var view := get_viewport_rect().size
 	var camera := road_camera.projection(view, world_origin, world_zoom, rear_framing_y, _camera_offset())
 	if wide_road:
@@ -714,6 +719,20 @@ func _update_camera(delta: float) -> void:
 		road_touch_rect = Rect2(12, 80, view.x-24, maxf(220.0,view.y-230))
 	else:
 		road_touch_rect = Rect2(world_origin+Vector2(192,12),Vector2(256,336))
+
+
+## Announce an automatic quarter turn about two seconds ahead, once per turn.
+func _warn_camera_turn() -> void:
+	if paused or over:
+		return
+	var next: Array = road_camera.upcoming_turn(distance, CAMERA_TURN_NOTICE_METRES)
+	if next.is_empty():
+		return
+	var turn_at := roundi(distance + float(next[0]))
+	if turn_at == camera_turn_warned_at:
+		return
+	camera_turn_warned_at = turn_at
+	_notice("YOL DÖNÜYOR · " + RoadCamera.DIRECTION_LABELS[int(next[1])])
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -905,33 +924,11 @@ func _change_lane(to: int) -> void:
 
 func _execute(command: Dictionary) -> void:
 	if str(command.get("intent","")) in ["speed_up","slow_down","dodge","ram"]:return
-	var step := _cfg("player.speed_step", 40)
 	match str(command.get("intent", "")):
 		"lane_left":
 			_change_lane(lane - 1)
 		"lane_right":
 			_change_lane(lane + 1)
-		"dodge":
-			if dodge_cooldown <= 0.0:
-				var to := lane - 1 if lane > 0 else lane + 1
-				if lane > 0 and lane < lane_count - 1 and _lane_threat(lane - 1) > _lane_threat(lane + 1):
-					to = lane + 1
-				_change_lane(to)
-				dodge_left = _cfg("player.dodge_seconds", 0.45)
-				dodge_cooldown = _cfg("player.dodge_cooldown", 1.5)
-		"speed_up":
-			target_speed = minf(target_speed + step, _cfg("player.max_speed", 340))
-			_play("boost")
-		"slow_down":
-			target_speed = maxf(target_speed - step, _cfg("player.min_speed", 140))
-			_play("brake")
-		"ram":
-			var target := _find_target(command.get("target", {}))
-			if not target.is_empty():
-				_change_lane(int(target["lane"]))
-			target_speed = minf(target_speed + step, _cfg("player.max_speed", 340))
-			ram_left = 1.2
-			_play("boost")
 		"fire":
 			_fire(command.get("target", {}))
 		"drop_mine":
@@ -1054,7 +1051,10 @@ func _update_hud() -> void:
 	if touch_by_action.has("drive_mine"):
 		var mine_button: Button=touch_by_action["drive_mine"].visual
 		var compact: bool=touch_enabled and not was_portrait
-		mine_button.add_theme_font_size_override("font_size",11 if compact else 12)
+		var font_size: int=11 if compact else 12
+		# Overriding a theme value re-resolves the whole theme; skip it when unchanged.
+		if not mine_button.has_theme_font_size_override("font_size") or mine_button.get_theme_font_size("font_size")!=font_size:
+			mine_button.add_theme_font_size_override("font_size",font_size)
 		# Assign only the final label: an intermediate long label grows Button's
 		# minimum size immediately, and shortening it does not shrink the rect.
 		mine_button.text="MAYIN" if compact else (("MAYIN %.1f" % mine_cooldown) if mine_cooldown>0 else "MAYIN · ∞")
@@ -1064,7 +1064,8 @@ func _update_hud() -> void:
 	face.mood = momo.mood
 	face.queue_redraw()
 	hint.text = Controls.run_hint()
-	hint.visible = not box.visible and not over and not was_portrait and not touch_enabled
+	# The binding reminder is for the opening seconds; afterwards it only covers the road edge.
+	hint.visible = not box.visible and not over and not was_portrait and not touch_enabled and game_time < CONTROL_HINT_SECONDS
 	story_caption.visible=not paused and not over
 	var chapter: int=int(campaign.get("stage",0))
 	var biome_name: String=Biomes.NAMES[Biomes.index(chapter,distance)]
@@ -1137,7 +1138,6 @@ func _simulate(delta: float) -> void:
 	invulnerable -= delta
 	dodge_left -= delta
 	dodge_cooldown -= delta
-	ram_left -= delta
 	shake = maxf(0.0, shake - delta)
 	for item in pending:
 		item["t"] = float(item["t"]) - delta
@@ -1544,12 +1544,6 @@ func _update_enemies(delta: float) -> void:
 
 
 func _collide(e: Dictionary, cfg: Dictionary) -> void:
-	if ram_left > 0.0:
-		ram_left = 0.0
-		_hurt_enemy(e, _cfg("player.ram_damage", 40))
-		_damage_player(_cfg("player.ram_self_damage", 10), false)
-		e["pos"] = e["pos"] + Vector2(0, -24 if e["pos"].y < car_y else 24)
-		return
 	_damage_player(float(cfg.get("contact_damage", 15))*npc_scale)
 	if str(e["type"]) == "rammer":
 		e["hp"] = 0.0
@@ -2154,25 +2148,26 @@ func _layout() -> void:
 		label.add_theme_color_override("font_outline_color",Color.BLACK)
 		label.add_theme_constant_override("outline_size",3)
 	story_caption.add_theme_color_override("font_color",Color("9de1c3"));toast.add_theme_color_override("font_color",Color("ffd18a"))
-	hud.add_theme_font_size_override("font_size",11);score_label.add_theme_font_size_override("font_size",11)
-	distance_caption.add_theme_font_size_override("font_size",11);distance_caption.show()
-	bubble.add_theme_font_size_override("font_size",11);momo_title.add_theme_font_size_override("font_size",10)
-	toast.add_theme_font_size_override("font_size",12);story_caption.add_theme_font_size_override("font_size",9)
-	_place(hud,Rect2(12,4,176,18))
+	# Phone portrait/landscape render one HUD unit at ~1.08 CSS px; 12 keeps live text ~13 px.
+	for label in [hud,score_label,distance_caption,bubble,momo_title,toast,story_caption,touch_hint]:
+		label.add_theme_font_size_override("font_size",HUD_FONT_MIN)
+	radio_page_caption.add_theme_font_size_override("font_size",10)
+	distance_caption.show()
+	_place(hud,Rect2(12,2,176,20))
 	_place(hp_bar,Rect2(12,25,minf(180,view.x-100),10))
-	_place(score_label,Rect2(12,44,176,16));_place(distance_caption,Rect2(12,66,176,16))
+	_place(score_label,Rect2(12,42,176,20));_place(distance_caption,Rect2(12,69,176,20))
 	_place(pause_button,Rect2(view.x-76,8,64,44));pause_button.text="Mola"
 	_place(camera_button,Rect2(view.x-150,8,68,44))
 	_place(route_bar,Rect2(view.x/2-92,4,184,4));route_bar.visible=boss.active
 	_place(story_caption,Rect2(view.x/2-112,6,224,46))
-	_place(toast,Rect2(12,94 if touch_enabled else 182,172,100))
+	_place(toast,Rect2(12,98 if touch_enabled else 182,172,100))
 	var radio_box:=Rect2(view.x-184,66,176,112)
 	if portrait:
 		_place(hp_bar,Rect2(12,25,minf(150,view.x-168),10))
-		_place(score_label,Rect2(12,42,72,18))
-		_place(distance_caption,Rect2(94,42,view.x-106,18))
+		_place(score_label,Rect2(12,41,92,20))
+		_place(distance_caption,Rect2(110,41,view.x-122,20))
 		_place(route_bar,Rect2(12,68,view.x-24,5))
-		_place(story_caption,Rect2(12,76,view.x-24,32))
+		_place(story_caption,Rect2(12,75,view.x-24,38))
 		_place(toast,Rect2(12,200,view.x-24,80))
 		radio_box=Rect2(8,116,view.x-16,74)
 		var play_height:=maxf(220,view.y-230)
@@ -2199,14 +2194,14 @@ func _layout() -> void:
 		_place(radio_portrait,Rect2(radio_box.position+Vector2(8,8),Vector2(30,30)))
 		_place(momo_title,Rect2(radio_box.position+Vector2(48,4),Vector2(radio_box.size.x-58,18)))
 		_place(bubble,Rect2(radio_box.position+Vector2(48,24),Vector2(radio_box.size.x-58,32)))
-		_place(radio_page_caption,Rect2(radio_box.position+Vector2(48,58),Vector2(radio_box.size.x-58,12)))
+		_place(radio_page_caption,Rect2(radio_box.position+Vector2(48,56),Vector2(radio_box.size.x-58,16)))
 	else:
 		face.position=radio_box.position+Vector2(8,6);face.scale=Vector2.ONE*.7
 		_place(radio_portrait,Rect2(radio_box.position+Vector2(8,6),Vector2(32,32)))
 		_place(momo_title,Rect2(radio_box.position+Vector2(46,6),Vector2(120,30)))
 		_place(bubble,Rect2(radio_box.position+Vector2(8,42),Vector2(160,44)))
-		_place(radio_page_caption,Rect2(radio_box.position+Vector2(8,92),Vector2(160,12)))
-	_place(hint,Rect2(12,94,172,76));hint.visible=not touch_enabled and not portrait
+		_place(radio_page_caption,Rect2(radio_box.position+Vector2(8,90),Vector2(160,16)))
+	_place(hint,Rect2(12,98,172,76));hint.visible=not touch_enabled and not portrait
 	_place(touch_hint,Rect2(10,view.y-172,128,20));touch_hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	var column:=pause_panel.get_child(0)
 	for child in column.get_children():

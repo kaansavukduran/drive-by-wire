@@ -230,7 +230,13 @@ func _draw() -> void:
 	var view: Vector2=get_viewport_rect().size
 	if view.y>view.x:
 		draw_rect(Rect2(Vector2.ZERO,view),UiSkin.color("background"))
-		draw_style_box(UiSkin.panel(Color("9de1c3")),Rect2(16,185,view.x-32,148))
+		# Fill the space above the menu with the approved garage scene instead of an empty frame.
+		var stage:=_portrait_stage(view)
+		# The themed panel has an opaque fill: draw it first, then the scene inside its border.
+		draw_style_box(UiSkin.panel(Color("9de1c3")),stage)
+		var inner:=stage.grow(-2)
+		Art.backdrop_cover(self,"garage",Art.texture("garage"),inner)
+		draw_rect(inner,Color(0.025,0.045,0.08,0.35))
 		var logo := sheets.texture("assets/ui/logo.png")
 		if logo: draw_texture_rect(logo,Rect2(16,38,view.x-32,(view.x-32)*logo.get_height()/float(logo.get_width())),false)
 		return
@@ -247,6 +253,10 @@ func _draw() -> void:
 		draw_texture(logo, Vector2(24, 34))
 
 
+func _portrait_stage(view: Vector2) -> Rect2:
+	var menu_top := maxf(352,view.y-258)
+	return Rect2(16,185,view.x-32,maxf(148,menu_top-197))
+
 func _layout() -> void:
 	var view: Vector2=get_viewport_rect().size
 	var portrait := view.y>view.x
@@ -257,12 +267,16 @@ func _layout() -> void:
 	for node in help_rects:
 		node.position=help_rects[node].position
 		node.size=help_rects[node].size
-	brand_label.add_theme_font_size_override("font_size",9 if portrait else 10)
+	brand_label.add_theme_font_size_override("font_size",11 if portrait else 10)
 	control_hint.visible=not portrait
 	quote_label.hide()
-	cast.visible=not portrait
+	cast.visible=true
 	cast.position=offset+Vector2(398,260)
 	cast.size=Vector2(216,74)
+	if portrait:
+		var stage:=_portrait_stage(view)
+		cast.size=Vector2(minf(216,stage.size.x-16),74)
+		cast.position=Vector2(stage.get_center().x-cast.size.x/2,stage.end.y-cast.size.y-6)
 	cast._layout()
 	face.scale=Vector2(2,2)
 	if not portrait and DisplayServer.is_touchscreen_available():
@@ -286,7 +300,8 @@ func _layout() -> void:
 		_set_rect(menu_buttons[3],Rect2(16,y+108,(view.x-40)/2,44))
 		_set_rect(menu_buttons[4],Rect2(24+(view.x-40)/2,y+108,(view.x-40)/2,44))
 		_set_rect(menu_buttons[5],Rect2(16,y+164,view.x-32,44))
-		_set_rect(footer,Rect2(16,view.y-30,view.x-32,22))
+		_set_rect(footer,Rect2(16,view.y-38,view.x-32,32))
+		footer.add_theme_font_size_override("font_size",11)
 		footer.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		_set_rect(help_panel,Rect2(12,24,view.x-24,view.y-48))
 		var width := view.x-60
