@@ -35,3 +35,5 @@ Garaj sahnesi: Aion ve Ömer ayrı sabit zemin alanlarında, ortak ayak pivotuyl
 0.21.1 açık kullanıcı kararı: Hazırlıkta ve iki ara sahnede Atla düğmesi kalan replikleri doğrudan geçer. Devam sıradaki sayfa veya repliği açar. Ara sahnelerin hareketli hikâye adımları oynar.
 
 0.22.0 açık kullanıcı kararı: Oynanabilir iki hikâye etabı 2.100 ve 2.550 m. Hikâye sürüşünde altı şerit ve 512 dünya birimi genişliğinde asfalt kullanılır. Düşman araçlarının gövde, temas ve bağlı parça ölçeği yüzde 80, oyuncu ve boss ölçekleri mevcut değerleridir. Dört kamera yönünde dış şeritler erişilebilir kalır.
+
+0.24.0 kullanıcının devrettiği karar: otomatik kamera portrede dik kalır; yatayda 180° dönüş ve aşağı yön yoktur, her dönüş 24 m önce "YOL DÖNÜYOR" bildirimiyle duyurulur. Elle seçilen açı korunur. Boss canları ~1,9 kat. test_camera_auto ve browser_linear yön/kenar boşluğu denetimini koru.

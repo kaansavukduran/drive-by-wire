@@ -6,6 +6,9 @@ const PERIOD := 640.0
 const DENSITY := 2.0
 const ASSET_DIR := "res://assets/road/surface_%d.png"
 const SHOULDER_STEP := 32.0
+## The source tiles carry a dark three-unit border on their left column.
+## The left shoulder overlaps it and meets the road on a clean column.
+const EDGE_INSET := 4.0
 const WIDE_LANE_EDGES := Vector2(128, 512)
 static var _biome := -1
 static var _texture: Texture2D
@@ -32,7 +35,7 @@ static func draw(canvas: CanvasItem, kind: int, scroll: float, coverage: Rect2, 
 			_draw_strip(canvas, tile, y, 384 + extension, 384, 256)
 		else:
 			canvas.draw_texture_rect(tile, Rect2(0, y, WIDTH, PERIOD), false)
-		_draw_shoulder(canvas, tile, y, coverage.position.x, -extension, 0.0)
+		_draw_shoulder(canvas, tile, y, coverage.position.x, -extension + EDGE_INSET, EDGE_INSET)
 		_draw_shoulder(canvas, tile, y, WIDTH + extension, coverage.end.x, WIDTH - 96.0)
 		y += PERIOD
 	if wide:
