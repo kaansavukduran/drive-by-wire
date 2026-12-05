@@ -61,40 +61,58 @@ static func _draw_strip(canvas: CanvasItem, tile: Texture2D, y: float, x: float,
 	canvas.draw_texture_rect_region(tile, Rect2(x, y, width, PERIOD), Rect2(source * DENSITY, 0, width * DENSITY, PERIOD * DENSITY))
 
 
-## Horizontally mirrored region. A negative rect size is not drawn by every renderer,
-## so the flip lives in the UVs and composes with the caller's canvas transform.
-static func _draw_mirrored(canvas: CanvasItem, tile: Texture2D, dest: Rect2, src: Rect2) -> void:
-	var size := Vector2(tile.get_size())
-	var u0 := src.end.x / size.x
-	var u1 := src.position.x / size.x
+## Scenery bands of the source tile (units). Both sit between the tile edge and
+## the kerb, so a shoulder built from them never repeats asphalt or stonework.
+const BANDS := [Vector2(EDGE_INSET, 140.0), Vector2(504.0, 640.0)]
+const FEATHER := 16.0
+const SWATH := 120.0
+
+
+## One textured quad whose alpha ramps across x; src is in tile units.
+static func _quad(canvas: CanvasItem, tile: Texture2D, dest: Rect2, src: Rect2, alpha_a: float, alpha_b: float) -> void:
+	if dest.size.x <= 0.0 or dest.size.y <= 0.0:
+		return
+	var size := Vector2(tile.get_size()) / DENSITY
+	var u0 := src.position.x / size.x
+	var u1 := src.end.x / size.x
 	var v0 := src.position.y / size.y
 	var v1 := src.end.y / size.y
 	var points := PackedVector2Array([dest.position, Vector2(dest.end.x, dest.position.y), dest.end, Vector2(dest.position.x, dest.end.y)])
 	var uvs := PackedVector2Array([Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1)])
-	canvas.draw_polygon(points, PackedColorArray([Color.WHITE]), uvs, tile)
+	var a := Color(1, 1, 1, alpha_a)
+	var b := Color(1, 1, 1, alpha_b)
+	canvas.draw_polygon(points, PackedColorArray([a, b, b, a]), uvs, tile)
+
+
+## A band drawn with a vertical phase; the tile repeats every PERIOD, so the
+## phase splits into two pieces without a seam.
+static func _band(canvas: CanvasItem, tile: Texture2D, y: float, x0: float, x1: float, band_x0: float, band_x1: float, phase: float, alpha_a: float, alpha_b: float) -> void:
+	var first := PERIOD - phase
+	_quad(canvas, tile, Rect2(x0, y, x1 - x0, first), Rect2(band_x0, phase, band_x1 - band_x0, first), alpha_a, alpha_b)
+	_quad(canvas, tile, Rect2(x0, y + first, x1 - x0, phase), Rect2(band_x0, 0.0, band_x1 - band_x0, phase), alpha_a, alpha_b)
 
 
 static func _draw_shoulder(canvas: CanvasItem, tile: Texture2D, y: float, left: float, right: float, source_x: float) -> void:
-	# Swaths are laid outward from the road edge and every other one is mirrored, so
-	# each swath meets its neighbour (and the road tile) on the same source column
-	# instead of cutting scenery at a hard repeat seam.
-	const SWATH := 96.0
+	# Swaths alternate the two scenery bands and shift each one vertically, so the
+	# forest never shows a mirror axis or a side-by-side copy. Every swath fades
+	# over FEATHER units into its inner neighbour (or the road tile's own scenery)
+	# instead of meeting it on a hard cut.
 	var outward_left := source_x < WIDTH * .5
 	var inner := right if outward_left else left
+	var own := 0 if outward_left else 1
 	var k := 0
 	while true:
 		var a := inner - (k + 1) * SWATH if outward_left else inner + k * SWATH
 		var b := a + SWATH
 		if (outward_left and b <= left) or (not outward_left and a >= right):
 			break
-		var start := maxf(a, left)
-		var end := minf(b, right)
-		if end > start:
-			var width := end - start
-			if k % 2 == 0:
-				var src := Rect2((source_x + b - end) * DENSITY, 0, width * DENSITY, PERIOD * DENSITY)
-				_draw_mirrored(canvas, tile, Rect2(start, y, width, PERIOD), src)
-			else:
-				var src := Rect2((source_x + start - a) * DENSITY, 0, width * DENSITY, PERIOD * DENSITY)
-				canvas.draw_texture_rect_region(tile, Rect2(start, y, width, PERIOD), src)
+		var band: Vector2 = BANDS[(own + k) % 2]
+		var phase := fposmod((k + 1) * 0.382 + own * 0.5, 1.0) * PERIOD
+		if outward_left:
+			# Core [a, b] reads band[x0, x1 - FEATHER]; the feather [b, b + FEATHER] fades out inward.
+			_band(canvas, tile, y, a, b, band.x, band.y - FEATHER, phase, 1.0, 1.0)
+			_band(canvas, tile, y, b, b + FEATHER, band.y - FEATHER, band.y, phase, 1.0, 0.0)
+		else:
+			_band(canvas, tile, y, a - FEATHER, a, band.x, band.x + FEATHER, phase, 0.0, 1.0)
+			_band(canvas, tile, y, a, b, band.x + FEATHER, band.y, phase, 1.0, 1.0)
 		k += 1

@@ -104,7 +104,7 @@ try{
      assert(result.greenFallbackPixels<10,'road art covers the lower edge throughout the portrait race');
     }
     if(stage===0&&q.chapter.step==='race'&&q.view[0]>q.view[1]){
-     // 0.24.0: mirrored shoulder swaths must still fill both sides of a wide screen.
+     // 0.24.0: shoulder swaths must still fill both sides of a wide screen.
      result.sideVoidRatio=await page.evaluate(async base64=>{
       const blob=await (await fetch('data:image/png;base64,'+base64)).blob();
       const image=await createImageBitmap(blob);
