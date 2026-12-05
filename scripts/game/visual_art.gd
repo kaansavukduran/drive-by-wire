@@ -1,7 +1,12 @@
 extends RefCounted
 ## Authored visual registrations. These never supply gameplay coordinates or RNG.
+const Stacks := preload("res://scripts/game/world_stacks.gd")
+const STANDING_IDS := ["aion","kurt","kuzu","omer","emre","eren"]
 const PATH := "res://data/visual_art.json"
 const PATHS := {
+ "cast_views":"res://assets/art/cast_views.png",
+ "boss_frames":"res://assets/art/boss_0170.png",
+ "aion_cliff":"res://assets/art/aion_cliff_0170.png",
  "cliff":"res://assets/art/cliff.png",
  "kurt_scene":"res://assets/art/kurt_scene.png",
  "cliff_cars":"res://assets/art/cliff_cars.png",
@@ -9,6 +14,7 @@ const PATHS := {
  "cast_a":"res://assets/art/cast_a.png",
  "cast_b":"res://assets/art/cast_b.png",
  "robots":"res://assets/art/robots.png",
+ "vehicle_stack":"res://assets/art/vehicle_stack_poses.png",
  "players":"res://assets/art/players.png",
  "enemies":"res://assets/art/enemies.png",
  "terrain":"res://assets/art/terrain.png",
@@ -17,6 +23,7 @@ const PATHS := {
  "gadgets":"res://assets/art/gadgets.png",
  "weapons":"res://assets/art/weapons.png"}
 static var _textures: Dictionary={}
+static var _backdrops: Dictionary={}
 static func texture(name: String) -> Texture2D:
  if not _textures.has(name):_textures[name]=load(PATHS[name])
  return _textures[name]
@@ -54,30 +61,17 @@ static func portrait(canvas: CanvasItem,who: String,box: Rect2) -> void:
  var ratio:=minf(box.size.x/rect.size.x,box.size.y/rect.size.y)
  var size:=rect.size*ratio
  canvas.draw_texture_rect_region(texture(s["sheet"]),Rect2(box.get_center()-size/2,size),rect)
-static func standing(sprite: Sprite2D,who: String) -> void:
- var s:=cast_spec(who);var frame:=region(s["sheet"],int(s["index"]))
- sprite.texture=texture(s["sheet"]);sprite.region_enabled=true;sprite.region_filter_clip_enabled=true
- sprite.region_rect=frame;sprite.centered=false;sprite.offset=-Vector2(s["foot"][0],s["foot"][1])
- sprite.scale=Vector2.ONE*minf(72.0/frame.size.x,64.0/frame.size.y)
- sprite.material=material();sprite.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-static func vehicle(sprite: Sprite2D,index: int,zoom: float=1) -> void:
- var rect:=region("players",index)
- sprite.texture=texture("players");sprite.region_enabled=true;sprite.region_filter_clip_enabled=true
- sprite.region_rect=rect;sprite.centered=false;sprite.offset=-rect.size/2
- sprite.scale=Vector2(48,74)/rect.size*zoom;sprite.material=material()
- sprite.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+static func standing(sprite: Sprite2D,who: String,view: int=0) -> void:
+ var cell:=Vector2(128,128)
+ var frame:=Rect2(Vector2(view,STANDING_IDS.find(who))*cell,cell)
+ Stacks.configure(sprite,texture("cast_views"))
+ Stacks.place(sprite,frame,Vector2(64,120),cell,0.50)
+ sprite.material=material()
 static func vehicle_at(canvas: CanvasItem,index: int,pivot: Vector2,tint: Color=Color.WHITE) -> void:
- at(canvas,"players",index,pivot,Vector2(48,74),tint)
+ Stacks.at(canvas,"traffic",index,pivot,Vector2(48,74),tint)
 static func explosion(canvas: CanvasItem,pivot: Vector2,time: float,size: float=80) -> void:
  at(canvas,"fx",clampi(int(time*10),0,5),pivot,Vector2.ONE*size)
-static func road(canvas: CanvasItem,kind: int,scroll: float,height: float=360) -> void:
- var source:=region("terrain",clampi(kind,0,5))
- # Register asphalt edges and both lane dividers to the existing world road.
- var from_x: Array=data()["road_source_x"]
- var to_x: Array=[0,192,288,352,448,640]
- var y:=fposmod(scroll,640.0)-640
- while y<height:
-  for i in 5:
-   var src:=Rect2(source.position+Vector2(from_x[i],2),Vector2(from_x[i+1]-from_x[i],source.size.y-4))
-   canvas.draw_texture_rect_region(texture("terrain"),Rect2(to_x[i],y,to_x[i+1]-to_x[i],640),src)
-  y+=640
+static func backdrop(canvas: CanvasItem, name: String, base: Texture2D, box: Rect2) -> void:
+ if not _backdrops.has(name):_backdrops[name]=load("res://assets/art/detail_%s.png"%name)
+ canvas.draw_texture_rect(base,box,false)
+ canvas.draw_texture_rect(_backdrops[name],box,false)

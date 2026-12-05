@@ -1,8 +1,8 @@
 extends RefCounted
 ## Measured source-cell contacts, independent from the fixed world origins.
+const Stacks := preload("res://scripts/game/world_stacks.gd")
 const PATH := "res://data/story_cast_art.json"
 const IDS := ["aion","emre","eren"]
-const TEXTURES := {"emre":preload("res://assets/sprites/emre_aftermath_detail.png"),"aion":preload("res://assets/sprites/aion_story.png"),"eren":preload("res://assets/sprites/eren_story.png")}
 const BACKGROUND := preload("res://assets/ui/road_aftermath.png")
 static var _data: Dictionary={}
 static var _material: ShaderMaterial
@@ -27,10 +27,11 @@ static func material() -> ShaderMaterial:
   _material=ShaderMaterial.new();_material.shader=shader
  return _material
 static func configure(sprite: Sprite2D,who: String,index: int) -> void:
- sprite.texture=TEXTURES[who];sprite.region_enabled=true;sprite.region_filter_clip_enabled=true
- sprite.centered=false;sprite.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST;sprite.material=material()
- sprite.region_rect=region(who,index);sprite.offset=-anchor(who,index)
- sprite.scale=Vector2.ONE*float(spec(who)["scale"])
+ Stacks.configure(sprite)
+ sprite.material=material()
+ set_frame(sprite,who,index)
+static func set_frame(sprite: Sprite2D,who: String,index: int) -> void:
+ Stacks.place(sprite,Stacks.region(who,index),anchor(who,index),region(who,index).size,float(spec(who)["scale"]))
 static func clip_frame(who: String,clip: String,time: float) -> int:
  var c: Dictionary=spec(who)["clips"][clip];var duration:=0.0
  for value in c["seconds"]:duration+=float(value)

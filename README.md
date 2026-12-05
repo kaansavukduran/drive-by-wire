@@ -1,22 +1,22 @@
-# Drive-By Wire · 0.16.0
+# Drive-By Wire · 0.23.0
 
 **Fragaria Interactive · AIONIA**
 
-Omega-3 ile yolu aç, arkadaşlarının sesini dinle. Oyun artık lineer: **1. etap → Emre/Eren ara sahnesi → 2. etap → Kurt’un kurtarışı → Devam edecek.** Sohbet yanıtları konuşmaları değiştirir; rota, combat bonusu veya farklı son açmaz.
+Omega-3 ile yolu aç, arkadaşlarının sesini dinle. Oyun artık lineer: **1. etap → Emre/Eren ara sahnesi → 2. etap → Kurt’un kurtarışı → Devam edecek.** Karakterler yazılmış sırayla konuşur. Replikleri tek tek ilerletebilir veya atlayabilirsin.
 
 **13 etap planlanıyor. Bu sürümde yalnızca ilk iki etap ve iki ara sahne oynanabilir. 3–13 hazır değildir.** Eski 13 son galerisi kaldırıldı; eski kararlar/kazanılmış kayıtlar yerel kayıt arşivinde korunur.
 
-İkinci ara sahnede yol uçurumda kesilir. Kurt soldan gelip Aion’un aracına yandan çarpar, onu kenardan uzaklaştırır. Yanına gelir, iyi olup olmadığını sorar. Aion teşekkür eder; kendi arabası pert olmuştur. Kurt yeni bir araba getireceğine söz verir. Bu sürüm burada biter.
+İkinci ara sahnede yol uçurumda kesilir. Kurt soldan gelip Aion’un aracına yandan çarpar, onu kenardan uzaklaştırır. Kurt iner ve Aion’la araç içindeyken konuşur. Sıkışan kapı yüzünden Aion yolcu tarafından yardım alarak çıkar. Kurt yeni bir araba getireceğine söz verir. Bu sürüm burada biter.
 
 ## Oyna
 
-[Güncel web oyunu (GitHub Pages)](https://kaansavukduran.github.io/drive-by-wire/) (eski Vercel bağlantısı kota/ödeme nedeniyle devre dışı olabilir). Ana menü → Hikâyeye başla → üç sohbet yanıtından birini seç → yanıtı oku → Yola devam et. Kazanınca Ara sahneye geç düğmesini kullan. Replikleri kendi hızında ilerlet. Ana menüde Bölümler, hazır içerikle gelecek etapları açıkça ayırır.
+[Yayımdaki web oyunu (GitHub Pages)](https://kaansavukduran.github.io/drive-by-wire/) kendi sürümünü ana ekranda gösterir. 0.17.0 akışı, ana menüden Hikâyeye başla ile açılır. Devam ile sıradaki metne geç veya Atla ile o konuşmadaki kalan replikleri tek dokunuşta geç. Etap ekranında Yola çık ile sürüş başlar. Kazanınca Ara sahneye geç düğmesini kullan. Tüm replikleri atlama sırasında yarış, çarpışma ve kurtarış animasyonları oynar.
 
 - PC: oklar/WASD dört yönlü sürüş; fare sol/Space öne ateş; fare sağ/X sınırsız arka mayın; Esc/P mola.
 - Gamepad: sol çubuk/D-pad; RT/A ateş, X mayın; menü/seçimlerde yönler ve A, geri B.
 - Telefon/tablet: onaylı sabit joystick + bağımsız eylem düğmeleri. Dikey/yatay oynanış ve yön değişiminde güvenli mola.
 
-Her çatışma 400m; robot durdurulmadan etap bitmez. İlkinde Mühür-01, ikincisinde Yankı-02 vardır. Ölüm aynı etap başına döndürür; önceki ara sahne ve kayıtlar korunur. Ara sahneler replik/animasyon adımını kaydeder; yarım kısa hareket yeniden o adımdan oynar. İkinci ara sahne bittikten sonra yeniden açılış da Devam edecek ekranında kalır. Baştan oynamak açık bir düğmedir.
+Çatışmalar 2.100 m ve 2.550 m sürer. Altı şeritli yolda düşman grupları önden ve arkadan gelir. Art arda puan getiren hamleler skor çarpanını yükseltir. Robot durdurulduğunda etap tamamlanabilir. İlkinde Mühür-01, ikincisinde Yankı-02 vardır. Ölüm aynı etap başına döndürür; önceki ara sahne ve kayıtlar korunur. Ara sahneler replik/animasyon adımını kaydeder; yarım kısa hareket yeniden o adımdan oynar. İkinci ara sahne bittikten sonra yeniden açılış da Devam edecek ekranında kalır. Baştan oynamak açık bir düğmedir.
 
 Kısa aksiyon yazıları gerçek metin yüksekliğine sığar. Normal konuşma kutuları daha dar ve kısa; uzun replikler bilgi kaybetmeden sayfalanır. Dokunmatik eylemler en az 44px kalır. Karakterler sabit kaynak ayak temasları ve ortak sahne koordinatları kullanır.
 
@@ -56,3 +56,21 @@ Canlı /version.json sürüm/build commit/giriş adresini bildirir. Build başar
 0.15.0: Ön ateş isabet kıvılcımları, kamyon arka ağız yük darbesi ve arka mayın tek-olay patlama bütünlüğü (kurulma/sensör halkası + dürüst 60 px şok dalgası); Mühür-01 için açık oyunculuk durumları (gölge, namlu şarjı, ateş tepmesi, toparlanma soğutma penceresi, Faz 2 reaktör halkası) ve Cam Ormanı omuz atmosfer derinliği.
 
 0.16.0: 15 katmanlı özgün prosedürel SFX ve 3 kesintisiz müzik katmanı (yol, boss, "Yan yana" sonrası) ile statik ses önbelleği; Modern Web Guidance kabuk iyileştirmeleri (`viewport-fit=cover`, safe-area, 44 px dokunmatik hedef, azaltılmış hareket ve temiz odak devri); 5 ardışık tekrar performans ölçümü (`browser_perf.cjs`) ve tam Mission 1 teknik kabul doğrulaması.
+
+0.17.0: Hazırlık ve iki ara sahne sabit replik sırasına alındı. Kurt’un kurtarışında fren, yolcu kapısı ve iniş ayrı oynar. İki boss büyüdü ve her fazda uyarı, saldırı ve açık çekirdek döngüsü kullanır. Müzikler oyun paketinden çalınır. [Müzik kaynakları](THIRD_PARTY_NOTICES.md#music).
+
+0.18.0: Üç oyuncu arabası 15 yatay piksel diliminden oluşan sprite stack kullanır. Araba seçimi açılı katman görünümünü, sürüş ise direksiyona göre sola ve sağa yatan pozları gösterir.
+
+0.19.0: Araçlar, karakterler, boss’lar, yol engelleri ve yol kenarı eşyaları dikey piksel katmanlarıyla hacim kazandı. Oyuncu aracının gövde çözünürlüğü 96 × 148 piksel, boss’ların görünür genişliği ve yüksekliği %19 daha büyük.
+
+0.20.0: Altı biyomun yolları yenilendi. Otomatik kamera etap boyunca dört kuş bakışı yönden geçer. Sürüşte Açı düğmesi, V veya sağ analog çubuğa basma yönü elle sabitler. Araç seçimi dört yeni görünüm sunar.
+
+0.21.0: Araçların ayrı tepkiler verdiği, Kurt’un kapıya dönüp Aion’a yardım ettiği uçurum sahnesi. Üç düşman aracı ve iki boss için parça bazlı sprite stack gövdeleri. İki etapta hazırlanmış düşman dalgaları.
+
+0.21.1: Hazırlıkta ve ara sahnelerde Atla düğmesi kalan replikleri tek basışta geçer.
+
+0.21.2: Aion’un araç içi görünüşü onaylanan A tasarımına uyarlandı. Altı mavi uçlu solungaç ve beyaz önlük yakası kokpitte ayrı katmanlarda çizilir.
+
+0.22.0: Etaplar üç kat uzadı. Altı şeritli yol iki kat genişledi. Düşman araçları %20 küçüldü ve iki etaba toplam 79 planlı düşman girişi eklendi.
+
+0.23.0: Etap ritmi ve yerleştirilmiş ikmaller yenilendi. İki boss ayrı saldırılar ve ses işaretleri kullanıyor. Ulaşılan boss, Bölümler ekranından antrenmana açılıyor.

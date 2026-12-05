@@ -836,6 +836,315 @@
       "status": "ORIGINAL_PROCEDURAL_AUDIO",
       "generated_by": "Runtime AudioStreamWAV synthesis in scripts/game/sounds.gd; 0.16.0",
       "notes": "15 layered SFX cues (fire, bullet_hit, mine, mine_boom, hit, shield_block, kill, pickup, truck_hatch, boss_warn, boss_fire, boss_phase, boss_defeat, finish, pulse) and 3 click-free seamless looping audio beds (road, boss, aftermath)."
+    },
+    "assets/music/icyadventure-loopable.ogg": {
+      "method": "Original author upload, Ogg Vorbis unchanged",
+      "status": "THIRD_PARTY_CC0",
+      "title": "Icy Adventure",
+      "author": "TheFrenchDodo",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://opengameart.org/content/retro-tunes",
+      "file_url": "https://opengameart.org/sites/default/files/icyadventure-loopable.ogg",
+      "sha256": "115450af93786a8e8eb7553cf151b82afd62ddc9631e49dee0a13a2e98bcc32d"
+    },
+    "assets/music/retrobossfight-loopable.ogg": {
+      "method": "Original author upload, Ogg Vorbis unchanged",
+      "status": "THIRD_PARTY_CC0",
+      "title": "Retro Boss fight",
+      "author": "TheFrenchDodo",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://opengameart.org/content/retro-tunes",
+      "file_url": "https://opengameart.org/sites/default/files/retrobossfight-loopable.ogg",
+      "sha256": "f4f2ddd48aae5c94722066efba699a717d87ad7ab54f0b8c560fe468a75a6a16"
+    },
+    "assets/music/eeriechoir.ogg": {
+      "method": "12-second excerpt of original author upload (00:06–00:18), with edge fades, encoded at Vorbis quality 4",
+      "status": "THIRD_PARTY_CC0",
+      "title": "Eerie Choir",
+      "author": "TheFrenchDodo",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://opengameart.org/content/retro-tunes",
+      "file_url": "https://opengameart.org/sites/default/files/eeriechoir.ogg",
+      "sha256": "9f0c97c22f20e1118a9477686dea0ce89ee37bf7b8c9819f067c28d173704122",
+      "source_sha256": "87736dfba86879f12f6fa009978f1898ca87d9cd1684f2182c2cd3b062a64185"
+    },
+    "assets/art/boss_0170.png": {
+      "method": "Nearest-neighbor registered frames adapted from local game artwork",
+      "status": "OYUN_TASLAK",
+      "derived_from": "assets/art/robots.png",
+      "generated_by": "tools/art/author_forge_0170.py",
+      "grid": [
+        7,
+        2
+      ],
+      "sha256": "04473690080ea09bbdeab8166d3718266368004fccc2adb4fba2495e875df3df"
+    },
+    "assets/art/aion_cliff_0170.png": {
+      "method": "Nearest-neighbor registered frames adapted from local game artwork",
+      "status": "OYUN_TASLAK",
+      "derived_from": "assets/sprites/aion_story.png",
+      "generated_by": "tools/art/author_forge_0170.py",
+      "grid": [
+        3,
+        1
+      ],
+      "sha256": "b891ca74be3fe9c12ea214a92413879c52e1e9b1d3c98e253097fe11f542434b"
+    },
+    "tools/art/vehicle_stack_sections.png": {
+      "method": "Registered horizontal slices with cockpit, hood and tread relief",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png"
+      ],
+      "generated_by": "tools/art/author_vehicle_stacks.py",
+      "grid": [
+        15,
+        3
+      ],
+      "sha256": "fd3dbc4167c3e330ab48cb0c09d999553c792e1eda1075c4de24d25d97856102"
+    },
+    "assets/art/vehicle_stack_poses.png": {
+      "method": "Offline composites: 13 driving bank poses and one 32-degree selection view per car",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png"
+      ],
+      "generated_by": "tools/art/author_vehicle_stacks.py",
+      "grid": [
+        14,
+        3
+      ],
+      "sha256": "a3379377c2b613e9d3af700fc46a12c95093b7d097aff471520ef2685c4406d5"
+    },
+    "assets/art/world_stacks.png": {
+      "method": "Offline composites from horizontal pixel slices with authored component depth for opponents",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png",
+        "assets/art/cliff_cars.png",
+        "assets/art/enemies.png",
+        "assets/art/gadgets.png",
+        "assets/art/weapons.png",
+        "assets/art/robots.png",
+        "assets/art/cast_a.png",
+        "assets/art/cast_b.png",
+        "assets/art/aion_cliff_0170.png",
+        "assets/art/kurt_scene.png",
+        "assets/sprites/aion_story.png",
+        "assets/sprites/eren_story.png",
+        "assets/sprites/emre_aftermath_detail.png",
+        "assets/road/roadside_props.png"
+      ],
+      "generated_by": "tools/art/author_world_stacks.py",
+      "geometry": "tools/art/opponent_depth.py",
+      "sha256": "6e1fc14a7fe9b78777187cc6e226923166cf8d4d62492c2afd215249c5354574"
+    },
+    "assets/art/world_stacks_1.png": {
+      "method": "Directional projections of hand-registered part depths and horizontal material slices",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png",
+        "assets/art/cliff_cars.png",
+        "assets/art/enemies.png",
+        "assets/art/robots.png"
+      ],
+      "generated_by": "tools/art/author_world_stacks.py",
+      "geometry": "tools/art/opponent_depth.py",
+      "sha256": "c9aff138904ef81be4cceb45b98dee58dc12790d7e06a1d0c729d22be657a1b9"
+    },
+    "assets/art/world_stacks_2.png": {
+      "method": "Directional projections of hand-registered part depths and horizontal material slices",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png",
+        "assets/art/cliff_cars.png",
+        "assets/art/enemies.png",
+        "assets/art/robots.png"
+      ],
+      "generated_by": "tools/art/author_world_stacks.py",
+      "geometry": "tools/art/opponent_depth.py",
+      "sha256": "a43f88ca18f0e82f205694c562cbdf6457d26c089f0f7f78594e87c2a106ca6e"
+    },
+    "assets/art/world_stacks_3.png": {
+      "method": "Directional projections of hand-registered part depths and horizontal material slices",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png",
+        "assets/art/cliff_cars.png",
+        "assets/art/enemies.png",
+        "assets/art/robots.png"
+      ],
+      "generated_by": "tools/art/author_world_stacks.py",
+      "geometry": "tools/art/opponent_depth.py",
+      "sha256": "59d93ea10f440640919d29f2c8a0cbfbb89fc55898b4a691c8a42b4d0463a1f0"
+    },
+    "assets/art/vehicle_stack_poses_1.png": {
+      "method": "15 registered slices projected for the cardinal overhead camera",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png"
+      ],
+      "generated_by": "tools/art/author_vehicle_stacks.py",
+      "grid": [
+        14,
+        3
+      ],
+      "sha256": "7fe295e6a6b6555fd3c612a5bb19464c6d297bf868f2dc0c2915a8e4963c9722"
+    },
+    "assets/art/vehicle_stack_poses_2.png": {
+      "method": "15 registered slices projected for the cardinal overhead camera",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png"
+      ],
+      "generated_by": "tools/art/author_vehicle_stacks.py",
+      "grid": [
+        14,
+        3
+      ],
+      "sha256": "a279c0bae538b09616debcd3e63504e7ffff68f09fca12deba194d18444e3a4b"
+    },
+    "assets/art/vehicle_stack_poses_3.png": {
+      "method": "15 registered slices projected for the cardinal overhead camera",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png"
+      ],
+      "generated_by": "tools/art/author_vehicle_stacks.py",
+      "grid": [
+        14,
+        3
+      ],
+      "sha256": "eba40da6f6fd46d1da20c71e899fb1433ab43d231623ef0df2ef8e74c126feb7"
+    },
+    "assets/road/surface_0.png": {
+      "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/terrain.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "35397b5890f0778f87173613013324449a573cc5f20bdf0f13d6697fd23216ed"
+    },
+    "assets/road/surface_1.png": {
+      "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/terrain.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "272e814b8b47dc1882244ee95f7a96d7f76e30cb929f5595d4a5df25c7a4b48c"
+    },
+    "assets/road/surface_2.png": {
+      "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/terrain.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "d04e33a8174563dde66d972e98c1e1f092c6886d316f22a7e597f17b8e87fb01"
+    },
+    "assets/road/surface_3.png": {
+      "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/terrain.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "be4220559872040fb397d385a0d21b96b15a00952c0f7e8dddb37cbf42924e7d"
+    },
+    "assets/road/surface_4.png": {
+      "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/terrain.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "8d9a11a4af3a58a8f00400056d29ac9ed7031d8d4e85c7317d15c4e0824770ff"
+    },
+    "assets/road/surface_5.png": {
+      "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/terrain.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "02f99a9656eb1b71cce0989003d1b44ee1e440a7de5dc75cce92115c707f07a8"
+    },
+    "assets/art/detail_aftermath.png": {
+      "method": "Registered transparent material detail layer for the scene backdrop",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/ui/road_aftermath.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "9b933a05efc95a5b0232f44663ec279cbca409966aa23f1ff76773fcbfa7b445"
+    },
+    "assets/art/detail_cliff.png": {
+      "method": "Registered transparent material detail layer for the scene backdrop",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/cliff.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "e67a0dc996b47564a4140f718f3f1a1f29fa6f0359dcdde75d7691ae359c558f"
+    },
+    "assets/art/detail_garage.png": {
+      "method": "Registered transparent material detail layer for the scene backdrop",
+      "status": "GAME_ASSET",
+      "derived_from": "assets/art/garage.png",
+      "generated_by": "tools/art/author_road_surfaces.py",
+      "sha256": "475b0f8c0c99b5e945d04323cafe72d3f2ea3dcc57668409e027867ef6cf7566"
+    },
+    "assets/art/vehicle_turnarounds.png": {
+      "method": "Front, right, rear and left orthographic projections of the 15 registered vehicle slices",
+      "status": "GAME_ASSET",
+      "derived_from": [
+        "assets/art/players.png",
+        "tools/art/aion_cockpit.png"
+      ],
+      "generated_by": "tools/art/author_vehicle_stacks.py",
+      "grid": [
+        4,
+        3
+      ],
+      "sha256": "6f38e3c840a3ce57372b11d86f48daa1ffa248d0f7f33c1ce2a856ef88a52d00"
+    },
+    "assets/art/cast_views.png": {
+      "method": "Registered front, left and right angled profiles and a repainted rear view with 10 depth slices",
+      "status": "OYUN_TASLAK",
+      "derived_from": [
+        "assets/art/cast_a.png",
+        "assets/art/cast_b.png"
+      ],
+      "generated_by": "tools/art/author_cast_views.py",
+      "grid": [
+        4,
+        6
+      ],
+      "sha256": "7c5df0bdbd50ffc000b24d6b7301be39fb651a395d1fb64bba5c5c614b108726"
+    },
+    "tools/art/opponent_turnarounds.png": {
+      "method": "Front, right, rear and left profile projections of the gameplay cross-sections",
+      "status": "GAME_ASSET_PREVIEW",
+      "derived_from": [
+        "assets/art/players.png",
+        "assets/art/enemies.png",
+        "assets/art/robots.png"
+      ],
+      "generated_by": "tools/art/author_world_stacks.py",
+      "geometry": "tools/art/opponent_depth.py",
+      "grid": [
+        4,
+        7
+      ],
+      "sha256": "e7c3b9d8acbad7db27a449e52203e0ca5ea1a661b090052fe7d99b5deea22778"
+    },
+    "tools/art/aion_cockpit.png": {
+      "method": "Approved A cockpit concept isolated into a registered pixel-art head and lab coat",
+      "status": "GAME_ASSET_SOURCE",
+      "concept_sha256": "caaa2bac2f51fe4dd3f8ecc48bee2e6f13634b27bb6fe06ba69a44fdb0cb44a5",
+      "size": [
+        32,
+        34
+      ],
+      "sha256": "6b6b678441d126ff6dba7ec1436cedca0c644431e188aa17df8d2922a973b61a"
     }
   },
   "generator": "tools/art/build.py",

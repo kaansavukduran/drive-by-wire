@@ -16,8 +16,7 @@ try{
  let captured=false;
  for(let attempt=0;attempt<3&&!captured;attempt++){
   let s=await screen('briefing');
-  if(!s.reply_ready&&s.radio_answers?.length){await tap(s.radio_answers[0]);await page.waitForFunction(()=>window.__dbwQA.reply_ready,{timeout:15000});s=await q();}
-  await tap(s.reply_continue||s.choices[0]);await screen('run');
+  await require('./browser_briefing.cjs').depart(page,tap);
   const start=Date.now();let supportAt=Date.now();
   while(Date.now()-start<65000){
    s=await q();assert.equal(s.screen,'run');
@@ -35,7 +34,7 @@ try{
    }
    const danger=new Set(s.warnings.filter(w=>['rear','ram','shot','drop'].includes(w.kind)).map(w=>w.lane));
    if(danger.has(s.lane)){
-    const lane=[0,1,2].filter(l=>!danger.has(l)).sort((a,b)=>Math.abs(a-s.lane)-Math.abs(b-s.lane))[0];
+    const lane=s.lane_centers.map((_,index)=>index).filter(l=>!danger.has(l)).sort((a,b)=>Math.abs(a-s.lane)-Math.abs(b-s.lane))[0];
     if(lane!==undefined)await page.keyboard.press(lane<s.lane?'ArrowLeft':'ArrowRight');
     else await page.keyboard.press('KeyR');
    }else{

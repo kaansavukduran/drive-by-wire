@@ -1,12 +1,12 @@
-# Drive-By Wire · tasarım 0.12.0
+# Drive-By Wire · oyun tasarımı
 
 Oyuncu vaadi: Omega-3 ve arkadaşlarınla iki tehlikeli yolu aç, mola anlarında birbirinizi dinle; hikâyeye kaldığın yerden dön.
 
 Hedef: araç çatışması ve karakter sohbeti seven tek oyuncu. Mevcut Godot 4.6.3, serbest XY sürüş ve onaylı sabit joystick/klavye/gamepad korunur. Yeni motor/framework yoktur.
 
-Döngü: hazırlık/isteğe bağlı sohbet → sabit etap → 400m ve robot → ara sahne → sıradaki etap. Bu dilim ikinci ara sahneden sonra Devam edecek ile kapanır. 13 etap geliştirme planıdır; tamamlanmış içerik sayısı iki etaptır. Sohbetler dallansa da rota ve bitiş lineerdir.
+Döngü hazırlıkta başlar. Cam Ormanı 2.100 m, Buzlu Arşiv 2.550 m sürer. Robot yenildikten sonra sonuç ekranı ve ara sahne açılır. İkinci ara sahnenin ardından Devam edecek ekranı gelir. Oynanabilir içerik iki etap, hikâyenin geliştirme planı 13 etaptır. Replikler sabit sırada ilerler. Devam sıradaki metni açar. Atla kalan replikleri geçer ve hareketli hikâye adımları oynar.
 
-Üç mekanik: dört yönde araç konumlandırma; ön ateş + sınırsız arka mayınla çift yönlü savunma; durdurulabilir karakter sahneleri ve kalıcı replik kayıtları. Ölüm aynı etap başına döndürür, diğer kayıtları silmez. Sonuç düğmeleri gamepad ile de kullanılabilir.
+Altı şeritte serbest sürüş, öne ateş ve sınırsız arka mayın temel oynanışı oluşturur. Cam Ormanı takipçilerden şerit değiştirerek kurtulmayı ve kısa ikmal aralıklarını öne çıkarır. Buzlu Arşiv’de çift kamyon düzenleri ve önceden işaretlenen yükler güvenli hattı belirler. Hikâyede kaybedilen sürüş aynı etabın başından denenir. Hikâyede karşılaşılan boss için Bölümler ekranında bağımsız antrenman açılır. Antrenman sonucu hikâye, güven, garaj ödülü ve rekor kayıtlarından bağımsızdır. Sonuç düğmeleri gamepad ile de kullanılabilir.
 
 Koyu tema, tutarlı panel/odak aileleri, daha kompakt metin alanları, değişmeyen 44px eylemler ve kelime kaybetmeyen sayfalama kullanılır. Dekoratif hareket/ses ayrı kapatılabilir. Orijinal paftalardaki kısa oranlar ve ortak piksel işçiliği korunur. Uçurum sahnesinde görünen araç gövdeleri gerçekten temas eder; karakterler sabit ayak köklerine bağlıdır.
 

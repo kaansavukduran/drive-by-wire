@@ -15,8 +15,7 @@ func _ready() -> void:
   add_child(slot)
   slots.append(slot)
   var actor:=Sprite2D.new()
-  Art.standing(actor,"aion" if row==0 else "omer")
-  actor.flip_h=row==1
+  Art.standing(actor,"aion" if row==0 else "omer",1 if row==0 else 3)
   slot.add_child(actor)
   actors.append(actor)
  resized.connect(_layout)

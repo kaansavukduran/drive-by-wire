@@ -1,7 +1,8 @@
 extends RefCounted
 ## Boss visual rendering: grounded shadow, telegraph barrel charge, firing recoil,
 ## open punish-window cooling vents, and Phase 2 reactor surge.
-const Art=preload("res://scripts/game/visual_art.gd")
+const Stacks := preload("res://scripts/game/world_stacks.gd")
+const FRAMES := {"entering":0,"telegraph":2,"firing":3,"recover":4,"phase_shift":5,"defeated":6}
 const ACCENTS: Array[Color]=[Color("ffce70"),Color("79d4ff"),Color("f4a8c5")]
 
 static func _ellipse(canvas: CanvasItem, center: Vector2, radii: Vector2, color: Color) -> void:
@@ -11,45 +12,76 @@ static func _ellipse(canvas: CanvasItem, center: Vector2, radii: Vector2, color:
 		pts.append(center + Vector2(cos(a) * radii.x, sin(a) * radii.y))
 	canvas.draw_colored_polygon(pts, color)
 
-static func draw(canvas: CanvasItem, pivot: Vector2, kind: int, time: float = 0.0, flash: bool = false, scale_factor: float = 1.0, charging: bool = false, act_state: String = "recover", warning_progress: float = 0.0, fire_recoil: float = 0.0, phase: int = 1, phase_burst: float = 0.0, motion_enabled: bool = true) -> void:
-	var accent: Color = ACCENTS[clampi(kind, 0, ACCENTS.size() - 1)]
-	var hover := sin(time * 4.2) * 1.6 if motion_enabled else 0.0
-	var recoil_y := -fire_recoil * 16.0 if motion_enabled else 0.0
-	var visual_pivot := pivot + Vector2(0.0, hover + recoil_y)
-	# Grounded asphalt shadow stays anchored under the chassis while body hovers/recoils.
-	_ellipse(canvas, pivot + Vector2(0.0, 27.0 * scale_factor), Vector2(44.0, 11.0) * scale_factor, Color(0.03, 0.04, 0.07, 0.34))
-	_ellipse(canvas, pivot + Vector2(0.0, 25.0 * scale_factor), Vector2(31.0, 7.0) * scale_factor, Color(0.02, 0.03, 0.05, 0.48))
-	if phase >= 2:
-		var heat_alpha := 0.24 + (0.10 * sin(time * 7.0) if motion_enabled else 0.04)
-		canvas.draw_arc(visual_pivot, 44.0 * scale_factor, 0.0, TAU, 28, Color(accent.r, accent.g, accent.b, heat_alpha), 1.8)
-	if phase_burst > 0.0:
-		var burst_ratio := 1.0 - clampf(phase_burst / 0.75, 0.0, 1.0)
-		var ring_r := (22.0 + burst_ratio * 26.0) * scale_factor if motion_enabled else 42.0 * scale_factor
-		canvas.draw_arc(pivot, ring_r, 0.0, TAU, 32, Color(accent.r, accent.g, accent.b, clampf(phase_burst / 0.75, 0.0, 0.85)), 2.4)
-	var frame := kind + (3 if charging else 0)
-	var tint := Color(1.32, 1.32, 1.32) if flash else Color.WHITE
-	Art.at(canvas, "robots", frame, visual_pivot, Vector2(100, 76) * scale_factor, tint)
-	# Telegraph charge glow on twin front barrels synced with warning_progress.
-	if charging or warning_progress > 0.0:
-		var p := clampf(warning_progress, 0.2, 1.0)
-		var muzzle_r := (3.5 + p * 5.0) * scale_factor
-		for side in [-1.0, 1.0]:
-			var muzzle := visual_pivot + Vector2(side * 19.0, 20.0) * scale_factor
-			canvas.draw_circle(muzzle, muzzle_r * 1.45, Color(accent.r, accent.g, accent.b, 0.24 + p * 0.28))
-			canvas.draw_circle(muzzle, muzzle_r * 0.72, Color(1.0, 0.96, 0.84, 0.55 + p * 0.4))
-		canvas.draw_arc(visual_pivot + Vector2(0.0, 4.0 * scale_factor), (20.0 + (1.0 - p) * 14.0) * scale_factor, 0.0, TAU, 24, Color(accent.r, accent.g, accent.b, 0.35 + p * 0.45), 1.6)
-	# Firing flash kick at muzzle exit.
-	if fire_recoil > 0.14:
-		var kick_alpha := clampf((fire_recoil - 0.14) / 0.14, 0.0, 1.0)
-		for side in [-1.0, 1.0]:
-			var muzzle := visual_pivot + Vector2(side * 19.0, 23.0) * scale_factor
-			canvas.draw_circle(muzzle, 8.0 * scale_factor, Color(1.0, 0.92, 0.65, kick_alpha * 0.75))
-	# Recover / punish window: exposed cool-down core glow + flanking steam vents.
-	if act_state == "recover":
-		var pulse := 0.55 + (0.2 * sin(time * 5.5) if motion_enabled else 0.0)
-		canvas.draw_circle(visual_pivot + Vector2(0.0, 2.0 * scale_factor), 7.5 * scale_factor, Color(0.58, 0.92, 0.84, 0.26 * pulse))
-		canvas.draw_arc(visual_pivot + Vector2(0.0, 2.0 * scale_factor), 9.0 * scale_factor, 0.0, TAU, 16, Color(0.62, 0.96, 0.86, 0.48 * pulse), 1.4)
-		for side in [-1.0, 1.0]:
-			var lift := fposmod(time * 18.0 + (0.5 if side > 0.0 else 0.0), 10.0) if motion_enabled else 4.0
-			var vent := visual_pivot + Vector2(side * 24.0, -8.0 - lift) * scale_factor
-			canvas.draw_circle(vent, 2.6 * scale_factor, Color(0.84, 0.94, 0.96, 0.28 * (1.0 - lift / 12.0)))
+static func draw_encounter(canvas: CanvasItem, boss: RefCounted, motion: bool, clip_top: float, view: int = 0, fall_left: float = .6) -> void:
+	var scale_factor: float = boss.visual_scale()
+	var position: Vector2 = boss.position
+	var offset := Vector2.ZERO
+	var fall := 1.0-clampf(fall_left/.6,0.0,1.0) if boss.defeated else 0.0
+	if motion and boss.defeated:
+		offset = Vector2(fall*2.0,fall*9.0).rotated(-view*PI*.5)
+	elif motion and boss.act_state in ["entering", "phase_shift"]:
+		offset = Vector2(0, sin(boss.clock * 4.2) * 1.3).rotated(-view * PI * .5)
+	var frame: int = FRAMES.get(boss.act_state,1)
+	var box: Rect2 = boss.visual_rect()
+	box.position += offset
+	var sun_offset := Vector2(3, 9).rotated(-view * PI * .5)
+	var shadow_origin := position + sun_offset * scale_factor
+	if shadow_origin.y - 17 * scale_factor >= clip_top:
+		_ellipse(canvas, shadow_origin, Vector2(43, 17) * scale_factor, Color(.025, .03, .05, .52))
+		for side in [-1, 1]:
+			var foot := position + Vector2(side * 22.0, -16.0 if boss.rear else 16.0) * scale_factor
+			_ellipse(canvas, foot, Vector2(11, 7) * scale_factor, Color(.02, .025, .04, .72))
+	var tint := Color(1.3,1.3,1.3) if boss.flash>0 and not boss.defeated else Color.WHITE
+	if boss.defeated:
+		tint = Color(.87,.80,.75,1.0-fall*.65)
+	if box.end.y<=clip_top:
+		return
+	var source := Stacks.region("boss_rear" if boss.rear else "boss",boss.stage*7+frame,view)
+	if box.position.y<clip_top:
+		var hidden := clip_top-box.position.y
+		source.position.y+=source.size.y*hidden/box.size.y
+		source.size.y*=1.0-hidden/box.size.y
+		box.position.y=clip_top
+		box.size.y-=hidden
+	canvas.draw_texture_rect_region(Stacks.texture(view),box,source,tint)
+	var accent: Color = ACCENTS[boss.stage]
+	if boss.vulnerable():
+		_draw_open_core(canvas,position,scale_factor,boss.recover_ratio(),boss.rear,view,clip_top)
+	elif boss.warning_left>0:
+		_draw_emitters(canvas,boss,accent,boss.warning_progress(),false,clip_top)
+	elif boss.act_state=="firing" and boss.fire_recoil>.09:
+		_draw_emitters(canvas,boss,accent,clampf(boss.fire_recoil*4.0,0.0,1.0),true,clip_top)
+	if boss.phase_burst>0:
+		var radius: float = 38.0+12.0*(1.0-float(boss.phase_burst)/.75) if motion else 42.0
+		if position.y-radius>=clip_top:
+			canvas.draw_arc(position,radius,0,TAU,24,Color(accent,boss.phase_burst),2)
+
+static func _draw_emitters(canvas: CanvasItem,boss: RefCounted,accent: Color,charge: float,firing: bool,clip_top: float) -> void:
+	var radius := 3.0+charge*(5.0 if firing else 4.0)
+	var echo: bool = boss.warning_kind()=="boss_echo"
+	for point in boss.aim_origins:
+		var socket: Vector2 = point
+		if socket.y-radius-2.0<clip_top:continue
+		canvas.draw_circle(socket,radius+1.5,Color(.02,.03,.05,.9))
+		canvas.draw_circle(socket,radius,Color(accent,.20+charge*.58),firing)
+		if echo:
+			canvas.draw_arc(socket,radius+2.4,0,TAU,14,Color(accent,.80),1.15)
+		if firing:
+			canvas.draw_circle(socket,maxf(2.0,radius*.46),Color(1,.96,.84,.98))
+
+static func _draw_open_core(canvas: CanvasItem,position: Vector2,scale_factor: float,remaining: float,rear: bool,view: int,clip_top: float) -> void:
+	var radius := 12.0*scale_factor
+	if position.y-radius-6.0<clip_top:return
+	var accent := Color("8cf0d3")
+	canvas.draw_arc(position,radius,0,TAU,24,Color(.025,.04,.05,.94),3.4)
+	canvas.draw_arc(position,radius,0,TAU,24,Color(accent,.86),1.5)
+	if remaining>0.0:
+		canvas.draw_arc(position,radius+4.0,-PI*.5,-PI*.5+TAU*remaining,24,accent,1.6)
+	if rear:
+		# Paired chevrons distinguish the mine opportunity even without color.
+		for side in [-1.0,1.0]:
+			var rim:=Vector2(side*(radius+5.0),0).rotated(-view*PI*.5)
+			var corner_up:=Vector2(side*5.0,-4.0).rotated(-view*PI*.5)
+			var corner_down:=Vector2(side*5.0,4.0).rotated(-view*PI*.5)
+			canvas.draw_polyline(PackedVector2Array([position+rim+corner_up,position+rim,position+rim+corner_down]),Color(.025,.04,.05,.94),3.6)
+			canvas.draw_polyline(PackedVector2Array([position+rim+corner_up,position+rim,position+rim+corner_down]),accent,1.5)

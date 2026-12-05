@@ -38,9 +38,12 @@ func run() -> void:
  title=current_scene
  await tap(JOY_BUTTON_A)
  await frames()
- h.check("story briefing offers three dialogue replies",current_scene.get("radio_answers")!=null and current_scene.radio_answers.size()==3)
+ h.eq("story briefing starts with authored dialogue",current_scene.page_index,0)
+ await tap(JOY_BUTTON_DPAD_RIGHT)
+ h.eq("D-pad moves from Devam to Atla",root.gui_get_focus_owner(),current_scene.radio_skip)
  await tap(JOY_BUTTON_A)
- await frames()
+ h.eq("one press on Atla leads to the departure page",current_scene.page_index,1)
+ h.eq("briefing skip focuses departure for the next press",root.gui_get_focus_owner(),current_scene.choices[0])
  await tap(JOY_BUTTON_A)
  await frames()
  var game := current_scene
@@ -51,17 +54,17 @@ func run() -> void:
  game.pickup_timer=9999.0
  game.set_physics_process(false)
  axis(JOY_AXIS_LEFT_X,0.15)
- h.eq("stick drift cannot steer",game.lane,1)
+ h.eq("stick drift cannot steer",game.car_x,320.0)
  axis(JOY_AXIS_LEFT_X,-0.5)
  for i in 25: game._simulate(1.0/60.0)
  h.check("analog stick moves continuously",game.car_x<315)
  axis(JOY_AXIS_LEFT_X,-0.8)
- for i in 25: game._simulate(1.0/60.0)
- h.check("held stick reaches bounded road edge",game.car_x>=235 and game.car_x<265)
+ for i in 100: game._simulate(1.0/60.0)
+ h.eq("held stick reaches the expanded road edge",game.car_x,150.0)
  axis(JOY_AXIS_LEFT_X,0.0)
  axis(JOY_AXIS_LEFT_X,0.6)
- for i in 25: game._simulate(1.0/60.0)
- h.check("opposite tilt moves back without rearming",game.car_x>265)
+ for i in 60: game._simulate(1.0/60.0)
+ h.check("opposite tilt moves back without rearming",game.car_x>190)
  axis(JOY_AXIS_LEFT_X,0)
  axis(JOY_AXIS_TRIGGER_RIGHT,1)
  h.check("RT fires",game.bullets.size()>0)
@@ -113,7 +116,7 @@ func run() -> void:
  game.store=Store.new("user://controller-test.json")
  game.boss.started=true
  game.boss.defeated=true # Completed-combat fixture; actual boss fights run in test_story_book.
- game.distance=1200
+ game.distance=game.story_road["finish"]
  game._simulate(1.0/60.0) # remains paused
  await tap(JOY_BUTTON_START)
  game._simulate(1.0/60.0)

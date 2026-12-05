@@ -16,14 +16,26 @@ func run() -> void:
  h.eq("one linear departure action",current_scene.choices.size(),1)
  for stage in 2:
   h.eq("chapter index follows fixed order",current_scene.campaign["stage"],stage)
-  if current_scene.radio_answers[0].visible:await tap()
+  while current_scene.page_index==0:await tap()
   await tap();var game:=current_scene
   if not h.check("A enters actual combat for both stages",game.get("boss")!=null):quit(h.finish());return
   game.set_physics_process(false);game.rng.seed=42+stage
-  for tick in 60*90:
+  var visible_traffic := {}
+  var max_traffic:=0
+  for tick in 60*330:
    if game.over:break
    Pilot.drive(game);game._simulate(1.0/60.0)
-  h.check("real 400m and boss completed",game.over and game.end_result.get("outcome")=="survived" and game.boss.defeated)
+   game._update_camera(1.0/60.0)
+   max_traffic=maxi(max_traffic,game.enemies.filter(func(enemy):return enemy["state"]!="withdraw").size())
+   for enemy in game.enemies:
+    if game._traffic_is_visible(enemy):visible_traffic[enemy["id"]]=enemy["type"]
+  h.check("real authored distance and boss completed",game.over and game.end_result.get("outcome")=="survived" and game.boss.defeated)
+  h.eq("authored stage finish reached",game.distance,float([2100,2550][stage]))
+  h.eq("every authored supply entry appears before the boss",game.story_supply,game.story_road["supplies"].size())
+  h.check("visible traffic fills the planned stage range: %d" % visible_traffic.size(),
+   visible_traffic.size()>=[25,31][stage] and visible_traffic.size()<=[35,44][stage])
+  h.eq("formations can reach three live attacks without filling all six lanes",max_traffic,3)
+  h.check("encounters show all three vehicle types",["rammer","pickup","truck"].all(func(kind):return visible_traffic.values().has(kind)))
   h.eq("checkpoint enters corresponding interlude",[Store.new().load_data()["campaign"]["stage"],Store.new().load_data()["campaign"]["phase"]],[stage,"interlude"])
   h.eq("clear result action","Ara sahneye geç",game.result_buttons[0].text)
   await tap();game=current_scene
@@ -45,6 +57,7 @@ func run() -> void:
  Session.campaign_state={};change_scene_to_file("res://scenes/title.tscn");await frames();await tap()
  h.eq("reopening completed save stays at continued",current_scene.heading.text,"DEVAM EDECEK")
  await tap();h.eq("explicit restart opens first chapter",current_scene.campaign["stage"],0)
- await tap();await tap();var game:=current_scene;game.set_physics_process(false);game._damage_player(1000);await tap()
+ while current_scene.page_index==0:await tap()
+ await tap();var game:=current_scene;game.set_physics_process(false);game._damage_player(1000);await tap()
  h.eq("failure retries same stage",current_scene.campaign["stage"],0)
  Store.new().clear();Session.story_mode=false;Session.campaign_state={};quit(h.finish())

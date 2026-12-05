@@ -1,24 +1,43 @@
 {
   "title": "ÜÇÜNCÜ NABIZ",
   "format": "linear-v1",
-  "leg_distance": 400,
   "planned_stages": 13,
   "available_stages": 2,
   "nodes": {
     "chapter_01": {
+      "road": {
+        "finish": 2100,
+        "boss_at": 1950,
+        "camera_turns": [[102, 1], [258, 3], [480, 2], [691, 0], [830, 3], [1070, 2], [1360, 1], [1725, 0]],
+        "radio_at": [120, 880, 1875],
+        "supplies": [[150, 4, "shield"], [461, 0, "repair"], [627, 3, "shield"], [861, 2, "repair"], [1395, 5, "shield"], [1830, 3, "repair"]],
+        "waves": [
+          {"until": 105, "max_active": 2, "traffic": [[15, "rammer", 2], [69, "rammer", 4]]},
+          {"until": 222, "max_active": 2, "traffic": [[121, "pickup", 1], [147, "rammer", 4]]},
+          {"until": 357, "max_active": 2, "traffic": [[228, "truck", 4, "crate"], [285, "pickup", 2]]},
+          {"until": 508, "max_active": 3, "traffic": [[359, "rammer", 1], [395, "truck", 3, "barrel"], [410, "pickup", 5]]},
+          {"until": 649, "max_active": 3, "traffic": [[508, "truck", 1, "spikes"], [541, "rammer", 5], [574, "pickup", 2]]},
+          {"until": 804, "max_active": 2, "traffic": [[675, "pickup", 4], [727, "rammer", 3]]},
+          {"until": 957, "max_active": 3, "traffic": [[822, "truck", 0, "crate"], [835, "truck", 4, "barrel"], [874, "rammer", 2]]},
+          {"until": 1094, "max_active": 3, "traffic": [[966, "rammer", 4], [981, "rammer", 1], [1031, "pickup", 3]]},
+          {"until": 1261, "max_active": 3, "traffic": [[1108, "pickup", 2], [1130, "truck", 4, "crate"], [1184, "rammer", 0]]},
+          {"until": 1432, "max_active": 3, "traffic": [[1282, "truck", 1], [1305, "pickup", 4], [1375, "rammer", 2]]},
+          {"until": 1600, "max_active": 3, "traffic": [[1467, "rammer", 5], [1481, "truck", 2, "spikes"], [1514, "pickup", 3]]},
+          {"until": 1754, "max_active": 3, "traffic": [[1619, "truck", 1], [1630, "pickup", 5], [1690, "rammer", 3]]},
+          {"until": 1935, "max_active": 3, "traffic": [[1778, "rammer", 2], [1810, "pickup", 0], [1865, "truck", 4, "barrel"]]}
+        ]
+      },
       "title": "1. etap · Son geçiş",
       "text": "Kuzu’nun barınağına giden son geçidi Mühür-01 tutuyor. Emre köprünün öbür yanında; Kurt ve Ömer telsizde. Omega-3 eski geçiş kaydında Aion’un imzasını buldu. Önce yolu aç, sonra Emre’ye yetiş.",
       "choices": [
         {
           "id": "depart",
           "name": "Geçidi aç",
-          "effect": "400 m · Bölüm sonunda ara sahne",
           "opening": "Omega-3: Emre’ye yetişeceğiz. Önümüzdeki geçidi birlikte açalım.",
           "objective": "Yolu aç ve robotu durdur",
           "goal": "survive",
           "max_hp": 15,
           "mines": 0,
-          "spawn_scale": 0.9,
           "pickup_interval": 4.0
         }
       ],
@@ -46,6 +65,18 @@
         {
           "speaker": "eren",
           "line": "Ben Eren. Ormandaki bakım cebindeyim; virajda buluşuruz. Emre’nin koltuğunda bir bardak kalmış. Geri vermek için onu bekleyeceğim."
+        },
+        {
+          "speaker": "emre",
+          "line": "Köprünün öbür yanındayım. Beni duyduğunu söyle; sonra yola çık."
+        },
+        {
+          "speaker": "aion",
+          "line": "Seni duyuyorum. Orada bekle, geliyorum."
+        },
+        {
+          "speaker": "emre",
+          "line": "Duydum. Bu kez o son vuruşu beklemeyeceğim; seni bekleyeceğim."
         }
       ],
       "responses": [
@@ -73,25 +104,46 @@
       ],
       "beats": [
         "kurt: İlk devriye geride kaldı. Şimdi düz yola bak; Mühür-01 senin geçiş kartını çoktan kara listeye aldı.",
-        "kuzu: Ormandaki yol daralıyor. Beni duyuyorsan cevap vermen gerekmiyor; iki elini de direksiyonda tut.",
+        "kuzu: Ormanda yeni devriyeler var. Beni duyuyorsan cevap vermen gerekmiyor; iki elini de direksiyonda tut.",
         "omega: Mühür beni teslim etmeni isteyecek. Kararını ben veremem. Ama hangi kapıları kapattığımı senden daha fazla saklamayacağım."
-      ],
-      "response_prompt": "Emre: Köprünün öbür yanındayım. Beni duyduğunu söyle; sonra yola çık."
+      ]
     },
     "chapter_02": {
+      "road": {
+        "finish": 2550,
+        "boss_at": 2380,
+        "camera_turns": [[95, 3], [264, 2], [493, 1], [727, 0], [925, 2], [1190, 3], [1475, 1], [1764, 2], [2150, 0]],
+        "radio_at": [130, 1200, 2315],
+        "supplies": [[169, 1, "shield"], [311, 3, "repair"], [756, 2, "shield"], [1229, 5, "repair"], [1902, 1, "shield"], [2253, 3, "repair"]],
+        "waves": [
+          {"until": 105, "max_active": 2, "traffic": [[15, "rammer", 3], [65, "rammer", 1]]},
+          {"until": 239, "max_active": 3, "traffic": [[122, "pickup", 4], [144, "truck", 2, "spikes"], [171, "rammer", 5]]},
+          {"until": 377, "max_active": 3, "traffic": [[261, "truck", 0, "crate"], [283, "truck", 4, "spikes"], [303, "pickup", 2]]},
+          {"until": 530, "max_active": 3, "traffic": [[401, "pickup", 1], [409, "pickup", 4], [441, "rammer", 3]]},
+          {"until": 689, "max_active": 3, "traffic": [[553, "rammer", 5], [568, "truck", 2, "barrel"], [601, "pickup", 0]]},
+          {"until": 844, "max_active": 3, "traffic": [[711, "truck", 0, "spikes"], [732, "pickup", 5], [751, "truck", 3, "crate"]]},
+          {"until": 1001, "max_active": 3, "traffic": [[865, "rammer", 1], [877, "rammer", 4], [915, "pickup", 2]]},
+          {"until": 1150, "max_active": 3, "traffic": [[1024, "pickup", 3], [1038, "truck", 4], [1076, "rammer", 0]]},
+          {"until": 1303, "max_active": 3, "traffic": [[1177, "truck", 2, "barrel"], [1190, "rammer", 4], [1227, "truck", 0, "spikes"]]},
+          {"until": 1464, "max_active": 3, "traffic": [[1329, "pickup", 5], [1343, "pickup", 1], [1382, "truck", 3]]},
+          {"until": 1639, "max_active": 3, "traffic": [[1492, "rammer", 0], [1510, "truck", 4], [1559, "pickup", 2]]},
+          {"until": 1797, "max_active": 3, "traffic": [[1665, "pickup", 3], [1677, "rammer", 1], [1715, "truck", 5]]},
+          {"until": 1976, "max_active": 3, "traffic": [[1818, "rammer", 4], [1837, "truck", 0], [1920, "pickup", 2]]},
+          {"until": 2155, "max_active": 3, "traffic": [[2004, "truck", 2, "crate"], [2018, "pickup", 5], [2059, "rammer", 0]]},
+          {"until": 2365, "max_active": 3, "traffic": [[2180, "truck", 4, "barrel"], [2220, "truck", 1, "spikes"], [2300, "pickup", 3]]}
+        ]
+      },
       "title": "2. etap · Kırık hat",
       "text": "Emre, Eren ve Kuzu’nun yanında güvende. Saldırıyı başlatan sinyal kuzeydeki eski viyadükten geliyor. Kurt paralel servis yolunu kontrol ediyor. Haritadaki köprü yıllardır kapalı; Omega-3’ün kaydında ise hâlâ açık görünüyor.",
       "choices": [
         {
           "id": "depart",
           "name": "Kuzey hattına ilerle",
-          "effect": "400 m · Bölüm sonunda ara sahne",
           "opening": "Kurt: Servis yolundayım. Harita susarsa beni dinle.",
           "objective": "Yolu aç ve robotu durdur",
           "goal": "survive",
           "max_hp": 15,
           "mines": 0,
-          "spawn_scale": 1.0,
           "pickup_interval": 4.0
         }
       ],
@@ -107,6 +159,18 @@
         {
           "speaker": "omega",
           "line": "Kayıt yolu açık gösteriyor. Ama kayıt benim hafızam; yolun kendisi değil. Bu kez bunu unutmayacağım."
+        },
+        {
+          "speaker": "emre",
+          "line": "Eren yanımda. Senin sesini duymadan telsizi kapatmayacağım."
+        },
+        {
+          "speaker": "aion",
+          "line": "Dinlen. İkinci bardağı dönüşte doldururuz."
+        },
+        {
+          "speaker": "emre",
+          "line": "İki bardak da hazır olacak. Acele etmeden, sağlam dön."
         }
       ],
       "responses": [
@@ -133,11 +197,10 @@
         }
       ],
       "beats": [
-        "kurt: Servis yolundaki izler taze. Biri bariyerleri içeriden açmış.",
+        "kurt: Servis yolundaki izler taze. Kamyonun kapısı açılırken yan şeride geç.",
         "omega: Harita ile yol örtüşmüyor. Köprü kaydının tarihi değiştirilmiş.",
         "kurt: Kuzey bağlantısına gelme. Aion, beni duyuyor musun?"
-      ],
-      "response_prompt": "Emre: Eren yanımda. Senin sesini duymadan telsizi kapatmayacağım."
+      ]
     }
   },
   "speakers": {

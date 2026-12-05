@@ -346,7 +346,7 @@ func _draw() -> void:
 		return
 	draw_set_transform((view-Vector2(640,360))/2)
 	if has_art:
-		draw_texture_rect(Art.texture("garage"),Rect2(0,0,640,360),false)
+		Art.backdrop(self,"garage",Art.texture("garage"),Rect2(0,0,640,360))
 		# Runtime terminal surface covers the historical baked MOMO label.
 		draw_rect(Rect2(531,172,48,44),Color("101a23"))
 		for surface in [Rect2(318,6,312,24),Rect2(8,330,624,25),Rect2(8,306,420,24)]:

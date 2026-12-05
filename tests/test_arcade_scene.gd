@@ -108,6 +108,11 @@ func _process(_delta: float) -> bool:
 	game._damage_player(10)
 	h.near("following unshielded hit damages car", game.hp, 68, 0.01)
 	h.eq("damage breaks score chain", game.arcade.chain, 0)
+	game.hp = game.max_hp - 4.0
+	game._collect_pickup("repair")
+	h.eq("partial repair displays the real gain", game.toast.text, "ONARIM +4 CAN")
+	game._collect_pickup("repair")
+	h.eq("full health never displays a fictitious repair gain", game.toast.text, "CAN DOLU")
 	game.enemies.clear()
 	game.obstacles.clear()
 	game.enemy_bullets.clear()

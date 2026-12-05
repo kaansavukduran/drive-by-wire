@@ -3,6 +3,8 @@ const H=preload("res://tests/harness.gd")
 const Art=preload("res://scripts/game/visual_art.gd")
 const Face=preload("res://scripts/game/companion_face.gd")
 const Cast=preload("res://scripts/game/cast_portrait.gd")
+const Stacks=preload("res://scripts/game/world_stacks.gd")
+const Boss=preload("res://scripts/core/boss_encounter.gd")
 var h=H.new("visual_art")
 func _initialize() -> void:call_deferred("run")
 func run() -> void:
@@ -23,6 +25,7 @@ func run() -> void:
   h.check("authored planted contact has visible material "+who,image.get_pixelv(pixel).a>=.94)
   var face: Array=spec["portrait"]
   h.check("portrait source crop remains in its own cell "+who,Rect2(Vector2.ZERO,source.size).encloses(Rect2(face[0],face[1],face[2],face[3])))
+ verify_opponent_stacks()
  var face:=Face.new();root.add_child(face);await process_frame;face.set_process(false)
  var rect:=face.get_rect();face.talking=1;face._t=0
  h.eq("verified speech has its own authored response",face.frame_index(),2)
@@ -35,3 +38,35 @@ func run() -> void:
   face.mood=mood;face.queue_redraw();h.eq("expression never changes UI bounds "+mood,face.get_rect(),rect)
  face.queue_free();await process_frame
  quit(h.finish())
+
+func verify_opponent_stacks() -> void:
+ var directions := {}
+ for view in 4:
+  var atlas := Stacks.texture(view).get_image()
+  for kind in ["enemies", "boss", "boss_rear"]:
+   var identities: Array = [0,1,2] if kind=="enemies" else [0,7]
+   for index in identities:
+    var cell := atlas.get_region(Rect2i(Stacks.region(kind,index,view)))
+    var key := "%s %d" % [kind,index]
+    if not directions.has(key):directions[key]=[]
+    directions[key].append(cell.get_data().hex_encode().sha256_text())
+  for stage in 2:
+   var boss := Boss.new()
+   boss.start(stage)
+   var poses := {}
+   for offset in [1,2,3,4,5]:
+    var cell := atlas.get_region(Rect2i(Stacks.region("boss",stage*7+offset,view)))
+    poses[cell.get_data().hex_encode().sha256_text()] = true
+   h.eq("five visibly distinct boss poses stage %d view %d" % [stage,view],poses.size(),5)
+   for rear in [false,true]:
+    boss.rear=rear
+    var cell := Stacks.region("boss_rear" if rear else "boss",stage*7+2,view)
+    var bounds := boss.visual_rect()
+    for side in 2:
+     var uv := (boss.muzzle(side)-bounds.position)/bounds.size
+     var charge := atlas.get_pixelv(Vector2i(cell.position+uv*cell.size))
+     h.check("charged emitter covers its physical socket stage %d heading %d rear %s side %d" % [stage,view,rear,side],charge.a>0.9 and charge.r+charge.g+charge.b>2.1)
+ for key in directions:
+  var unique := {}
+  for digest in directions[key]:unique[digest]=true
+  h.eq("four independently projected overhead headings "+key,unique.size(),4)

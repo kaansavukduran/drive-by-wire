@@ -256,3 +256,43 @@ GitHub Pages canlı dağıtımı **PASS**. `index.js`, `index.wasm` ve `index.pc
 
 Fiziksel cihaz testi, gerçek hoparlör dinlemesi ve gerçek kullanıcının estetik/oynanış kabulü **NOT TESTED**. Yazılım renderer 60 FPS ve Web Canvas OS-font sınırları açık kalır. Kullanıcının geri bildirimi olmadan yeni 2. etap içeriğine veya 3–13 etaplarına geçilmez.
 
+
+## 0.17.0 · Lineer anlatı, kurtarış ve iki boss
+
+Başlangıç `3551b72619ee` (`0.16.0`), geliştirme dalı `codex/forge-0170`. Canlı klavye tabanında Mühür-01 sıfır, Yankı-02 bir saldırı çıkardı. Kurt’un sahnesinde Aion kapının açılmadığını söylemeden önce dışarıda görünüyordu.
+
+- Hazırlık ve ara sahnelerde sabit replikler, sayfalı Devam ve ortak Atla menüsü. Toplu atlamada zamanlı sahne olayları ve kayıt kontrol noktaları çalışır.
+- Kurtarış zaman çizelgesi temas, kademeli yavaşlama, yolcu kapısı ve Aion’un ayak temasına ayrıldı. Yeni atlas kareleri yerel kaynak çizimlerinden üretildi.
+- İki boss’un büyütülmüş çizimi, saldırı uyarıları, açık çekirdek döngüsü, Yankı-02 için arka kompozisyon ve son yenilgi pozu. Ön ateş ve arka mayın mevcut girdi yollarıyla sınanır.
+- CC0 Vorbis müzikler oyunun paketinde. Kurtarış müziğinin 12 saniyelik kesiti yük boyutunu sınırlar. Kaynaklar ve SHA-256 kayıtları [lisans bildiriminde](../THIRD_PARTY_NOTICES.md#music).
+- Yükleyici, sahne açıldıktan sonra gelen geç ilerleme olaylarını bırakır. Duraklatılmış oyun ve değişmeyen sahne karelerinde gereksiz yeniden çizim azaltıldı.
+
+Doğrulama ve kalan gerçek cihaz/oyuncu kabulü [QA kaydında](QA.md). Yayın adayı onayından sonra Pages iş akışı ve canlı sürüm eşleşmesi doğrulanır.
+
+## 0.18.0 · Araç sprite stack
+
+Taban canlı `c462dc300bde/0.17.0`. Yol Arkadaşı, Postacı ve Kuyruklu Yıldız’ın özgün renklerinden 15 yatay dilim üretildi. Dilimler araç seçiminde 32° açıdan ve sürüşte 13 yatış pozunda önceden birleştirildi. Sprite zemine mevcut fizik merkezinden bağlanır. Artan gövde yüksekliği fizik, silah ve mayın koordinatlarına uygulanmaz. Doku ve malzeme araç değişiminde atanır. Sürüşte atlas bölgesi yalnız yatış basamağı değiştiğinde güncellenir. Azaltılmış hareket düz katman pozunu gösterir.
+
+Godot 4.6.3 native 33/33 takım ve 2.529/2.529 kontrol PASS. Chromium masaüstü ve dokunmatik portrede seçim, yeniden açılış ve gerçek direksiyon girdisi PASS. Forge dalı `codex/sprite-stacking`. [QA](QA.md) ve [Sanat](ART_BIBLE.md).
+
+## 0.19.0 · Dünya sprite stack ve boss ölçeği
+
+GitHub `kaansavukduran/drive-by-wire` üzerindeki taban `main` 0.18.0 (`89570b79965b`). Dünya atlası mevcut çizimlerden 110 kareyi kaydeder. Düşman ve NPC araçları, hikâye karakterleri, silahlar, yol nesneleri ve hacimli yol kenarı dekorları atlası paylaşır. Oyuncu araçları iki kat kaynak yoğunluğunda 15 dilimini ve 13 bank pozunu kullanır.
+
+Boss geometrisi 0.18.0’a göre iki eksende 1,19 ile çarpılır. Ön ve arka pozlar ayrı hazırlanır. Atış uyarıları ve mermiler yeni namlu noktalarında buluşur. Çarpışma alanı, hasar, kontroller ve etabın ilerleme sınırı önceki oyun kurallarını izler. Yeniden üretim komutları [sanat rehberinde](ART_BIBLE.md#0190--dünya-sprite-stack-atlası).
+
+## 0.20.0 · Kuş bakışı yönler ve ayrıntılı yollar
+
+Taban GitHub `main` 0.19.0 (`bdf55e142104`). İlk ara sahnenin yarış adımında 390 × 844 Chromium portrede ekranın altına düşen yaklaşık 48 piksel yüksekliğindeki koyu yeşil dolgu, kayan yolun sabit çizim sınırından kaynaklanıyordu. Yol çizimi artık görünümün dünya uzayındaki dört köşesinden hesaplanır. Bütün biyomlar bu çiziciyi kullanır.
+
+Kamera seçimi cihaz kaydına eklendi. Otomatik mod etap yolunda dört kuş bakışı yönü kullanır. Elle seçilen yön çekirdek savaşına da taşınabilir. Oyuncu girdisi kamera dönüşünün tersine eşlenir. Hasar, şerit koordinatları, boss hareketi ve namlu/arka bölme konumları dünya uzayında kalır. Yeni trafik, otomatik dönüş sırasında genişleyen görünümün de gerisinde doğar.
+
+Dört yönlü araç ve dünya atlaslarıyla pafta bağlantıları [sanat rehberinde](ART_BIBLE.md#0200--dört-yön-ve-zemin). Web paketi, bu atlasları üretmeye yarayan eski kaynak resimleri dışarıda bırakır. Oyun kaynakları depoda durur.
+
+## 0.21.0 · Kurtarış, hacimli rakipler ve uzun etaplar
+
+Taban GitHub `main` 0.20.0 (`5e666b904bf2`). Uçurum temasında üç araç varyantının gerçek tampon ve kapı siluetlerine göre ayrı ofsetler kullanılır. Kurt’un ve Aion’un araçları ayrı hareket eğrileri, fren tepkileri ve dönüşlerle zeminde durur. Kurt kapıya doğru sola bakar, Aion yolcu kapısı açıldıktan sonra destekle dışarı çıkar. Aion ve Kurt’un sahne içi ölçeği ayak pivotlarında yüzde 90’dır. Kayıt ve replik atlama sahneyi aynı adımlardan sürdürür.
+
+Üç düşman aracı ile Mühür-01 ve Yankı-02 için tekerlek, şasi, kabin, namlu, zırh ve çekirdek gibi parçalar çizime kayıtlı ayrı kesitlerden oluşturulur. Dört kamera atlası ve boyutlandırılmış gölgeler 2D sunumda hacmi taşır. Kamera dönüşlerinde hem taret yönü hem arka kapının menteşesi kendi dünya kaydında kalır.
+
+`data/story_book.json` etap sonunu, boss girişini, kamera dönüşlerini, telsiz mesafelerini ve trafik dalgalarını birlikte tutar. 700 m ve 850 m etaplar beşer dalga içerir. Bir dalga bitince geciken araçlar dinlenme aralığına yığılmaz. Mühür-01 550 m ve Yankı-02 680 m noktasında sahneye girer.

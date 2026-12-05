@@ -2,6 +2,8 @@ extends RefCounted
 ## Hands garage choices to the next run within one game session (not saved:
 ## dialogue effects are for the next run only; trust and memory live in the save).
 
+const PRACTICE_MENU := "res://scenes/endings.tscn"
+
 static var next_run_modifiers: Array = []
 static var came_from_run := false
 
@@ -11,6 +13,14 @@ static var story_mode := false
 static var campaign_state: Dictionary = {}
 static var campaign_save_failed := false
 static var view_ending := ""
+static var practice_boss := -1
+
+static func begin_practice(boss_index: int) -> void:
+ practice_boss = boss_index
+ story_mode = false
+
+static func end_practice() -> void:
+ practice_boss = -1
 
 static func play_scene() -> String:
  if story_mode and campaign_state.get("phase")=="continued":return "res://scenes/ending.tscn"

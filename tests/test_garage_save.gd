@@ -143,7 +143,10 @@ func _initialize() -> void:
 	var missing: Dictionary = store.load_data()
 	h.check("missing file -> defaults", missing == store.defaults() and store.last_error == "missing")
 	var state := {"version": 1, "trust": 73.5, "memory": m3, "upgrades": owned}
+	state["settings"] = {"camera_mode":3}
 	h.check("save ok", store.save_data(state) and store.exists())
+	h.eq("camera mode survives JSON save and reload", store.load_data()["settings"]["camera_mode"], 3)
+	h.eq("invalid fractional camera mode uses automatic", store.sanitize({"settings":{"camera_mode":1.5}})["settings"]["camera_mode"], -1)
 	var back: Dictionary = store.load_data()
 	h.eq("round-trip trust", back["trust"], 73.5)
 	h.eq("round-trip memory runs", back["memory"]["runs"], 2)

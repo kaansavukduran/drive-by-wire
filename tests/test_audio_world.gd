@@ -1,6 +1,7 @@
 extends SceneTree
 ## Verifies original procedural SFX & looping audio bed synthesis, anti-clipping bounds,
 ## click-free loop boundaries, pause/mute/settings lifecycle, and clean multi-retry teardown.
+const Pilot := preload("res://tests/autopilot.gd")
 const H = preload("res://tests/harness.gd")
 const Sounds = preload("res://scripts/game/sounds.gd")
 const Session = preload("res://scripts/game/session.gd")
@@ -23,14 +24,19 @@ func _peak_amplitude(wav: AudioStreamWAV) -> int:
 	return peak
 
 func run() -> void:
-	# 1. All 15 procedural SFX cues synthesize valid non-silent 16-bit PCM without clipping.
-	h.eq("sounds defines all 15 expected SFX cues", Sounds.CUE_NAMES.size(), 15)
+	# 1. All procedural SFX cues synthesize valid non-silent 16-bit PCM without clipping.
+	h.eq("sounds defines the 18 gameplay and encounter SFX cues", Sounds.CUE_NAMES.size(), 18)
+	h.check("entrance, echo and open sounds get the reserved boss voice", ["boss_enter","boss_echo","boss_open"].all(func(cue):return cue in Sounds.BOSS_CUES))
+	h.check("continuous fire and explosions are routed to the general voice pool", not "fire" in Sounds.BOSS_CUES and not "mine_boom" in Sounds.BOSS_CUES)
 	for cue_name in Sounds.CUE_NAMES:
 		var wav := Sounds.build_tone(cue_name)
 		var peak := _peak_amplitude(wav)
 		h.check("cue %s builds non-empty unclipped 16-bit WAV" % cue_name, wav.format == AudioStreamWAV.FORMAT_16_BITS and wav.mix_rate == Sounds.SAMPLE_RATE and wav.data.size() > 400 and peak > 100 and peak <= 28000)
 
 	# 2. All 3 seamless looping beds synthesize click-free boundary fades and LOOP_FORWARD.
+	for name in Sounds.MUSIC_TRACKS:
+		var music := load(Sounds.MUSIC_TRACKS[name]) as AudioStreamOggVorbis
+		h.check("packaged CC0 Vorbis track is playable: "+name,music!=null and music.get_length()>5)
 	h.eq("sounds defines all 3 expected music beds", Sounds.BED_NAMES.size(), 3)
 	for bed_name in Sounds.BED_NAMES:
 		var bed := Sounds.build_bed(bed_name)
@@ -77,12 +83,15 @@ func run() -> void:
 		game.set_process(false)
 		game.store = Store.new("user://audio-retry-fixture.json")
 		h.eq("retry %d starts on road bed" % retry_i, game.sounds.active_bed, "road")
-		game.distance = 285.0
+		game.distance = float(Book.road(Session.campaign_state)["boss_at"])+5.0
 		game._update_encounter(0.02)
 		h.eq("retry %d switches to boss bed on Mühür-01 entry" % retry_i, game.sounds.active_bed, "boss")
 		game._set_paused(true)
 		h.eq("retry %d pauses audio controller" % retry_i, game.sounds.paused, true)
 		game._set_paused(false)
+		Pilot.open_core(game.boss)
+		game._hurt_boss(9999.0)
+		Pilot.open_core(game.boss)
 		game._hurt_boss(9999.0)
 		h.eq("retry %d returns to road bed after boss defeat" % retry_i, game.sounds.active_bed, "road")
 		game._end_run("destroyed")

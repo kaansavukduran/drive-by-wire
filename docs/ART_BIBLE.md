@@ -157,3 +157,43 @@ Kamyon artık saldırıda atlasın yanlış orta/tavan açıklığı olan5.hücr
 ## 0.13.3 · Emre sahne ölçeği
 
 Kullanıcının yalnız küçültme talebi: story_cast_art.json içinde emre.scale 0.375 → 0.28 (74.67%). Altı mevcut kare tek, eşit XY ölçeği kullanır. PNG, kaynak ayak temasları, world[445,248], animasyon ve Aion/Eren verileri değişmez; yeni resim/yeniden çizim yoktur. Yaralı yatay gövde, aynı ayrıntıyla diğer karakterlere yakın boyutta görünür.
+
+## 0.17.0 · Boss ve uçurum atlasları
+
+Boss atlası, 160×120 hücrede (80,60) dünya pivotunu kullanır. Her robot için giriş, zırh, şarj, atış, açık çekirdek, faz ve yenilgi kayıtları vardır. Pozlar saldırı durumuyla değişir. Atış geri tepmesi 0,24 saniyedir, uyarı 1,05 saniye ve çekirdek açıklığı 1,8 saniyedir. Mühür-01 ve Yankı-02 çizimleri 1,35 ve 1,45 ölçek kullanır. Namlu ve uyarı başlangıcı, aynı dünya pivotundaki (±24,21) bağlantı noktalarına bağlıdır. Yan kanatların görünümü hasar alanının dışına taşabilir.
+
+Aion’un iniş atlası üç 96×96 hücre ve (48,82) ayak noktası kullanır. 2,5 saniyelik inişin ilk kısmı kapıya, son kısmı zemine ayrılır. Son kare ile takip eden replik aynı dünya noktasını kullanır. Kurt mevcut dört kayıtlı pozu kullanır. Atlaslar `python3 tools/art/author_forge_0170.py` komutuyla yerel çizimlerden üretilir. Kaynak, boyut ve özetler `data/visual_art.json` ve `assets/PROVENANCE.json` içinde kayıtlıdır.
+
+## 0.18.0 · Araç sprite stack
+
+Yol Arkadaşı, Postacı ve Kuyruklu Yıldız mevcut gövde renklerinden ve açık kokpitlerinden türetilen 15 yatay dilim kullanır. Tekerlek, kaporta ve Aion’un kokpit yüksekliği aynı zemin merkezine göre çizilir. `python3 tools/art/author_vehicle_stacks.py` komutu 48×74 kesit paftasını ve 64×96 hücreli oyun atlasını üretir. Oyun atlasında araç başına 13 direksiyon pozu ve araç seçimi için 32° açıdan bir görünüm vardır. Her birleşik kare tek sprite olarak ve en yakın piksel örneklemesiyle çizilir. Asıl dilim paftası `tools/art/vehicle_stack_sections.png` içindedir.
+
+## 0.19.0 · Dünya sprite stack atlası
+
+- Araç gövdesi 96 × 148 kaynak piksel, hareket hücresi 128 × 192 ve oyun içi hücre 64 × 96. Her oyuncu aracı 15 yatay kesitten oluşur.
+- Dünya atlası nesnenin ekrandaki büyüklüğüne göre mantıksal piksel başına yaklaşık iki kaynak piksel kullanır. Küçük mayın 48 × 48, kamyon 112 × 216, Mühür-01 322 × 244 ve Yankı-02 346 × 262 piksellik hücrelere sahiptir.
+- Düşman ve NPC araçları, kurtarış araçları, ayakta duran ve canlanan karakterler, boss pozları, silahlar, yol eşyaları ve hacimli dekorlar kendi kesit profilleriyle hazırlanır. Kamera üstüne çizilen bilgi panelleri, portreler, zemin ve ışık efektleri kendi çizim yöntemini kullanır.
+- Her boss yönü ve saldırı pozu önceden birleştirilir. Oyun bir nesne için bir atlas karesi çizer. Plaka ayakları, kapı menteşeleri ve karakter temas noktaları kayıtlı pozlarını korur.
+- Kaynak üretimi için sırasıyla `python3 tools/art/author_vehicle_stacks.py` ve `python3 tools/art/author_world_stacks.py` çalıştırılır. Kayıtlı sanat dosyaları ve Pillow yeterlidir.
+
+## 0.20.0 · Dört yön ve zemin
+
+Yol dokuları 1.280 × 1.280 piksel ve 640 birimlik dünya periyoduyla üretilir. Şerit çizgileri ve yol kenarları mevcut dünya koordinatlarına kayıtlıdır. Doku kayarken ve kamera dönerken çizim ekranın ters dönüşümle bulunan sınırlarına kadar uzanır. Garaj, uçurum ve Cam Ormanı ara sahnesi, orijinal destek geometrilerine hizalanmış ayrıntı katmanları kullanır.
+
+Dört ana yön için oyuncu ve dünya atlasları aynı yatay kesitlerden ayrı ayrı oluşturulur. Böylece kamera döndüğünde hacmin ışığa bakan yüzü yeniden yansıtılır. Araç inceleme ızgarasında sütunlar ön, sağ yan, arka ve sol yan sırasındadır. [Araç paftası](../assets/art/vehicle_turnarounds.png) · [Düşman ve boss paftası](../tools/art/opponent_turnarounds.png) · [Karakter paftası](../assets/art/cast_views.png)
+
+Karakter paftası ayak işaretine kayıtlı ön, iki üç çeyrek yan ve yeniden boyanmış arka görünümdür. Bu oyun ölçeğinde bir uyarlamadır. Var olan canlandırılmış ara sahne pozları kendi ayak ve temas verileriyle kullanılır. Dört kaynak aracı Pillow ile çalışır: `author_world_stacks.py`, `author_vehicle_stacks.py`, `author_cast_views.py`, `author_road_surfaces.py`.
+
+## 0.21.0 · Rakip gövdeleri
+
+`tools/art/opponent_depth.py` üç araç ve iki robot için parçaların çizimdeki yerini, fiziksel kesit aralığını ve yan yüzey malzemelerini kayıtlar. `python3 tools/art/author_world_stacks.py` dört kuş bakışı atlası, bölge verisini ve [rakipler için dönüş paftasını](../tools/art/opponent_turnarounds.png) yeniden üretir. Gövde ve namlu yükseklikleri kamera yönü değiştiğinde yeniden yansıtılır. Karakter ve temas kontrolü [QA kaydında](QA.md).
+
+## 0.21.2 · Aion’un kokpit görünüşü
+
+Onaylanan A tasarımı 32 × 34 piksel, saydam sürücü kaynağına alındı. Üç araca ayrı kokpit hizasıyla yerleşir. Başın arka silüeti, üç çift mavi uçlu solungaç ve beyaz önlük yakası aynı 15 dilimli sistemle sürüş pozlarına ve araç galerisine yansıtılır. Kokpitteki sürücü ara sahnelerin sağlam araç karelerinde de bu kaynaktan üretilir. Araç dış silüeti ve fizik pivotları korunur.
+
+Yeniden üretmek için sırayla `python3 tools/art/author_vehicle_stacks.py` ve `python3 tools/art/author_world_stacks.py` çalıştırılır.
+
+## 0.23.0 · Telefon ölçeğinde karşılaşmalar
+
+Takipçinin far ve kabin ayrımı, kamyonetin taret çevresi ve kamyonun kasa çizgileri beş düşman karesinde yeniden işlendi. Altı şeridin dış kenarları, yüzeyle aynı periyotta kayan ince metal ve titreşim işaretleri kullanır. Mühür’ün iki tehdit şeridi çizgili birer zemin şekliyle, Yankı’nın arka uyarıları eşkenar dörtgenlerle işaretlenir. Açık çekirdekler ayrı renk ve halka biçimlerinden okunur. Namlu ve mermi dünya bağlantısı, düşman araçlarının %80 ölçeği ve kaynak pivotları korunur.

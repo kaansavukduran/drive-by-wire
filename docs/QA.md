@@ -1,86 +1,116 @@
-# Drive-By Wire 0.16.0 · Mission 1 Teknik Kabul Adayı
+# Drive-By Wire · QA
 
-22 Kasım 2026. Taban yerel `main` `20bb505/0.15.0` (GitHub canlı başlangıç tabanı `69904f45999e/0.13.3`). `modern-web-guidance` okundu ve kabukta uygulandı (`accessibility`, `motion`, `form-factor-adaptation`, `progress`); diğer beş haricî Codex becerisi (`planlama`, `fragaria-unslop`, `unslop`, `yazilim-denetle`, `oyun-gelistirme-amaciyla-arastirma-ve-inceleme`) bu VM’de kurulu değildir (`SKILL_NOT_LOADED`). Önceki `0.15.0` kanıtları [0.15.0 arşivinde](history/QA-v0150.md) korunur.
+## 0.23.0 · Etap temposu, boss ve antrenman
 
-## Doğrulama özeti (`0.16.0`)
+Godot 4.6.3 native 34 takım ve 2.898 kontrol PASS.
 
-| Kontrol | Sonuç | Kanıt / sınır |
-|---|---|---|
-| Native Godot 4.6.3 | PASS | 33 takım / 2384 kontrol / 0 hata (`test_vehicle_motion` 55, `test_combat_events` 38, `test_audio_world` 59 yeni kontrol dahil). 15 prosedürel SFX + 3 kesintisiz müzik katmanı (`road`, `boss`, `aftermath`), anti-clipping, sıfır-geçişli döngü kenarları, mola/susturma/ses düzeyi, 5 ardışık tekrar temizliği, tüm eski 30 regresyon takımı. |
-| Web export (`build_web.py`) | PASS | `work/.gdignore` korumalı ve `--export-release` `check_output=True` ile 0 script/parse hatasıyla `0.16.0` üretildi. |
-| Yükleme ve hata kurtarma (`browser_loading.cjs`) | PASS | Masaüstü 1280×720, dikey telefon 390×844, yatay telefon 844×390, 30 sn duraklama bildirimi, PCK ağ hatası + odaklı yeniden dene, sürüm-kapsamlı `fragaria-strawberry.jpg` SHA-256 doğrulaması. `work/v0160/loading/loading-results.json`. |
-| Çatışma uyarıları (`browser_warnings.cjs`) | PASS | Gerçek web akışında arka/ram/atış uyarıları, duraklatılmış hazırlık ve Cam Ormanı omuz parıltıları. Hata: 0. `work/v0160/warnings/warnings-browser-results.json`. |
-| Tema ve yazı tipi (`browser_appearance.cjs`) | PASS | Varsayılan koyu, açık tema, Lexend seçimi, sistem teması değişimi ve yenileme sonrası kalıcılık. Web Canvas OS font sınırı (`web_fallback: true`, `native_system: false`) dürüstçe açık tutulur. `work/v0160/appearance/appearance-browser-results.json`. |
-| Kalite, kumanda ve 200% erişilebilir yardım (`browser_quality.cjs`) | PASS | Normal (1280×720 SwiftShader 10–12 FPS) vs düşük güç (640×360 SwiftShader 21–24 FPS), 0 üçüncü taraf istek, Gamepad Start/B mola, `#accessible-help` %200 metin akışı ve odak dönüşü. `work/v0160/quality/quality-results.json`. |
-| Performans ve 5 ardışık tekrar (`browser_perf.cjs`) | PASS | Chromium SwiftShader yazılım renderer (fiziksel GPU yok, düşük güç 640×360): soğuk açılış 5130 ms; Cam Ormanı sürüş p50 49.9 ms / p95 66.6 ms / ort 22.7 FPS; 5 ardışık tekrar p50 33.4–50.0 ms / ort 22.7–24.8 FPS, bellek 9.5–20.7 MB (5. deneme sonunda 16.6 MB), 0 hata. `work/v0160/perf2/perf-results.json`. |
-| Tam lineer akış · Klavye (`browser_linear.cjs`) | PASS | İki 400 m etap, Mühür-01 & Yankı-02 Faz 1–2, iki ara sahne, `cliffReload: true`, Devam edecek & yeniden açılış. Hata: 0. `work/v0160/linear-kb/linear-results.json`. |
-| Tam lineer akış · Dokunmatik (`browser_linear.cjs`) | PASS | Sabit joystick + Ateş/Mayın ile iki 400 m etap (1. etap 135 CAN, 2. etap 133 CAN), iki boss, iki ara sahne, `cliffRotation: true`, Devam edecek & yeniden açılış. Hata: 0. `work/v0160/linear-touch3/linear-results.json`. |
-| Tam lineer akış · Gamepad (`browser_linear.cjs`) | PASS | Yalnız emüle Gamepad API ile iki 400 m etap (135/135 CAN), iki boss, iki ara sahne, Devam edecek & yeniden açılış. Hata: 0. `work/v0160/linear-pad/linear-results.json`. |
-| Altı cihaz düzeni ve kumanda (`browser_forge.cjs`) | PASS | `desktop`, `phone-portrait`, `phone-landscape`, `tablet-portrait`, `tablet-landscape`, `phone-low-power` + tam Gamepad akışı (D-pad/A garaj, diyalog, yükseltme, rota, analog, X/RT, Start/B, kopma/bağlanma). Hata: 0. `work/v0160/forge/forge-results.json`. |
-| GitHub Pages canlı dağıtımı | PASS | 23 Kasım 2026. `0.16.0` yayınının SHA’sı `6947a391b5c97b82b62172928296369f9042c56a`; canlı `version.json` ve `main` eşleşti. `index.js`, `index.wasm` ve `index.pck` HTTP 200 döndürdü. [Yayın çalıştırması](https://github.com/kaansavukduran/drive-by-wire/actions/runs/45152049217) · [Canlı sürüm bilgisi](https://kaansavukduran.github.io/drive-by-wire/version.json) |
-| Fiziksel cihaz / gerçek ses dinleme / insan kabulü | NOT TESTED | Fiziksel telefon/tablet/Xbox, Safari/Firefox, hoparlörden insan ses dinlemesi ve kullanıcının estetik/oynanış kabulü yapılmadı. Chromium dokunmatik/Gamepad API emülasyonu fiziksel cihaz kanıtı değildir. |
-| Önceki yazılım FPS / Web Canvas OS-font sınırları | FAIL | Yazılım renderer normal mod 60 FPS hedefi (10–12 FPS ölçüldü) ve Web Canvas’ın OS sistem font dosyalarına erişememesi açık sınır olarak korunur. |
+- İlk 700 m aynı girişlerden Chromium klavye ve dokunmatik ile ölçüldü. Tek örnekli klavye karşılaştırmasında en uzun baskısız aralık 89 m → 59 m, dokunmatikte 48 m → 57 m oldu. Dokunmatik örneğinde hasar olayı 4 → 2, 700 m canlılığı 123 → 135 oldu. Trafik ve ikmal değişkenliği nedeniyle bu değerler oyuncu kabulü sayılmaz.
+- Tüm etap takviminde arka arkaya planlı girişler arasındaki en uzun süre Cam Ormanı’nda 9,5 sn, Buzlu Arşiv’de 11 sn. Her rotada altı elle yerleştirilmiş ikmal var. Godot akış testi bunların boss başlangıcından önce doğduğunu denetler.
+- Boss karşılaşması 155 kontrolü geçti. Mühür’ün şerit uyarıları, Yankı’nın arka atışları, çekirdekler ve dört yöndeki namlu/mermi eşleşmesi denendi. Chromium odak turunda iki boss görseli, ses seviyesi geçişi ve mola gözlendi.
+- Antrenman 22 native kontrolü geçti. Chromium masaüstünde Mühür, dokunmatik portrede Yankı, gerçek mayın girişi, tekrar deneme, çıkış, yeniden açılış ve kayıt eşitliği denendi.
+- Chromium 156’da klavye ve dokunmatik tam oyun turları PASS. İki boss ve ara sahneler tamamlandı, yeniden açılış kapanış kaydına döndü.
+- Aynı makinede sırayla çalıştırılan 1280 × 720 Chromium SwiftShader karşılaştırmasında 0.22.0 → 0.23.0 soğuk açılışı 2.900 → 2.153 ms, Cam Ormanı kare süresi p95 16,7 → 16,7 ms. İki sürümde beşer yeniden sürüş PASS. Web PCK 41.441.016 → 41.452.248 bayt.
+- Fiziksel telefon, gerçek kumanda, kullanıcı kabulü ve kulakla ses dengesi NOT TESTED.
 
-## Canlı yayın makbuzu
+## 0.22.0 · Uzun etaplar ve altı şerit
 
-Bundle’daki üç özgün commit `main` dalına fast-forward ile alındı. Godot 4.6.3 ile `bash tests/run_all.sh` yeniden çalıştırıldı ve 33/33 takım ile 2.384/2.384 kontrol geçti. Publish GitHub Pages çalıştırmasında `verify_native`, `build` ve `deploy` başarılı oldu. [Yayın çalıştırması](https://github.com/kaansavukduran/drive-by-wire/actions/runs/45152049217)
+Godot 4.6.3 native 33 takım ve 2.779 kontrol PASS.
 
-Chromium `156.0.8078.79` (Linux, 1280×720) ana sayfadan `/drive-by-wire/play/0.16.0-6947a391b5c9/` adresine yönlendi ve oyun açıldı. Salt okunur `?qa` gözlemiyle menüden hazırlığa geçildi, bir sohbet yanıtı seçildi, ilk sürüşe girildi, ok tuşuyla araç hareket ettirildi ve Esc ile mola açıldı. Tarayıcı hatası gözlenmedi. Fiziksel cihazlar, gerçek hoparlör dinlemesi ve gerçek kullanıcı kabulü `NOT TESTED`. [Canlı oyun](https://kaansavukduran.github.io/drive-by-wire/)
+- 2.100 m ve 2.550 m hedefleri gerçek boss zaferi, ara sahne ve kayıt akışı üzerinden kontrol edilir. Cam Ormanı’nda 35, Buzlu Arşiv’de 44 planlı düşman girişi bulunur.
+- Altı şerit, 512 dünya birimi asfalt, iki kat yatay sürüş aralığı ve dört kamera yönünde dış şeridin dar ekranda görünürlüğü kontrol edilir.
+- Üç düşman aracının gövdesi, çarpışma kutusu, atış ve kamyon kapağı çıkışı %80 ölçek kullanır. Aion’un ve boss’ların gövde ölçeği korunur.
+- Yedi saniyelik skor serisi çarpanı dar ekranda ölçülür. Planlı araç çarpışmadan sonra çekilir ve aynı temas yeni can kaybı oluşturmaz.
+- Fiziksel cihaz ve gerçek oyuncu kabulü NOT TESTED.
 
-## Gerçek paydalı ilerleme tablosu
+## 0.21.2 · Aion kokpit çizimi
 
-| İş grubu | Gerekli kapsam | Üretildi | Oyuna bağlandı | Davranış/görsel olarak doğrulandı | Açık iş |
-| --- | --- | --- | --- | --- | --- |
-| Kaynak/karar uzlaştırma | 1 repo, canlı Pages/Vercel, son kararlar | Başlangıç `69904f45999e`, yayın `6947a391b5c9` | N/A (envanter) | GitHub `main` ve Pages sürüm bilgisi yayın anında eşleşti | — |
-| Referans araştırması | 3 ana + 3 tamamlayıcı oyun | 6/6 (`docs/RESEARCH_VEHICULAR_COMBAT.md`) | 6/6 somut DBW kararına bağlandı | 6/6 native + tarayıcı denemeleriyle sınandı | İzlenmeyen video/ölçülmemiş kare yok |
-| Araç animasyonu | 3 kozmetik araç × (gölge, far, yatış/teker, ateş tepmesi, mayın çıkışı, hasar kademesi, azaltılmış hareket) | 3/3 (`vehicle_motion.gd`, `vehicle_overlay.gd`) | 3/3 (`main.gd`, `vehicle_screen.gd`) | 55 native kontrol + gerçek web ekran görüntüleri | Fiziksel cihazda görsel değerlendirme |
-| Öne ateş/arka mayın | Tek-olay ateş/kıvılcım + sınırsız mayın kurulma/sensör/60 px çok aşamalı patlama | 2/2 silah akışı (`main.gd`) | 2/2 | 38 native + 11 arka savunma + uzun kare (`0.25s`) + 3 girdi ailesi web oynanışı | Fiziksel cihaz/kullanıcı hissi |
-| Trafik/kamyon | Rammer/pickup/truck, kamera dışı arka giriş, arka menteşeli kapak + yük ağzı | Korundu + `hatch_puff` & `truck_hatch` ses eşlemesi | 3/3 (`main.gd`, `truck_hatch.gd`) | 173 kamyon + 32 uyarı + 3 girdi ailesi web oynanışı | — |
-| Mühür-01 | 6 oyunculuk durumu (`entering/telegraph/firing/recover/phase_shift/defeated`), ön-eksen Faz 2, gölge/şarj/tepme/soğutma | 6/6 (`boss_encounter.gd`, `robot_art.gd`) | 6/6 (`main.gd`) | 45 + 38 native + `stage1-boss1/2.png` incelemesi + 3 girdi ailesi yenilgi | Kullanıcı estetik/denge geri bildirimi |
-| Cam Ormanı | Tek biyom 400 m + omuz atmosfer derinliği (RNG-bağımsız) | 1/1 (`road_biomes.gd`) | 1/1 (`main.gd`) | Native RNG testi + web görsel kontrolü | — |
-| Yan yana | 13 adım, Emre `0.28` ölçek, sabit ayak teması, 2 seçenekli düğümler, aftermath ses katmanı | Korundu + `aftermath` müzik katmanı (`road_story_screen.gd`) | 1/1 | 214 native + web 3 girdi ailesi + dikey/yatay ekran görüntüsü | Kullanıcı geri bildirimi |
-| UI/giriş | Yükleyici, 3 yanıtlı hazırlık, HUD/metin, MWG kabuk (`viewport-fit`, safe-area, 44 px coarse, odak) | Güncellendi (`shell.html`, `entry.html`, `main.gd`, `vehicle_screen.gd`) | Tamamı | 208 + 288 + 152 native + 6 viewport `browser_forge` + `browser_loading/appearance/quality` | Web Canvas OS-font sınırı (FAIL) |
-| Ses/performans | 15 SFX + 3 kesintisiz katman + statik önbellek + 5 tekrar bellek/kare süresi | 18/18 (`sounds.gd`, `PROVENANCE.json`) | `main.gd`, `road_story_screen.gd` | 59 native + `browser_perf` (5 tekrar) + `browser_linear` | Gerçek hoparlör dinlemesi (NOT TESTED); SwiftShader 60 FPS sınırı (FAIL) |
-| İkinci etap regresyonu | Buzlu Arşiv + Yankı-02 + Kurt kurtarma + Devam edecek | Yeni içerik eklenmedi (kapsam korunur) | Korundu | 93 native + 3 girdi ailesi tam 2-etap web oynanışı + `cliffReload`/`cliffRotation` | — |
-| Main/Pages | `0.14.0 → 0.15.0 → 0.16.0`, kapılı `pages.yml` | Üç özgün commit GitHub `main` dalında | `verify_native` → `build` → `deploy` | PASS. Canlı sürüm, üç varlık ve Chromium açılış testi doğrulandı | — |
-| Kullanıcı kabulü | Gerçek kullanıcı oynanış ve estetik onayı | N/A | N/A | Bekleniyor (`NOT TESTED`) | Kullanıcının gerçek oynanış geri bildirimi |
+Godot 4.6.3 native 33 takım ve 2.759 kontrol PASS.
 
-## Mission 1 kabul matrisi
+- 168 sürüş ve açılı önizleme karesinde araç alfa silüeti önceki sürümle piksel bazında aynı. Dört dünya atlasında yalnızca üç oyuncu aracının kokpit bölgeleri değişti.
+- Godot araç testi üç aracın her birinde altı mavi solungaç ucunu ve beyaz yakayı nötr sürüş karesinden örnekler.
+- Chromium masaüstü ve dokunmatik portre emülasyonunda üç araç, iki yönlü araç yatışı, dört kamera yönü ve dört galeri açısı PASS.
+- Fiziksel cihaz ve gerçek oyuncu kabulü NOT TESTED.
 
-| Kabul alanı | Durum | Kanıt |
+## 0.21.1 · Tek basışla diyalog atlama
+
+Godot 4.6.3 native 33 takım ve 2.738 kontrol PASS.
+
+- Godot gamepad testi Atla üzerindeki tek A basışıyla Etap sayfasına geçişi ve Yola çık odağını kontrol eder.
+- Chromium hikâye testi hazırlıkta tek tıklamayla Etap sayfasını, birinci ara sahnede tek dokunuşla kalan repliklerin geçildiğini ve yarış ile tuzağın oynadığını kontrol eder.
+- Godot uçurum testi Atla düğmesinden yolcu çıkışına geçişi ve bunun kayıtla birlikte saklandığını kontrol eder.
+- Fiziksel cihaz ve gerçek oyuncu kabulü NOT TESTED.
+
+## 0.21.0 · Kurtarış ve karşılaşmalar
+
+Godot 4.6.3 native 33 takım ve 2.738 kontrol PASS.
+
+- Kurtarış için Godot odak paketi 141 kontrolü geçti. Her araçla yarım dünya pikseli hassasiyetindeki siluet teması, fren geçiş devamlılığı, sol yön, yüzde 90 ayak pivotu, kapıdan çıkış ve sahne kaydı ölçüldü.
+- 390 × 844 dokunmatik Chromium emülasyonunda kurtarışın yaklaşması, çarpışması, kapı yardımı ve son repliği doğrulandı.
+- İki etapta 700 m ve 850 m ile boss zaferinden sonra doğru ara sahne ve kayıt kontrol edilir. Üç ekran düzeninde ve dört farklı trafik diziliminde toplam 24 otomatik Godot sürüşü planlanan görünür düşman aralığına ulaştı.
+- Dört kamera atlası, boss namlu işaretleri, çekirdek fazları ve dört yöndeki kamyon kapağı Godot testlerinde kontrol edilir.
+- Fiziksel cihaz ve gerçek oyuncu kabulü NOT TESTED.
+
+## 0.20.0 · Yönlü kamera ve zemin
+
+- İlk ara sahnenin yarış adımı 390 × 844 Chromium portrede yeniden üretildi. Baseline ekran görüntüsünde `#1c3835` dolgunun 17.904 pikseli, eşdeğer aday görüntüsünde 0 pikseli ölçüldü. `browser_linear.cjs` aynı adımı tekrar denetler.
+- `test_road_presentation.gd` tüm ana yönlerde ekran yönüne göre sürüşü, şerit sınırlarını ve dokunmatik Açı düğmesinin Mola’dan ayrılığını ölçer. `browser_road_camera.cjs` gerçek galeri ve sürüş girişini, dört elle seçilen açıyı ve yeniden açılışta seçim kaydını kullanır.
+- Web PCK 41,6 MB. Geliştirme sırasında paketlenen eski kaynak resimlerin çıkarılması, aynı yeni içerikli ilk paketten yaklaşık 12,7 MB tasarruf sağladı.
+- Fiziksel cihaz ve gerçek kullanıcı değerlendirmesi NOT TESTED.
+
+## 0.19.0 · Dünya sprite stack
+
+| Kontrol | Sonuç | Kanıt |
 | --- | --- | --- |
-| Güncel başlangıç | PASS | GitHub `69904f45999e/0.13.3`, canlı Pages `0.13.3`, Vercel `DEPLOYMENT_DISABLED` doğrulandı |
-| Araştırma | PASS | `docs/RESEARCH_VEHICULAR_COMBAT.md` (6 oyun, kaynaklı, DBW aktarım tablosu) |
-| Giriş/hazırlık | PASS | `browser_loading`, `browser_forge` (6 cihaz), 3 gerçek yanıt + 3 araç seçimi |
-| Sürüş | PASS | `test_free_drive` (71), `browser_forge` + `browser_linear` (klavye/touch/pad) |
-| Araç hareketi | PASS | `test_vehicle_motion` (55) + `stage1-boss2.png` / `warning-shot-live.png` |
-| Öne ateş | PASS | `test_combat_events` (38), namlu/kıvılcım/tek hasar |
-| Arka mayın | PASS | `test_rear_defense` (11), `test_combat_events` (38), uzun kare tek patlama + 60 px şok halkası |
-| Trafik ve kamyon | PASS | `test_truck_hatch` (173), `test_enemy_warnings` (32), `browser_warnings` |
-| Cam Ormanı | PASS | Tek biyom 400 m + omuz parıltıları (`road_biomes.gd`), 3 girdi ailesi web oynanışı |
-| Mühür-01 | PASS | `test_boss_encounters` (45), `test_combat_events` (38), Faz 1–2 görsel kontrolü |
-| Bitiş | PASS | 399.9 m boss kilidi + ara sahneye tek geçiş (`browser_linear` × 3) |
-| Yan yana | PASS | `test_road_story` (214), Emre `0.28`, sabit temaslar, 2 yön + aftermath katmanı |
-| Kayıt/retry | PASS | `test_save_recovery` (18), Web `localStorage` aynası (`cliffReload: true`), `browser_perf` 5 tekrar |
-| Menü/HUD | PASS (OS-font FAIL açık) | `test_ui_readability` (208), `test_hud_text` (288), `browser_appearance`, `browser_quality` |
-| Mobil/gamepad | PASS (emüle; fiziksel NOT TESTED) | `browser_forge` (6 cihaz + pad), `browser_linear` (touch + pad) |
-| Sanat/kimlik | PASS (teknik) | `test_visual_art` (114), mevcut oranlar/çizimler korundu |
-| Ses | PASS (teknik; insan dinleme NOT TESTED) | `test_audio_world` (59), 15 SFX + 3 katman, statik önbellek, 5 tekrar temizliği |
-| Performans | PASS (emüle; normal 60 FPS FAIL açık) | `browser_perf` (SwiftShader düşük güç p50 33.4–50.0 ms, 0 hata) |
-| Mevcut ikinci etap | PASS | `test_cliff_rescue` (93), 3 girdi ailesi tam 2-etap regresyonu |
-| CI/main/Pages | PASS | Üç iş başarılı. Canlı sürüm `0.16.0` ve yayın SHA’sı `6947a391b5c9`. [Yayın çalıştırması](https://github.com/kaansavukduran/drive-by-wire/actions/runs/45152049217) |
-| Gerçek kullanıcı kabulü | NOT TESTED | Kullanıcının gerçek oynanış ve estetik geri bildirimi bekleniyor |
+| Native Godot 4.6.3 | PASS | 33/33 takım, 2.544/2.544 kontrol. %19 boss ölçeği, ön ve arka yönlerde atlas yoğunluğu, namlu ve mermi konumu, kamyon kapağı, uçurumda araç teması ve karakterlerin sabit ayak noktaları. |
+| Chromium Web export | PASS | 1280 × 720 masaüstü ve 390 × 844 dokunmatik portre. Üç araç için seçim, kayıtlı araçla yeniden açılış, sağ ve sol yatış, nötr poz. |
+| Dünya atlası | PASS | 2.048 × 2.832 içindeki 110 örneğin tamamı dolu ve birbirinden ayrı. Aion’un araç kaynak yoğunluğu iki katına çıktı. |
+| Fiziksel cihaz ve gerçek kullanıcı kabulü | NOT TESTED | Yerel Godot ve Chromium emülasyonu kullanıldı. |
 
-Tekrar: `GODOT=.ci-godot/bin/godot bash tests/run_all.sh`; `GODOT_BIN=.ci-godot/bin/godot python3 packaging/build_web.py`; `node tests/browser_loading.cjs`; `node tests/browser_forge.cjs`; `DBW_INPUT=keyboard|touch|pad node tests/browser_linear.cjs`; `node tests/browser_perf.cjs`. Rollback tabanı `20bb505/0.15.0` (uzak taban `69904f45999e/0.13.3`).
+## 0.18.0 · Araç sprite stack
 
-## Yazılım denetimi ve kod optimizasyonu (2026-11-26, taban `3551b72`)
+Taban canlı `0.17.0` (`c462dc300bde`). Üç oyuncu aracı için 15 derinlik dilimi, 13 direksiyon pozu ve araç seçiminde 32° açıdan görünüm.
 
-| Kimlik | Önem | Bulgu | Durum | Kanıt |
-| --- | --- | --- | --- | --- |
-| SD-01 | Orta | Web `localStorage` aynası yazılamazsa (kota/gizli mod) eski ayna kalıyor; `load_data` aynayı dosyaya tercih ettiği için sonraki açılış ilerlemeyi geri alabiliyordu. | Düzeltildi | `save_store.gd`: yazma hatasında ayna silinir, dosya kaydı geçerli kalır. Web tarayıcı yeniden üretimi NOT TESTED (export şablonu bu oturumda kurulmadı). |
-| SD-02 | Düşük (performans) | `_update_hud` her 0.1 sn mayın düğmesine aynı font boyutunu yeniden yazıp temayı yeniden çözüyordu (~32 µs/çağrı). | Düzeltildi | Değer değişmedikçe atlanır. Headless ölçüm 5 tekrar medyan: HUD 73.7 → 36.9 µs/çağrı. |
-| SD-03 | Düşük (performans) | `Art.region` her çizim çağrısında JSON sözlüğünden hücre dikdörtgeni hesaplıyordu. | Düzeltildi | Sayfa/indeks başına bir kez hesaplanır: 1.15 → 0.68 µs/çağrı. Çizim karesine etkisi ESTIMATED. |
-| SD-04 | Düşük (bakım) | 0.13.0'da kaldırılan dodge/hız/ram komutlarının `_execute` dalları ve `ram_left` çarpışma dalı erişilemezdi; mayın basılıyken her karede kullanılmayan `speed_step` okunuyordu. | Kaldırıldı | 33 süit aynı PASS sayılarıyla geçti; tohum 42 tam koşu önce/sonra aynı (6790 puan, 39 düşman, 109.1 s). |
-| SD-05 | Öneri | Run başına `_cfg` önbelleği denendi. | Reddedildi | Simülasyon 59.5 → 59.7 µs/kare; gürültü eşiği altında, geri alındı. |
+| Kontrol | Sonuç | Kanıt |
+| --- | --- | --- |
+| Native Godot 4.6.3 | PASS | 33/33 takım ve 2.529/2.529 kontrol. Atlas sınırları, 42 ayrı kare, sprite/hasar merkezi, silah ve mayın noktaları, azaltılmış hareket ve RNG ayrımı. |
+| Chromium release export | PASS | 1280×720 masaüstü ve 390×844 dokunmatik portre. Üç araç seçildi, yenileme sonrası kayıtlı araç sürüşte açıldı. Klavye ve dokunmatik joystick ile iki yatış yönü ve düz poza dönüş doğrulandı. |
+| Paket | PASS | Araç başına tek hazır sprite. Yerel karşılaştırmada Web PCK 32,37 MB → 32,53 MB. Düzenlenebilir kesit paftası araç kaynakları arasında. |
+| Web performansı | PASS | Chromium SwiftShader, düşük güç koşusunda Cam Ormanı p95 16,8 ms. Beş oyun içi yeniden sürüş hata vermedi. |
+| Fiziksel cihaz ve kullanıcı değerlendirmesi | NOT TESTED | Chromium dokunmatik emülasyonu kullanıldı. |
 
-Açık sınır: SwiftShader web 60 FPS FAIL'i render/raster tarafındadır; bu turda `browser_perf` yeniden koşulmadı (NOT TESTED).
+Yeniden doğrulama için `bash tests/run_all.sh` ve yerel Web export’a karşı `node tests/browser_vehicle_stack.cjs`.
+
+## 0.17.0 · Forge doğrulaması
+
+Başlangıç GitHub `main` ve Pages `0.16.0` (`3551b72619ee`). Eski yayın, yerel doğrulama ve platform sınırları [0.16.0 QA arşivinde](history/QA-v0160.md).
+
+| Alan | Sonuç | Kanıt |
+| --- | --- | --- |
+| Native Godot 4.6.3 | PASS | 33/33 takım, 2.427/2.427 kontrol. |
+| Yerel Web release export | PASS | Godot 4.6.3. Chromium `156.0.8078.79` masaüstü, dikey ve yatay yükleme. 30 saniye WASM beklemesi ve PCK hata/yeniden dene akışı. |
+| Chromium yerleşimleri | PASS | Masaüstü, telefon dikey/yatay, tablet dikey/yatay ve düşük güçlü telefon. |
+| Klavye | PASS | İki savaş ve iki ara sahne. Mühür-01 ve Yankı-02 dörder kez saldırdı. Tek replik atlandı ve kurtarış sırasında yenileme doğru adıma döndü. Son regresyon, zafer animasyonunda mesafenin 400 m’de kaldığını denetler. |
+| Dokunmatik | PASS | İki savaş ve iki ara sahne. Mühür-01 dört, Yankı-02 altı kez saldırdı. Toplu replik atlamada yarış ve tuzak oynadı. Kurt’un dünya noktası dönüşte korundu. Kapanış yeniden açıldı. |
+| Emüle gamepad | PASS | İki savaş ve iki ara sahne, kumandayla okuma, mücadele ve kapanış. |
+| Tehdit uyarıları | PASS | Gerçek arka giriş, saldırı hedefi ve ilerleme, mola sırasında sabit kaldı. |
+| Müzik | PASS | Chromium oturumlarında üç paketlenmiş OGG kaynağı kullanıldı. Native kaynak testi dosyaların açıldığını doğruladı. [Lisans ve kaynaklar](../THIRD_PARTY_NOTICES.md#music). |
+| Fiziksel cihaz, gerçek dinleme ve oyuncu kabulü | NOT TESTED | Tarayıcı girdi emülasyonu ve ses kaynağının oynatılması otomatik kanıttır. |
+| GitHub Pages yayını | PASS | `0.17.0` [46345323345 numaralı çalıştırmada](https://github.com/kaansavukduran/drive-by-wire/actions/runs/46345323345) yayımlandı ve canlı açılış doğrulandı. |
+
+## Web performansı
+
+Aynı Linux Chromium SwiftShader ortamı, 1280×720 tarayıcı alanı, düşük güç 640×360 render. Her sahne için gerçek klavye akışına yayılan beş 600 ms örnekleme penceresi. Değerler milisaniyedir.
+
+| Sahne | 0.16.0 p95 / p99 | 0.17.0 p95 / p99 | 50 ms üzeri kare önce / sonra |
+| --- | --- | --- | --- |
+| Cam Ormanı | 16,8 / 33,3 | 16,8 / 33,4 | 1 / 2 |
+| Mühür-01 | 16,8 / 33,3 | 16,8 / 33,3 | 0 / 0 |
+| Buzlu Arşiv | 16,8 / 33,4 | 16,8 / 33,3 | 0 / 1 |
+| Yankı-02 | 16,8 / 33,3 | 16,7 / 16,8 | 0 / 1 |
+| Kurt’un kurtarışı | 16,7 / 16,8 | 16,8 / 16,8 | 0 / 0 |
+
+Ayrı açılış ve yeniden sürüş koşusunda soğuk açılış 2.896 → 2.474 ms, menü p95 33,4 → 33,4 ms. İki sürüm de aynı tarayıcı belgesi içinde beş ardışık yeniden sürüşü tamamladı. Sürüşte ayrılmış WASM belleği her tekrarda 69,73 MB kaldı. Adayın tekrarlarındaki JS heap 13,78–17,33 MB arasında değişti. PCK 30,59 → 32,37 MB oldu. Uçurum parçasını 12 saniyeye indirmek ilk aday PCK’sından 1,28 MB çıkardı. Bunlar bu ortama ait ölçümlerdir.
+
+0.16.0’ın ilk tekrarlı yükleme koşusunda kapanmış yükleme katmanına ilerleme olayı ulaştı. 0.17.0 geç olayı durduruyor. Adayın yenileme ve yükleme kurtarma kontrollerinde aynı hata gözlenmedi.
+
+Yeniden doğrulama için Godot 4.6.3 ile `bash tests/run_all.sh`, Web export için `GODOT_BIN=godot python3 packaging/build_web.py`. Yerel HTTP sunucusuna karşı `DBW_INPUT=keyboard|pad|touch node tests/browser_linear.cjs` ve `node tests/browser_perf.cjs`.

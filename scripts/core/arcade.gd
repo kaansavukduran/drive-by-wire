@@ -25,10 +25,12 @@ func award(base: int) -> int:
 	chain += 1
 	best_chain = maxi(best_chain, chain)
 	chain_left = float(cfg.get("chain_seconds", 5.0))
-	var multiplier := mini(1 + int((chain - 1) / 3), int(cfg.get("max_multiplier", 4)))
-	var points := base * multiplier
+	var points := base * multiplier()
 	score += points
 	return points
+
+func multiplier() -> int:
+	return mini(1 + int(maxi(0, chain - 1) / 3), int(cfg.get("max_multiplier", 4)))
 
 func break_chain() -> void:
 	chain = 0
