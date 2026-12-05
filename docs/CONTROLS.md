@@ -18,7 +18,7 @@ Ateş ve mayın aynı anda kullanılabilir; parmak sahipliği, bırakma/iptal, o
 
 ## Sürüş kamerası
 
-Açı düğmesi, klavyede V veya gamepad’de sağ analog çubuğa basma otomatik, yukarı, sağa, aşağı ve sola bakan kuş bakışı görünümleri sırayla seçer. Seçim cihazdaki oyun kaydıyla açılır. Otomatik mod etap yolunda dönüşler uygular ve çatışma sonu için yukarı bakan görünüşe gelir. Azaltılmış hareket seçeneğinde geçişler anlıktır. Kamera dönerken oklar ve joystick ekrandaki yönü izler. Ateş aracın önü, mayın aracın arkası boyunca çalışır.
+Açı düğmesi, klavyede V veya gamepad’de sağ analog çubuğa basma otomatik, yukarı, sağa, aşağı ve sola bakan kuş bakışı görünümleri sırayla seçer. Seçim cihazdaki oyun kaydıyla açılır. Otomatik mod etap yolunda çeyrek dönüşler uygular ve çatışma sonu için yukarı bakan görünüşe gelir. 0.24.0'dan beri otomatik mod dikey telefon ekranında yolu hep yukarı bakar tutar, yolu ekranın aşağısına çevirmez ve 180° dönmez; her dönüşten yaklaşık iki saniye önce "YOL DÖNÜYOR" bildirimi çıkar. Elle seçilen dört yön değişmedi. Azaltılmış hareket seçeneğinde geçişler anlıktır. Kamera dönerken oklar ve joystick ekrandaki yönü izler. Ateş aracın önü, mayın aracın arkası boyunca çalışır.
 
 ## Boss antrenmanı
 

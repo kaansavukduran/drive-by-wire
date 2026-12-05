@@ -103,6 +103,23 @@ try{
      },png.toString('base64'));
      assert(result.greenFallbackPixels<10,'road art covers the lower edge throughout the portrait race');
     }
+    if(stage===0&&q.chapter.step==='race'&&q.view[0]>q.view[1]){
+     // 0.24.0: mirrored shoulder swaths must still fill both sides of a wide screen.
+     result.sideVoidRatio=await page.evaluate(async base64=>{
+      const blob=await (await fetch('data:image/png;base64,'+base64)).blob();
+      const image=await createImageBitmap(blob);
+      const canvas=new OffscreenCanvas(image.width,image.height);
+      const context=canvas.getContext('2d');context.drawImage(image,0,0);
+      const band=Math.floor(image.width*.1),top=Math.floor(image.height*.12),bottom=Math.floor(image.height*.7);
+      let dark=0,total=0;
+      for(const x0 of [0,image.width-band]){
+       const {data}=context.getImageData(x0,top,band,bottom-top);
+       for(let i=0;i<data.length;i+=4){total++;if(data[i]<22&&data[i+1]<22&&data[i+2]<26)dark++;}
+      }
+      return dark/total;
+     },png.toString('base64'));
+     assert(result.sideVoidRatio<.2,'roadside scenery fills both screen edges in the landscape race');
+    }
    }
    if(q.paused){await tap(q.resume);continue;}
    if(stage===1&&q.chapter.step==='check'&&mode==='touch'&&!rotated){const pos=q.cliff.kurt_foot;await page.setViewportSize({width:844,height:390});await wait(()=>window.__dbwQA.paused);assert.deepEqual((await state()).cliff.kurt_foot,pos);await tap((await state()).resume);rotated=true;continue;}

@@ -58,6 +58,19 @@ static func _draw_strip(canvas: CanvasItem, tile: Texture2D, y: float, x: float,
 	canvas.draw_texture_rect_region(tile, Rect2(x, y, width, PERIOD), Rect2(source * DENSITY, 0, width * DENSITY, PERIOD * DENSITY))
 
 
+## Horizontally mirrored region. A negative rect size is not drawn by every renderer,
+## so the flip lives in the UVs and composes with the caller's canvas transform.
+static func _draw_mirrored(canvas: CanvasItem, tile: Texture2D, dest: Rect2, src: Rect2) -> void:
+	var size := Vector2(tile.get_size())
+	var u0 := src.end.x / size.x
+	var u1 := src.position.x / size.x
+	var v0 := src.position.y / size.y
+	var v1 := src.end.y / size.y
+	var points := PackedVector2Array([dest.position, Vector2(dest.end.x, dest.position.y), dest.end, Vector2(dest.position.x, dest.end.y)])
+	var uvs := PackedVector2Array([Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1)])
+	canvas.draw_polygon(points, PackedColorArray([Color.WHITE]), uvs, tile)
+
+
 static func _draw_shoulder(canvas: CanvasItem, tile: Texture2D, y: float, left: float, right: float, source_x: float) -> void:
 	# Swaths are laid outward from the road edge and every other one is mirrored, so
 	# each swath meets its neighbour (and the road tile) on the same source column
@@ -77,7 +90,7 @@ static func _draw_shoulder(canvas: CanvasItem, tile: Texture2D, y: float, left: 
 			var width := end - start
 			if k % 2 == 0:
 				var src := Rect2((source_x + b - end) * DENSITY, 0, width * DENSITY, PERIOD * DENSITY)
-				canvas.draw_texture_rect_region(tile, Rect2(end, y, -width, PERIOD), src)
+				_draw_mirrored(canvas, tile, Rect2(start, y, width, PERIOD), src)
 			else:
 				var src := Rect2((source_x + start - a) * DENSITY, 0, width * DENSITY, PERIOD * DENSITY)
 				canvas.draw_texture_rect_region(tile, Rect2(start, y, width, PERIOD), src)
