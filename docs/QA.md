@@ -1,5 +1,16 @@
 # Drive-By Wire · QA
 
+## 0.25.1 · Daha az yazı
+
+Godot 4.6.3 native 35 takım ve 2.973 kontrol PASS.
+
+- UI-25-05: etap sonu kutusunda yedi satır vardı (rota adı, hedef, güven, sonuç cümlesi). Şimdi en fazla dört satır: sonuç, puan/rekor, mesafe/düşman, tek Omega-3 cümlesi. Kutu yatayda 380 × 250 → 340 × 148 birim. Güven ve rota hedefi kayda yazılmaya devam eder; cümle yol günlüğünde kalır.
+- UI-25-06: Mola'daki açı düğmesi "Açı: Açı Oto" diye tekrar ediyordu, artık "Açı Oto".
+- UI-25-07: ayarlar başlığındaki "Sana göre bir yol" eki kaldırıldı. Telefonda tek sayfaya sığan ayarlarda "1 / 1" ve Önceki/Sonraki satırı gizlenir.
+- UI-25-08: Garaj'ın alt bilgisi "v · Güven · Sefer · Rekor · En uzun" → "v · Rekor". "13 etaplık hikâye" satırı ve boş zemin kutusu kaldırıldı. "Hızlı sürüş · Space" düğmesi "Oyna" oldu.
+- Chromium klavye ve dokunmatik tam oyun turları ve browser_road_camera PASS, konsol hatası yok.
+- Fiziksel cihaz ve insan testi NOT TESTED.
+
 ## 0.25.0 · Araba seç, oyna
 
 Godot 4.6.3 native 35 takım ve 2.973 kontrol PASS.

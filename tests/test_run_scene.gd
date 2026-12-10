@@ -109,7 +109,7 @@ func _process(_delta: float) -> bool:
 	game.dodge_left = 0.0
 	game._damage_player(50.0)
 	h.check("run over", game.over)
-	h.check("end panel visible with distance and trust", game.end_panel.visible and game.end_panel.text.contains("Mesafe") and game.end_panel.text.contains("Güven"))
+	h.check("short end panel shows score and distance", game.end_panel.visible and game.end_panel.text.contains("PUAN") and game.end_panel.text.contains(" m · ") and game.end_panel.text.count("\n")<=4)
 	var saved: Dictionary = game.store.load_data()
 	h.near("trust saved to file", float(saved["trust"]), float(game.momo.trust), 0.01)
 	game.store.clear()
