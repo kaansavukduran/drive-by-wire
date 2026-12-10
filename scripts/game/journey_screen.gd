@@ -42,6 +42,10 @@ func _ready() -> void:
  if Session.story_mode and campaign["phase"] in ["interlude","continued"]:
   get_tree().call_deferred("change_scene_to_file",Session.play_scene())
   return
+ if Session.story_mode and not Session.show_briefing:
+  # Quick start: the briefing conversation is copied into the run's journal by main.
+  _choose(str(Book.departure(campaign)["id"]))
+  return
  panel=PanelContainer.new()
  panel.theme=UiSkin.theme()
  var frame: StyleBoxFlat=UiSkin.panel(Color("9de1c3")).duplicate()

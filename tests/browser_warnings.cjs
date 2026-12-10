@@ -15,7 +15,7 @@ try{
  await page.goto(base+'/?qa&qa_render=low');await tap((await screen('title')).play);
  let captured=false;
  for(let attempt=0;attempt<3&&!captured;attempt++){
-  let s=await screen('briefing');
+  let s; // 0.25.0: depart() accepts the direct road start or a briefing.
   await require('./browser_briefing.cjs').depart(page,tap);
   const start=Date.now();let supportAt=Date.now();
   while(Date.now()-start<65000){

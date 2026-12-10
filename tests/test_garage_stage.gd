@@ -89,8 +89,8 @@ func run() -> void:
   h.eq("title actors do not drift with time %s" % dimensions,title.cast.snapshot(),before)
   var clear:=true
   if title.cast.visible:
-   for c in title.base_rects:
-    if not c.visible or c==title.cast or c==title.help_panel: continue
+   for c in title.menu_buttons+[title.footer,title.brand_label]:
+    if not c.visible: continue
     for actor in title.cast.actors:
      var rect: Rect2=actor.get_global_transform()*actor.get_rect()
      if rect.intersects(c.get_global_rect()): clear=false

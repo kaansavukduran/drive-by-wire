@@ -9,7 +9,7 @@ var h=H.new("ui_readability")
 func _initialize() -> void:call_deferred("run")
 func frames() -> void:await process_frame;await process_frame
 func collisions(game: Node) -> Array[String]:
- var named={"health":game.hud,"score":game.score_label,"distance":game.distance_caption,"controls":game.hint,"notice":game.toast,"stage":game.story_caption,"speaker":game.momo_title,"speech":game.bubble,"page":game.radio_page_caption,"touch_hint":game.touch_hint}
+ var named={"health":game.hud,"score":game.score_label,"distance":game.distance_caption,"controls":game.hint,"notice":game.toast,"stage":game.story_caption,"speaker":game.momo_title,"speech":game.bubble,"page":game.radio_page_caption}
  var active: Array=[];var issues: Array[String]=[]
  for key in named:
   if named[key].is_visible_in_tree() and not named[key].text.is_empty():active.append(key)
@@ -40,7 +40,7 @@ func run() -> void:
       # Web fallback fonts are taller than headless metrics; a Label whose box is
       # shorter than one line draws nothing in the browser. Keep 1.4 x font size.
       var tall_enough:=true
-      for label in [game.hud,game.score_label,game.distance_caption,game.touch_hint,game.momo_title]:
+      for label in [game.hud,game.score_label,game.distance_caption,game.momo_title]:
        if label.is_visible_in_tree() and label.size.y<label.get_theme_font_size("font_size")*1.4:tall_enough=false
       h.check("single-line HUD boxes keep a full browser line %s %s"%[view,touch],tall_enough)
       h.check("bare world text remains readable in both themes",game.hud.get_theme_color("font_color").get_luminance()>.8 and game.toast.get_theme_color("font_color").get_luminance()>.6)

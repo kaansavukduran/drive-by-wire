@@ -14,6 +14,9 @@ static var campaign_state: Dictionary = {}
 static var campaign_save_failed := false
 static var view_ending := ""
 static var practice_boss := -1
+## 0.25.0: story stages start straight from the title. The briefing screen opens
+## only when a caller asks for it (tests, or a future "read the story" entry).
+static var show_briefing := false
 
 static func begin_practice(boss_index: int) -> void:
  practice_boss = boss_index

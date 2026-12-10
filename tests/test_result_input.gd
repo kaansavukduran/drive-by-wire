@@ -89,7 +89,7 @@ func run() -> void:
  game=await fixture();game._end_run("survived");await frames();await pad(JOY_BUTTON_A)
  h.check("A activates next chapter without mouse",current_scene.get("chapter")!=null and current_scene.campaign["phase"]=="interlude")
  game=await fixture();game._end_run("destroyed");await frames();await pad(JOY_BUTTON_A)
- h.check("A activates retry without advancing chapter",current_scene.get("choices")!=null and current_scene.campaign["stage"]==0)
+ await frames();h.check("A retries the same chapter straight on the road",current_scene.get("boss")!=null and current_scene.campaign["stage"]==0)
  Controls.install({"drive_mine":KEY_V})
  var custom:=InputEventKey.new();custom.physical_keycode=KEY_V
  h.check("custom keyboard mine binding remains usable",InputMap.event_is_action(custom,"drive_mine"))

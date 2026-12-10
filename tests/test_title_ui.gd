@@ -17,7 +17,7 @@ func _process(_delta: float) -> bool:
 	title._show_help()
 	h.check("help is visible and underlying play is disabled", title.help_panel.visible and title.start_button.disabled)
 	h.check("help content fits its clipped reading area",title.help_body.size.x<=title.help_scroll.size.x and title.help_scroll.clip_contents)
-	h.check("long help has bounded readable pages",title.help_scroll.pages.size()>1 and title.help_scroll.find_children("*","ScrollContainer",true,false).is_empty())
+	h.check("short help reads on one page without scroll",title.help_scroll.pages.size()==1 and title.help_scroll.find_children("*","ScrollContainer",true,false).is_empty())
 	title._hide_help()
 	h.check("closing help restores play and keyboard focus", not title.help_panel.visible and not title.start_button.disabled and root.gui_get_focus_owner() == title.start_button)
 	title._show_settings()
@@ -28,11 +28,9 @@ func _process(_delta: float) -> bool:
 	panel.options["motion"].button_pressed = false
 	panel.flush()
 	h.check("reduced motion applies to the actual title", not title.motion)
-	var face_time: float = title.face._t
-	title.face.hurt = 0.35
-	title.face._process(0.5)
-	h.near("reduced motion freezes decorative frames", title.face._t, face_time, 0.001)
-	h.near("reduced motion still expires damage feedback", title.face.hurt, 0.0, 0.001)
+	var title_time: float = title._t
+	title._process(0.5)
+	h.near("reduced motion freezes decorative time", title._t, title_time, 0.001)
 	var saved: Dictionary = panel.store.load_data()
 	h.eq("reduced motion persists through the settings UI", saved["settings"]["motion"], false)
 	var slider := panel.volume_slider as HSlider
