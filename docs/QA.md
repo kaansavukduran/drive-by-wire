@@ -11,7 +11,7 @@ Godot 4.6.3 native 35 takım ve 2.973 kontrol PASS.
 - Yardım tek sayfaya indi; tek sayfalık okuyucuda Önceki/Sonraki satırı gizlenir.
 - test_ui_readability skor/mesafe/etap başlığı çakışmasını ilk yerleşimde FAIL verdi, düzeltildi.
 - Chromium klavye ve dokunmatik tam oyun turları PASS, konsol hatası yok. browser_road_camera masaüstü ve dikey ekranda Mola → Açı yoluyla dört yön PASS.
-- browser_forge, browser_quality ve browser_perf yeni akışa uyarlandı, bu sürümde çalıştırılmadı: NOT TESTED. browser_smoke eski sabit koordinatlar kullanıyor, güncel değil: NOT TESTED.
+- browser_warnings yeni akışta PASS. browser_forge, browser_quality, browser_perf, browser_truck_hatch, browser_update ve browser_vehicle_stack yeni akışa uyarlandı, bu sürümde çalıştırılmadı: NOT TESTED. browser_smoke eski sabit koordinatlar kullanıyor, güncel değil: NOT TESTED.
 - Fiziksel telefon, gerçek kumanda, insan eğlence testi ve canlı Pages NOT TESTED.
 
 ## 0.24.0 · Okunur HUD, dik otomatik kamera, dikişsiz kenar

@@ -47,7 +47,7 @@ async function verify(browser, name, viewport, touch) {
     await page.reload();
     await screen('title');
     await tap((await state()).play);
-    await screen('briefing');
+    // 0.25.0: depart() handles the direct road start.
     await depart(page, tap);
     let driving = await state();
     assert.equal(driving.vehicle_stack.row, 2, 'vehicle selection persists into actual driving');
