@@ -95,7 +95,7 @@ async function heapBytes(cdp) {
 
     // Enter Stage 1 Cam Ormanı via the linear briefing
     await tap((await q()).play);
-    await waitScreen('briefing');
+    // 0.25.0: Oyna leads straight to the road; depart() tolerates either screen.
     await require('./browser_briefing.cjs').depart(page,tap);
     await waitScreen('run');
 
@@ -118,7 +118,7 @@ async function heapBytes(cdp) {
       await page.waitForTimeout(250);
       await page.keyboard.press('Tab');
       await page.keyboard.press('Enter');
-      await waitScreen('briefing');
+      // 0.25.0: Oyna leads straight to the road; depart() tolerates either screen.
       await require('./browser_briefing.cjs').depart(page,tap);
       await waitScreen('run');
       await page.keyboard.down('Space');

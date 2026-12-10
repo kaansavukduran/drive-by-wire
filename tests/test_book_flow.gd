@@ -13,11 +13,11 @@ func tap(code: int=JOY_BUTTON_A) -> void:
  e=e.duplicate();e.pressed=false;Input.parse_input_event(e);Input.flush_buffered_events();await frames()
 func run() -> void:
  Store.new().clear();Session.campaign_state={};change_scene_to_file("res://scenes/title.tscn");await frames();await tap()
- h.eq("one linear departure action",current_scene.choices.size(),1)
+ await frames(4)
+ h.check("Oyna enters combat without a briefing screen",current_scene.get("boss")!=null)
  for stage in 2:
   h.eq("chapter index follows fixed order",current_scene.campaign["stage"],stage)
-  while current_scene.page_index==0:await tap()
-  await tap();var game:=current_scene
+  var game:=current_scene
   if not h.check("A enters actual combat for both stages",game.get("boss")!=null):quit(h.finish());return
   game.set_physics_process(false);game.rng.seed=42+stage
   var visible_traffic := {}
@@ -51,13 +51,12 @@ func run() -> void:
   h.eq("gamepad advances full interlude",game.chapter["step"],"complete")
   if stage==1:h.check("rescue animation and promise actually reached",seen.has("impact") and seen.has("exit") and seen.has("check") and seen.has("thanks") and seen.has("promise"))
   while game.page+1<game.pages.size():await tap()
-  await tap()
+  await tap();await frames(4)
  h.eq("end of current content, no third route",current_scene.heading.text,"DEVAM EDECEK")
  h.eq("persisted boundary",[Store.new().load_data()["campaign"]["stage"],Store.new().load_data()["campaign"]["phase"]],[2,"continued"])
  Session.campaign_state={};change_scene_to_file("res://scenes/title.tscn");await frames();await tap()
  h.eq("reopening completed save stays at continued",current_scene.heading.text,"DEVAM EDECEK")
- await tap();h.eq("explicit restart opens first chapter",current_scene.campaign["stage"],0)
- while current_scene.page_index==0:await tap()
- await tap();var game:=current_scene;game.set_physics_process(false);game._damage_player(1000);await tap()
+ await tap();await frames(4);h.eq("explicit restart opens first chapter",current_scene.campaign["stage"],0)
+ var game:=current_scene;game.set_physics_process(false);game._damage_player(1000);await tap();await frames(4)
  h.eq("failure retries same stage",current_scene.campaign["stage"],0)
  Store.new().clear();Session.story_mode=false;Session.campaign_state={};quit(h.finish())

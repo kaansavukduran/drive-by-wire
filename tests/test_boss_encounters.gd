@@ -51,7 +51,7 @@ func run() -> void:
  game.touch_enabled=true;game._layout();game._notice("ROBOT SALDIRISI\nMühür-01");game._process(.01)
  var sample=Boss.new();sample.start(0);sample.position=Vector2(320,150)
  var rendered=Rect2(game.to_global(sample.rect().position),sample.rect().size*game.scale)
- h.check("touch landscape feedback clears front robot and steering hint",not rendered.intersects(game.toast.get_global_rect()) and not rendered.intersects(game.story_caption.get_global_rect()) and not game.touch_hint.visible)
+ h.check("touch landscape feedback clears front robot and steering hint",not rendered.intersects(game.toast.get_global_rect()) and not rendered.intersects(game.story_caption.get_global_rect()))
  var finish:=float(Book.road(Session.campaign_state)["finish"])
  game.distance=float(Book.road(Session.campaign_state)["boss_at"])-.1;game._simulate(.02)
  h.check("real story reaches an actual boss",game.boss.active and game.boss.started)

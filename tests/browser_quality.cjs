@@ -32,10 +32,7 @@ fs.mkdirSync(output,{recursive:true});
     await page.waitForTimeout(250);
    };
    await page.evaluate(()=>{const event=new Event('gamepadconnected');Object.defineProperty(event,'gamepad',{value:window.__pad});window.dispatchEvent(event);});
-   await tap(0); // Title -> story briefing.
-   await page.waitForFunction(()=>window.__dbwQA?.screen==='briefing',null,{timeout:15000});
-   while(await page.evaluate(()=>window.__dbwQA?.page===0)) await tap(0);
-   await tap(0); // Continue onto the road with A.
+   await tap(0); // Title -> road (0.25.0 quick start).
    await page.waitForFunction(()=>Number(document.documentElement.dataset.gameFps)>0,null,{timeout:15000});
    const samples=[];
    for(let i=0;i<3;i++){

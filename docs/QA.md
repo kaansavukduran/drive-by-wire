@@ -1,5 +1,19 @@
 # Drive-By Wire · QA
 
+## 0.25.0 · Araba seç, oyna
+
+Godot 4.6.3 native 35 takım ve 2.973 kontrol PASS.
+
+- UI-25-01 (ilk kanıt, 0.24.0 Chromium 1280 × 720 ve 390 × 844): başlıkta altı düğme, iki satır tanıtım ve kontrol metni vardı. Yola çıkmak için Oyna → Atla → Yola çık, yani üç basış gerekiyordu. Sürüşte büyük konuşma kutusu, Açı ve Mola düğmeleri ve "SÜRÜŞ · 4 YÖN" etiketi vardı. Şimdi başlıkta araba seçici (< araba >), tek birincil Oyna ve tek satır Garaj · Bölümler · ? · Ayarlar var. Araba seçimi kayda yazılır; araba görseline basınca dört açılı galeri açılır.
+- UI-25-02: Oyna, ara sahne sonrası ve yeniden deneme hazırlık ekranı olmadan yola çıkar. Chromium ölçümünde Oyna basışından yol ekranına 0,9 sn. Hazırlık konuşması yol günlüğünde kalır.
+- UI-25-03: Açı seçimi Mola menüsüne taşındı (V ve sağ çubuk korunur). Sürüş etiketi kaldırıldı. Etap başlığı ilk 5 sn ve boss sırasında görünür. Skor ve mesafe tek satırda. Konuşma kutusu 112 → 62 birim (yatay), sayfa sayacı kısa "1/3". Mola menüsü: Devam, Ayarlar, Yeniden sür, Ana menü, Açı, Yol günlüğü.
+- UI-25-04: araba adı etiketi oluşturulurken sıfır genişlikte kelime kaydırması yüzünden 237 birim yüksekliğe kilitleniyordu; arka plakası sahnenin dibine uzuyordu. Tek satır yapıldı.
+- Yardım tek sayfaya indi; tek sayfalık okuyucuda Önceki/Sonraki satırı gizlenir.
+- test_ui_readability skor/mesafe/etap başlığı çakışmasını ilk yerleşimde FAIL verdi, düzeltildi.
+- Chromium klavye ve dokunmatik tam oyun turları PASS, konsol hatası yok. browser_road_camera masaüstü ve dikey ekranda Mola → Açı yoluyla dört yön PASS.
+- browser_forge, browser_quality ve browser_perf yeni akışa uyarlandı, bu sürümde çalıştırılmadı: NOT TESTED. browser_smoke eski sabit koordinatlar kullanıyor, güncel değil: NOT TESTED.
+- Fiziksel telefon, gerçek kumanda, insan eğlence testi ve canlı Pages NOT TESTED.
+
 ## 0.24.0 · Okunur HUD, dik otomatik kamera, dikişsiz kenar
 
 Godot 4.6.3 native 35 takım ve 2.978 kontrol PASS.

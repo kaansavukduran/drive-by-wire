@@ -38,14 +38,7 @@ func run() -> void:
  title=current_scene
  await tap(JOY_BUTTON_A)
  await frames()
- h.eq("story briefing starts with authored dialogue",current_scene.page_index,0)
- await tap(JOY_BUTTON_DPAD_RIGHT)
- h.eq("D-pad moves from Devam to Atla",root.gui_get_focus_owner(),current_scene.radio_skip)
- await tap(JOY_BUTTON_A)
- h.eq("one press on Atla leads to the departure page",current_scene.page_index,1)
- h.eq("briefing skip focuses departure for the next press",root.gui_get_focus_owner(),current_scene.choices[0])
- await tap(JOY_BUTTON_A)
- await frames()
+ await frames(4)
  var game := current_scene
  if not h.check("A starts from focused title without a keyboard",game!=title and game.get("lane")!=null):
   quit(h.finish())

@@ -44,6 +44,7 @@ const FONT_TERM := preload("res://assets/fonts/VT323.ttf")
 const W := 640.0
 const HUD_FONT_MIN := 12
 const CONTROL_HINT_SECONDS := 12.0
+const STAGE_CAPTION_SECONDS := 5.0
 const H := 360.0
 const FW := 64
 const FH := 96
@@ -198,7 +199,6 @@ var base_rects: Dictionary = {}
 var brand_label: Label
 var momo_title: Label
 var pause_button: Button
-var touch_hint: Label
 var story_caption: Label
 var touch_by_action: Dictionary = {}
 var journal_panel: PanelContainer
@@ -400,9 +400,6 @@ func _build_ui() -> void:
 	toast.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 	pause_button = _control_button(ui, Rect2(466, 292, 156, 42), "Mola · Esc", func(): _set_paused(true))
 	pause_button.focus_mode = Control.FOCUS_NONE
-	camera_button = _control_button(ui, Rect2(), road_camera.label(), _cycle_camera)
-	camera_button.focus_mode = Control.FOCUS_NONE
-	camera_button.tooltip_text = "Kuş bakışı yönü · V / sağ çubuğa bas"
 	_build_pause(ui)
 	_build_touch(ui)
 	_build_journal(ui)
@@ -503,7 +500,7 @@ func _build_pause(parent: Node) -> void:
 	column.add_theme_constant_override("separation", 4)
 	pause_panel.add_child(column)
 	var title := Label.new()
-	title.text = "MOLA · Yol seni bekler"
+	title.text = "Mola"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	var items := [
@@ -511,7 +508,8 @@ func _build_pause(parent: Node) -> void:
 		["Ayarlar", func():
 			pause_panel.hide()
 			settings_panel.open()],
-		["Tekrar antrenman" if practice_stage>=0 else "Yeniden sür", func(): _confirm_abandon(_restart_run)], ["Bölümlere dön" if practice_stage>=0 else "Garaja dön", func(): _confirm_abandon(_to_garage)], ["Ana menü", func(): _confirm_abandon(_to_title)],
+		["Tekrar antrenman" if practice_stage>=0 else "Yeniden sür", func(): _confirm_abandon(_restart_run)], ["Bölümlere dön" if practice_stage>=0 else "Ana menü", func(): _confirm_abandon(_to_garage if practice_stage>=0 else _to_title)],
+		["Açı: " + road_camera.label(), _cycle_camera],
 		["Yol günlüğü", _open_journal],
 	]
 	for item in items:
@@ -521,6 +519,9 @@ func _build_pause(parent: Node) -> void:
 		UiSkin.style_button(button)
 		button.pressed.connect(item[1])
 		column.add_child(button)
+		if item[1] == _cycle_camera:
+			camera_button = button
+			button.tooltip_text = "Kuş bakışı yönü · V / sağ çubuğa bas"
 	var touch_toggle := CheckButton.new()
 	touch_toggle.text = "Dokunmatik kontroller"
 	touch_toggle.button_pressed = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
@@ -597,11 +598,6 @@ func _build_touch(parent: Node) -> void:
 		touch_by_action[action]=button
 	joystick=Joystick.new()
 	parent.add_child(joystick)
-	touch_hint = _label(parent,ui_theme,Vector2(8,278),Vector2(176,30))
-	touch_hint.text="SÜRÜŞ · 4 YÖN"
-	touch_hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	touch_hint.add_theme_font_size_override("font_size",10)
-	touch_hint.visible=touch_enabled
 
 
 func _notice(text: String) -> void:
@@ -670,7 +666,7 @@ func _input(event: InputEvent) -> void:
 		if not event.pressed:
 			if event.button_index==MOUSE_BUTTON_LEFT: mouse_fire=false
 			elif event.button_index==MOUSE_BUTTON_RIGHT: mouse_mine=false
-		elif event.pressed and road_touch_rect.has_point(event.position) and not camera_button.get_global_rect().has_point(event.position) and not pause_button.get_global_rect().has_point(event.position):
+		elif event.pressed and road_touch_rect.has_point(event.position) and not pause_button.get_global_rect().has_point(event.position):
 			if event.button_index==MOUSE_BUTTON_LEFT:
 				mouse_fire=true
 				_fire({})
@@ -694,7 +690,7 @@ func _cycle_camera() -> void:
 	if practice_stage<0:
 		save["settings"]["camera_mode"] = road_camera.mode
 		store.save_data(save)
-	camera_button.text = road_camera.label()
+	camera_button.text = "Açı: " + road_camera.label()
 	queue_redraw()
 
 
@@ -871,7 +867,7 @@ func _show_radio_page(remember: bool=true) -> void:
 	if remember:radio_offset=TextFit.offset_at(radio_pages,radio_page)
 	bubble.text=radio_pages[radio_page] if not radio_pages.is_empty() else ""
 	momo_title.text=str(Cast.NAMES.get(radio_speaker,"Omega-3"))
-	radio_page_caption.text=("%d / %d" if touch_enabled else "%d / %d · Tam metin günlükte") % [radio_page+1,radio_pages.size()] if radio_pages.size()>1 else ""
+	radio_page_caption.text="%d/%d" % [radio_page+1,radio_pages.size()] if radio_pages.size()>1 else ""
 	bubble_left=maxf(3.5,bubble.text.length()*0.055)
 
 func _advance_radio(delta: float) -> void:
@@ -1027,8 +1023,6 @@ func _process(delta: float) -> void:
 		_advance_radio(delta / maxf(Engine.time_scale, 0.01))
 		toast_left -= delta
 	toast.visible = toast_left > 0.0 and not paused and not over
-	if touch_enabled and not was_portrait:
-		touch_hint.visible=joystick.enabled and not box.visible and not toast.visible
 	hud_clock += delta
 	if hud_clock >= 0.1:
 		hud_clock = 0.0
@@ -1066,7 +1060,7 @@ func _update_hud() -> void:
 	hint.text = Controls.run_hint()
 	# The binding reminder is for the opening seconds; afterwards it only covers the road edge.
 	hint.visible = not box.visible and not over and not was_portrait and not touch_enabled and game_time < CONTROL_HINT_SECONDS
-	story_caption.visible=not paused and not over
+	story_caption.visible=not paused and not over and (boss.active or game_time < STAGE_CAPTION_SECONDS)
 	var chapter: int=int(campaign.get("stage",0))
 	var biome_name: String=Biomes.NAMES[Biomes.index(chapter,distance)]
 	story_caption.text=biome_name+" · "+("ETAP %d / %d" % [chapter+1,Book.AVAILABLE] if Session.story_mode else "YOL")
@@ -2121,8 +2115,6 @@ func _sync_touch() -> void:
 		joystick.enabled=show_controls
 		joystick.visible=show_controls
 		if not show_controls: joystick.reset()
-	if is_instance_valid(touch_hint): touch_hint.visible=show_controls and (was_portrait or toast_left<=0)
-	if is_instance_valid(camera_button): camera_button.visible=not paused and not over and not box.visible
 
 
 func _place(control: Control, rect: Rect2) -> void:
@@ -2142,26 +2134,25 @@ func _layout() -> void:
 	for node in [ui_panels[0],ui_panels[2],brand_label,mission,status_label,energy_bar,energy_caption]:node.hide()
 	face.scale=Vector2.ONE
 	radio_portrait.custom_minimum_size=Vector2.ZERO
-	for label in [hud,score_label,distance_caption,hint,toast,story_caption,touch_hint]:
+	for label in [hud,score_label,distance_caption,hint,toast,story_caption]:
 		label.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
 		label.add_theme_color_override("font_color",Color("f5f1e8"))
 		label.add_theme_color_override("font_outline_color",Color.BLACK)
 		label.add_theme_constant_override("outline_size",3)
 	story_caption.add_theme_color_override("font_color",Color("9de1c3"));toast.add_theme_color_override("font_color",Color("ffd18a"))
 	# Phone portrait/landscape render one HUD unit at ~1.08 CSS px; 12 keeps live text ~13 px.
-	for label in [hud,score_label,distance_caption,bubble,momo_title,toast,story_caption,touch_hint]:
+	for label in [hud,score_label,distance_caption,bubble,momo_title,toast,story_caption]:
 		label.add_theme_font_size_override("font_size",HUD_FONT_MIN)
 	radio_page_caption.add_theme_font_size_override("font_size",10)
 	distance_caption.show()
 	_place(hud,Rect2(12,2,176,20))
 	_place(hp_bar,Rect2(12,25,minf(180,view.x-100),10))
-	_place(score_label,Rect2(12,42,176,20));_place(distance_caption,Rect2(12,69,176,20))
+	_place(score_label,Rect2(12,40,84,20));_place(distance_caption,Rect2(106,40,94,20))
 	_place(pause_button,Rect2(view.x-76,8,64,44));pause_button.text="Mola"
-	_place(camera_button,Rect2(view.x-150,8,68,44))
 	_place(route_bar,Rect2(view.x/2-92,4,184,4));route_bar.visible=boss.active
 	_place(story_caption,Rect2(view.x/2-112,6,224,46))
-	_place(toast,Rect2(12,98 if touch_enabled else 182,172,100))
-	var radio_box:=Rect2(view.x-184,66,176,112)
+	_place(toast,Rect2(12,70 if touch_enabled else 154,172,100))
+	var radio_box:=Rect2(view.x-212,60,204,62)
 	if portrait:
 		_place(hp_bar,Rect2(12,25,minf(150,view.x-168),10))
 		_place(score_label,Rect2(12,41,92,20))
@@ -2169,7 +2160,7 @@ func _layout() -> void:
 		_place(route_bar,Rect2(12,68,view.x-24,5))
 		_place(story_caption,Rect2(12,75,view.x-24,38))
 		_place(toast,Rect2(12,200,view.x-24,80))
-		radio_box=Rect2(8,116,view.x-16,74)
+		radio_box=Rect2(8,116,view.x-16,62)
 		var play_height:=maxf(220,view.y-230)
 		var zoom:=minf(play_height/360.0,(view.x-24)/224.0)
 		world_zoom=zoom;world_origin=Vector2(view.x/2-320*zoom,80)
@@ -2189,20 +2180,14 @@ func _layout() -> void:
 		touch_by_action["drive_mine"].fit(Rect2(view.x-84,view.y-74,72,60))
 		_place(pause_panel,Rect2(offset+Vector2(170,40),Vector2(300,280)))
 	_place(ui_panels[1],radio_box)
-	if portrait:
-		face.position=radio_box.position+Vector2(8,8);face.scale=Vector2.ONE*.65
-		_place(radio_portrait,Rect2(radio_box.position+Vector2(8,8),Vector2(30,30)))
-		_place(momo_title,Rect2(radio_box.position+Vector2(48,4),Vector2(radio_box.size.x-58,18)))
-		_place(bubble,Rect2(radio_box.position+Vector2(48,24),Vector2(radio_box.size.x-58,32)))
-		_place(radio_page_caption,Rect2(radio_box.position+Vector2(48,56),Vector2(radio_box.size.x-58,16)))
-	else:
-		face.position=radio_box.position+Vector2(8,6);face.scale=Vector2.ONE*.7
-		_place(radio_portrait,Rect2(radio_box.position+Vector2(8,6),Vector2(32,32)))
-		_place(momo_title,Rect2(radio_box.position+Vector2(46,6),Vector2(120,30)))
-		_place(bubble,Rect2(radio_box.position+Vector2(8,42),Vector2(160,44)))
-		_place(radio_page_caption,Rect2(radio_box.position+Vector2(8,90),Vector2(160,16)))
-	_place(hint,Rect2(12,98,172,76));hint.visible=not touch_enabled and not portrait
-	_place(touch_hint,Rect2(10,view.y-172,128,20));touch_hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	face.position=radio_box.position+Vector2(6,6);face.scale=Vector2.ONE*.6
+	_place(radio_portrait,Rect2(radio_box.position+Vector2(6,6),Vector2(28,28)))
+	var text_w:=radio_box.size.x-46
+	_place(momo_title,Rect2(radio_box.position+Vector2(40,2),Vector2(text_w-36,20)))
+	_place(radio_page_caption,Rect2(radio_box.position+Vector2(radio_box.size.x-40,4),Vector2(34,16)))
+	radio_page_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	_place(bubble,Rect2(radio_box.position+Vector2(40,22),Vector2(text_w,36)))
+	_place(hint,Rect2(12,70,172,76));hint.visible=not touch_enabled and not portrait
 	var column:=pause_panel.get_child(0)
 	for child in column.get_children():
 		if child is BaseButton:child.custom_minimum_size.y=44 if portrait else 36
@@ -2215,7 +2200,7 @@ func _layout() -> void:
 	if not radio_text.is_empty():_reflow_radio()
 
 func _radio_snapshot() -> Dictionary:
-	var labels: Dictionary={"speech":bubble,"page":radio_page_caption,"status":status_label,"controls":hint,"stage":story_caption,"notice":toast,"mission":mission,"speaker":momo_title,"health":hud,"score":score_label,"energy":energy_caption,"distance":distance_caption,"brand":brand_label,"touch_hint":touch_hint}
+	var labels: Dictionary={"speech":bubble,"page":radio_page_caption,"status":status_label,"controls":hint,"stage":story_caption,"notice":toast,"mission":mission,"speaker":momo_title,"health":hud,"score":score_label,"energy":energy_caption,"distance":distance_caption,"brand":brand_label}
 	var widgets: Array=[]
 	for id in labels:
 		var label: Label=labels[id]

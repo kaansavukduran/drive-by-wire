@@ -32,6 +32,17 @@ async function check(browser, name, viewport, touch) {
       && (expected < 0 || Math.abs(Math.sin((state.camera.angle - expected*Math.PI/2)/2)) < .025);
   }, mode);
 
+  // 0.25.0: the angle choice lives in the pause menu (Mola → Açı → Devam).
+  const changeAngle = async state => {
+    await tap(state.pause);
+    await page.waitForFunction(() => window.__dbwQA?.paused);
+    const menu = (await q()).pause_menu;
+    const angle = (await q()).camera.button;
+    assert(menu.some(rect => rect.join() === angle.join()), 'angle button is a pause menu item');
+    await tap(angle);
+    await tap(menu[0]);
+    await page.waitForFunction(() => !window.__dbwQA?.paused);
+  };
   try {
     await page.goto(base + '/?qa&qa_render=low');
     await screen('title');
@@ -45,13 +56,12 @@ async function check(browser, name, viewport, touch) {
     await tap((await q()).back);
     await screen('title');
     await tap((await q()).play);
-    await screen('briefing');
     await depart(page, tap);
 
     for (let direction = 0; direction < 4; direction++) {
       const state = await q();
-      assert(state.camera.button[2] >= 44 && state.camera.button[3] >= 44);
-      if (touch) await tap(state.camera.button);
+      assert(state.pause[2] >= 44 && state.pause[3] >= 44);
+      if (touch) await changeAngle(state);
       else await page.keyboard.press('KeyV');
       await camera(direction);
       await page.screenshot({ path: path.join(out, name + '-camera-' + direction + '.png') });
@@ -66,7 +76,7 @@ async function check(browser, name, viewport, touch) {
     if ((await q()).screen === 'briefing') await depart(page, tap);
     await camera(3);
     const state = await q();
-    if (touch) await tap(state.camera.button);
+    if (touch) await changeAngle(state);
     else await page.keyboard.press('KeyV');
     await camera(-1);
     assert.deepEqual(errors, []);

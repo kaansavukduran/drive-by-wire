@@ -6,6 +6,7 @@ var h:=H.new("briefing_fit")
 func _initialize() -> void: call_deferred("run")
 func run() -> void:
  Session.story_mode=true
+ Session.show_briefing=true
  for dimensions in [Vector2i(640,360),Vector2i(360,640),Vector2i(360,780),Vector2i(640,480)]:
   root.content_scale_size=dimensions
   root.size=dimensions

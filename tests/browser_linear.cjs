@@ -17,18 +17,13 @@ try{
  const tap=async r=>{if(mode==='pad')return tapPad(0);const p=await point(r);if(mode==='touch')await page.touchscreen.tap(p.x,p.y);else await page.mouse.click(p.x,p.y);};
  await page.goto(base+'/?qa&qa_render=low');await wait(()=>window.__dbwQA?.screen==='title');
  if(mode==='pad')await page.evaluate(()=>{const e=new Event('gamepadconnected');Object.defineProperty(e,'gamepad',{value:window.__pad});dispatchEvent(e);});
- await tap((await state()).play);await wait(()=>window.__dbwQA?.screen==='briefing');
+ await tap((await state()).play);await wait(()=>window.__dbwQA?.screen==='run');
  let touchActive=false,held=new Set(),mine=false;
  const release=async()=>{if(mode==='pad'){await button(7,false);await button(2,false);await axis(0);}else if(mode==='touch'){if(touchActive)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});touchActive=false;}else{for(const key of held)await page.keyboard.up(key);held.clear();await page.mouse.up({button:'left'});if(mine)await page.mouse.up({button:'right'});mine=false;}};
  for(let stage=0;stage<2;stage++){
-  let q=await state();assert.equal(q.stage,stage);
-  assert.equal(q.page,0,'briefing starts on the authored dialogue');
-  if(mode==='keyboard'&&stage===1){
-   await tap(q.radio_skip);await wait(()=>window.__dbwQA.page===1);
-  }
-  while((q=await state()).page===0){await tap(q.radio_next);await sleep(80);}
-  await tap(q.depart);await wait(()=>window.__dbwQA?.screen==='run');
-  q=await state();assert.equal(q.road_width,512);assert.equal(q.npc_scale,.8);assert.equal(q.lane_centers.length,6);
+  // 0.25.0: no briefing screen between the title or an interlude and the road.
+  await wait(()=>window.__dbwQA?.screen==='run');
+  let q=await state();assert.equal(q.chapter,stage);assert.equal(q.road_width,512);assert.equal(q.npc_scale,.8);assert.equal(q.lane_centers.length,6);
   assert.equal(q.health_panel_visible,false);assert.deepEqual(Object.keys((await state()).actions).sort(),['drive_fire','drive_mine']);
   const biomes=new Set(),seenTraffic=new Set(),visibleTraffic=new Map(),directions=new Set();let rearSpawns=0, photographedRear=false;
   const start=Date.now();
@@ -132,7 +127,7 @@ try{
   else assert(steps.has(stage===0?'eren':'promise'));
   if(stage===1){if(result.combat[1].distance===finishes[1])assert(capturedCliffExit,'observed both actors during the passenger exit');assert(steps.has('aion_exit'),'passenger-side exit played');assert(frames.has(0)&&frames.has(1)&&frames.has(2)&&frames.has(3),'all four new Kurt poses actually play');result.cliffFrames=[...frames];result.cliffReload=reloaded;result.cliffRotation=rotated;}
   result.interludes.push({number:stage+1,steps:[...steps]});
-  await wait(stage===0?()=>window.__dbwQA?.screen==='briefing':()=>window.__dbwQA?.screen==='ending');
+  await wait(stage===0?()=>window.__dbwQA?.screen==='run':()=>window.__dbwQA?.screen==='ending');
  }
  let q=await state();assert.equal(q.title,'DEVAM EDECEK');assert.equal(q.stage,2);assert.equal(q.phase,'continued');assert.equal(q.scrollbars,0);
  const prose=[];while(true){q=await state();assert(q.reader.fits);prose.push(q.reader.text);if(q.reader.page+1===q.reader.pages)break;if(mode==='pad')await tapPad(15);else if(mode==='touch')await tap(q.reader.next);else await page.keyboard.press('ArrowRight');await sleep(180);}

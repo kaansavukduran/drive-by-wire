@@ -41,6 +41,8 @@ func _show_page(remember: bool=true) -> void:
  if remember:reading_offset=TextFit.offset_at(pages,page_index)
  content.text=pages[page_index];counter.text="%d / %d" % [page_index+1,pages.size()]
  previous.disabled=page_index==0;next.disabled=page_index==pages.size()-1
+ # A single page needs no paging row.
+ previous.visible=pages.size()>1;next.visible=pages.size()>1;counter.visible=pages.size()>1
  # Do not strand focus on a button that just became disabled.
  if previous.has_focus() and previous.disabled: next.grab_focus()
  elif next.has_focus() and next.disabled: previous.grab_focus()
