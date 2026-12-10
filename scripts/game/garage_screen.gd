@@ -112,7 +112,7 @@ func _ready() -> void:
 	quick.theme = theme
 	quick.position = Vector2(326, 32)
 	quick.size = Vector2(298, 24)
-	quick.text = "Hızlı sürüş · Space"
+	quick.text = "Oyna"
 	quick.pressed.connect(_quick_start)
 	UiSkin.style_button(quick)
 	ui.add_child(quick)
@@ -317,13 +317,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _update_info() -> void:
 	var mem: Dictionary = save.get("memory", {})
-	info.text = "v%s · Güven %d · Sefer %d · Rekor %d · En uzun %d m" % [
-		app_version,int(momo.trust), int(mem.get("runs", 0)), int(save.get("best_score", 0)), int(mem.get("best_distance", 0))]
-	var view: Vector2=get_viewport_rect().size
-	if view.y>view.x:
-		info.text="v%s · Güven %d · Rekor %d\nİlerleme bu cihazda." % [app_version,int(momo.trust),int(save.get("best_score",0))]
-	elif DisplayServer.is_touchscreen_available():
-		info.text="FRAGARIA · v%s · Rekor %d · Kayıt bu cihazda" % [app_version,int(save.get("best_score",0))]
+	info.text = "v%s · Rekor %d" % [app_version,int(save.get("best_score",0))]
 	face.mood = momo.mood
 
 
@@ -349,7 +343,9 @@ func _draw() -> void:
 		Art.backdrop(self,"garage",Art.texture("garage"),Rect2(0,0,640,360))
 		# Runtime terminal surface covers the historical baked MOMO label.
 		draw_rect(Rect2(531,172,48,44),Color("101a23"))
-		for surface in [Rect2(318,6,312,24),Rect2(8,330,624,25),Rect2(8,306,420,24)]:
+		var surfaces: Array=[Rect2(318,6,312,24),Rect2(8,330,624,25)]
+		if brief_label.visible: surfaces.append(Rect2(8,306,420,24))
+		for surface in surfaces:
 			draw_rect(surface,UiSkin.color("surface"))
 		var logo := sheets.texture("assets/ui/logo.png")
 		if logo:
@@ -404,10 +400,10 @@ func _layout() -> void:
 	buttons.size=Vector2(view.x-32,242) if portrait else Vector2(608,118)
 	for button in buttons.get_children():
 		if button is Button: button.custom_minimum_size.y=56
-	brief_label.visible=not touch_landscape
+	brief_label.visible=not touch_landscape and stage=="upgrade"
 	brief_label.position=Vector2(16,view.y-190) if portrait else offset+Vector2(16,308)
 	brief_label.size=Vector2(view.x-32,28) if portrait else Vector2(380,20)
-	brief_label.text="Bu etap için bir yükseltme seç." if stage=="upgrade" else "13 etaplık hikâye · İlk 2 etap hazır."
+	brief_label.text="Bir yükseltme seç." if stage=="upgrade" else ""
 	info.position=Vector2(16,view.y-80) if portrait else offset+Vector2(16,336)
 	info.size=Vector2(view.x-32,40) if portrait else Vector2(608,18)
 	info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART

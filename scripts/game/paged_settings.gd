@@ -59,6 +59,8 @@ func _show_page(remember: bool=true) -> void:
  for child in column.get_children(): child.visible=not child.has_meta("skip_paging") and child in groups[page_index]
  previous.disabled=page_index==0;next.disabled=page_index==groups.size()-1
  counter.text="%d / %d" % [page_index+1,groups.size()]
+ # One page needs no paging row.
+ previous.visible=groups.size()>1;next.visible=groups.size()>1;counter.visible=groups.size()>1
  if previous.disabled and previous.has_focus(): next.grab_focus()
  elif next.disabled and next.has_focus(): previous.grab_focus()
 func turn(step: int) -> void:

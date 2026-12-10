@@ -42,7 +42,7 @@ func _ready() -> void:
  column.add_theme_constant_override("separation", 6)
  add_child(column)
  var title := Label.new()
- title.text = "AYARLAR · Sana göre bir yol"
+ title.text = "Ayarlar"
  title.add_theme_font_size_override("font_size", 16)
  column.add_child(title)
  tabs = TabContainer.new()

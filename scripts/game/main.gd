@@ -509,7 +509,7 @@ func _build_pause(parent: Node) -> void:
 			pause_panel.hide()
 			settings_panel.open()],
 		["Tekrar antrenman" if practice_stage>=0 else "Yeniden sür", func(): _confirm_abandon(_restart_run)], ["Bölümlere dön" if practice_stage>=0 else "Ana menü", func(): _confirm_abandon(_to_garage if practice_stage>=0 else _to_title)],
-		["Açı: " + road_camera.label(), _cycle_camera],
+		[road_camera.label(), _cycle_camera],
 		["Yol günlüğü", _open_journal],
 	]
 	for item in items:
@@ -690,7 +690,7 @@ func _cycle_camera() -> void:
 	if practice_stage<0:
 		save["settings"]["camera_mode"] = road_camera.mode
 		store.save_data(save)
-	camera_button.text = "Açı: " + road_camera.label()
+	camera_button.text = road_camera.label()
 	queue_redraw()
 
 
@@ -1678,14 +1678,13 @@ func _end_run(outcome := "destroyed") -> void:
 		Session.campaign_state=campaign.duplicate(true)
 	var saved: bool = store.save_data(save)
 	if Session.story_mode: Session.campaign_save_failed=not saved
-	var d := float(end_result.get("trust_delta", 0.0))
 	var final_line: String=journey.ending(outcome=="survived",comfort_count,arcade.collected)
 	journey.log_lines.append(final_line)
-	end_panel.text = "%s\n%s\nOmega-3: %s\nPUAN %d · REKOR %d\nMesafe: %d m · %d düşman · Seri %d\n%s\nGüven: %d (%s%d)\n%s" % [
-		"ETAP TAMAMLANDI" if outcome=="survived" and Session.story_mode else ("EVE DÖNDÜK" if outcome=="survived" else "BU AYRIMDAN YENİDEN"),str(journey.spec()["name"]),final_line,
-		arcade.score,int(save["best_score"]),int(distance),kills,arcade.best_chain,
-		"Yol hedefi tamamlandı" if journey.goal_met(comfort_count,arcade.collected) else "Yol hedefi bir sonraki sefere kaldı",
-		int(momo.trust),"+" if d>=0 else "",int(round(d)),"" if saved else "Kayıt yazılamadı."]
+	# Four short lines: outcome, score, distance, one Omega-3 line. Trust and route
+	# goals still save; the full line also stays in the road journal.
+	end_panel.text = "%s\nPUAN %d · REKOR %d\n%d m · %d düşman\n%s%s" % [
+		"ETAP TAMAMLANDI" if outcome=="survived" and Session.story_mode else ("EVE DÖNDÜK" if outcome=="survived" else "BU AYRIMDAN YENİDEN"),
+		arcade.score,int(save["best_score"]),int(distance),kills,final_line,"" if saved else "\nKayıt yazılamadı."]
 	var retry_label := ("Ara sahneye geç" if outcome=="survived" else "Yeniden dene") if Session.story_mode else "Yeniden sür"
 	_show_result(retry_label,"Garaj")
 
@@ -2170,7 +2169,7 @@ func _layout() -> void:
 		touch_by_action["drive_fire"].fit(Rect2(view.x-2*bw-20,view.y-82,bw,60))
 		touch_by_action["drive_mine"].fit(Rect2(view.x-bw-10,view.y-82,bw,60))
 		_place(pause_panel,Rect2(20,40,view.x-40,minf(view.y-80,440)))
-		_place(end_panel,Rect2(12,174,view.x-24,view.y-254))
+		_place(end_panel,Rect2(12,view.y-236,view.x-24,160))
 		_place(box,Rect2(12,view.y-56,view.x-24,40))
 	else:
 		world_zoom=1.0;world_origin=offset
@@ -2179,6 +2178,7 @@ func _layout() -> void:
 		touch_by_action["drive_fire"].fit(Rect2(view.x-164,view.y-74,72,60))
 		touch_by_action["drive_mine"].fit(Rect2(view.x-84,view.y-74,72,60))
 		_place(pause_panel,Rect2(offset+Vector2(170,40),Vector2(300,280)))
+		_place(end_panel,Rect2(offset+Vector2(150,140),Vector2(340,148)))
 	_place(ui_panels[1],radio_box)
 	face.position=radio_box.position+Vector2(6,6);face.scale=Vector2.ONE*.6
 	_place(radio_portrait,Rect2(radio_box.position+Vector2(6,6),Vector2(28,28)))
