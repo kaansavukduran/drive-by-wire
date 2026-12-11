@@ -315,7 +315,7 @@ func _layout() -> void:
 		var offset := (view-Vector2(640,360))/2
 		_set_rect(brand_label, Rect2(offset+Vector2(24,24),Vector2(320,18)))
 		_set_rect(start_button, Rect2(offset+Vector2(24,170),Vector2(318,56)))
-		_row(Rect2(offset+Vector2(24,236),Vector2(318,44)))
+		_row(Rect2(offset+Vector2(24,236),Vector2(318,action_height)))
 		_set_rect(footer, Rect2(offset+Vector2(24,322),Vector2(318,18)))
 		_set_rect(help_panel, Rect2(offset+Vector2(96,24),Vector2(448,312)))
 	var inner := help_panel.size-Vector2(36,0)

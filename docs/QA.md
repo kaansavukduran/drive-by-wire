@@ -1,5 +1,12 @@
 # Drive-By Wire · QA
 
+## 0.26.2 · Dar yatay telefonda dokunma ve düşük güç
+
+- Canlı 0.26.1 (`55dc176`), 568 × 320 CSS px. Mola 39,1 px, mola menüsündeki yedi eylem 32 px. Chromium düşük güçte 320 × 568 açılışında oyun tuvali üst kenarı da aştı ve can metninin üstü kesildi.
+- Düşük güç tuvali görünür alana sığar. Yatay dokunmatik mola menüsü iki sütundur. Chromium ve Linux WebKit 26.5 emülasyonunda Mola ve yedi mola eylemi 44,3 CSS px. Joystick, Ateş ve Mayın aynı anda çalışır. Ekranı çevirirken mola açılır, üç girdi temizlenir, Devam'dan sonra yeni dokunuş kabul edilir.
+- Godot 4.6.3, 35 takım ve 3.305 kontrol PASS. Canlı 0.26.1 Chromium telefon emülasyonu iki etabı ve finali tamamladı. Yankı-02 turunda dokuz saldırı, ön ve arka faz, zafer ve uçurumda ekran dönüşü gözlendi.
+- Chromium regresyonu `DBW_URL=http://127.0.0.1:8915 node tests/browser_mobile_layout.cjs`. WebKit ölçümünde menüler için tarayıcı dokunuşu, çoklu tutuş ve bırakma için sentetik DOM dokunma olayları kullanıldı. Bu Linux ortamındaki WebKit yazılım çizicisi `glBlitFramebuffer` uyarısı da verdi. Fiziksel iPhone ve Apple Safari NOT TESTED.
+
 ## 0.26.1 · Etap temposu ve okunurluk
 
 - Cam Ormanı ilk darbeyi önden gelen, tek kasa taşıyan kamyonla tanıtır. Buzlu Arşiv önce arkadan yaklaşan araçları, sonra öndeki kasa ve arkadaki baskıyı birleştirir. 2.100/2.550 m ve 35/44 giriş korunur. İlk ikmaller tehdit dizisine göre kaydırıldı.

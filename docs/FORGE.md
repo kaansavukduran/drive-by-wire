@@ -1,5 +1,9 @@
 # Arcade Forge · Geliştirme ve doğrulama kaydı
 
+## 0.26.2 · Telefon ve WebKit denetimi
+
+Başlangıç canlı 0.26.1 (`55dc176`). 568 × 320 yatay mobilde küçük mola eylemleri ve 320 × 568 düşük güçte taşan tuval düzeltildi. Mola iki sütuna sığar ve mevcut kontrol şeması sürer. Yankı-02 antrenmanında dönerken basılı tutuş, duraklatma ve taze dokunuş test edildi. Fiziksel Apple Safari için kabul açığı sürer. Ölçümler ve regresyon yolu [QA.md](QA.md).
+
 ## 11 Aralık 2026 · Forge dizisi
 
 Başlangıç kaynağı GitHub Pages ve `main` 0.25.1 (`e00b39d`). Açılışın doğrudan araç seçiminden sürüşe gitme kararı ve 0.24 portre kamerası korunur. 0.25.2 kayıt ve web yardımını, 0.26.0 kontrollü deneme ile paletli Mühür ve tekerlekli Yankı’yı, 0.26.1 etap açılışlarını, yol takvimi ve boss kadrajını kapsar. Arayüz kararları [FORGE_UI.md](FORGE_UI.md), doğrulamalar [QA.md](QA.md), varlık lisansları [CREDITS.md](../CREDITS.md) içindedir.

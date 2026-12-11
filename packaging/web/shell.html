@@ -26,7 +26,7 @@ html,body,#canvas { margin:0; padding:0; border:0; }
 html,body { width:100%; height:100%; }
 body { color:var(--color-text); background:var(--color-bg); overflow:hidden; font-family:var(--font-ui); overflow-wrap:break-word; }
 #canvas { touch-action:none; display:block; background:var(--color-bg); }
-#canvas.low-power { image-rendering:pixelated; }
+#canvas.low-power { image-rendering:pixelated; position:fixed; }
 #canvas:focus { outline:none; }
 :where(#status-retry, #release-open, #help-link, #accessible-help a) { min-block-size:var(--target-size); min-inline-size:var(--target-size); }
 #help-link { position:absolute; top:-120px; left:max(1rem,env(safe-area-inset-left,0px)); z-index:30; padding:.75rem; color:var(--color-bg); background:var(--color-text); display:inline-flex; align-items:center; }
@@ -154,20 +154,26 @@ if (lowPower) {
   lowCanvas.width = 640;
   lowCanvas.height = 360;
   lowCanvas.classList.add('low-power');
-  document.body.style.display = 'flex';
-  document.body.style.alignItems = 'center';
-  document.body.style.justifyContent = 'center';
   function fitLowPower() {
-    const portrait = window.innerHeight > window.innerWidth;
+    const layout = document.documentElement;
+    const visible = window.visualViewport;
+    const availableWidth = Math.min(layout.clientWidth, visible?.width ?? layout.clientWidth);
+    const availableHeight = Math.min(layout.clientHeight, visible?.height ?? layout.clientHeight);
+    const portrait = availableHeight > availableWidth;
     const width = portrait ? 360 : 640;
     const height = portrait ? 640 : 360;
     if (lowCanvas.width !== width) lowCanvas.width = width;
     if (lowCanvas.height !== height) lowCanvas.height = height;
-    const ratio = Math.min(window.innerWidth / width, window.innerHeight / height);
-    lowCanvas.style.width = `${Math.round(width * ratio)}px`;
-    lowCanvas.style.height = `${Math.round(height * ratio)}px`;
+    const ratio = Math.min(availableWidth / width, availableHeight / height);
+    const scaledWidth = Math.floor(width * ratio);
+    const scaledHeight = Math.floor(height * ratio);
+    lowCanvas.style.width = scaledWidth + 'px';
+    lowCanvas.style.height = scaledHeight + 'px';
+    lowCanvas.style.left = Math.floor((availableWidth - scaledWidth) / 2) + 'px';
+    lowCanvas.style.top = Math.floor((availableHeight - scaledHeight) / 2) + 'px';
   }
   window.addEventListener('resize', fitLowPower);
+  window.visualViewport?.addEventListener('resize', fitLowPower);
   fitLowPower();
 }
 document.documentElement.dataset.renderMode = lowPower ? 'low-power' : 'normal';

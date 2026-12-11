@@ -69,7 +69,7 @@ func run() -> void:
    var end: Vector2=game.to_global(Vector2(game.car_x,game.car_y))
    h.check("right input still moves screen right in direction %d at %s"%[direction,view],end.x>start.x+1 and absf(end.y-start.y)<.01)
    h.check("world coordinates stay inside physical lanes at %s"%[view],game.car_x>=235 and game.car_x<=405 and game.car_y>=86 and game.car_y<=318)
-   h.check("camera choice lives in the pause menu, not on the road at %s"%[view],game.camera_button.get_parent().get_parent()==game.pause_panel)
+   h.check("camera choice lives in the pause menu, not on the road at %s"%[view],game.pause_panel.is_ancestor_of(game.camera_button))
   game.queue_free();await frames()
  Session.story_mode=true;Session.campaign_state=Book.choose(Book.defaults(),"depart")
  root.size=Vector2i(320,568);root.content_scale_size=root.size;await frames()

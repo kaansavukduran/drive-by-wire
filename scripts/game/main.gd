@@ -161,6 +161,7 @@ var boosting := false
 var paused := false
 var touch_held: Dictionary = {}
 var pause_panel: PanelContainer
+var pause_grid: GridContainer
 var mission: Label
 var score_label: Label
 var status_label: Label
@@ -514,6 +515,10 @@ func _build_pause(parent: Node) -> void:
 	title.text = "Mola"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
+	pause_grid = GridContainer.new()
+	pause_grid.add_theme_constant_override("h_separation", 8)
+	pause_grid.add_theme_constant_override("v_separation", 4)
+	column.add_child(pause_grid)
 	var items := [
 		["Devam et · Esc", func(): _set_paused(false)],
 		["Ayarlar", func():
@@ -529,17 +534,19 @@ func _build_pause(parent: Node) -> void:
 		button.custom_minimum_size.y = 36
 		UiSkin.style_button(button)
 		button.pressed.connect(item[1])
-		column.add_child(button)
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		pause_grid.add_child(button)
 		if item[1] == _cycle_camera:
 			camera_button = button
 			button.tooltip_text = "Kuş bakışı yönü · V / sağ çubuğa bas"
 	var touch_toggle := CheckButton.new()
 	touch_toggle.text = "Dokunmatik kontroller"
-	touch_toggle.button_pressed = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	touch_toggle.button_pressed = UiSkin.has_touch_input()
 	touch_toggle.toggled.connect(func(value: bool):
 		touch_enabled = value
-		_sync_touch())
-	column.add_child(touch_toggle)
+		_layout())
+	touch_toggle.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	pause_grid.add_child(touch_toggle)
 	pause_panel.hide()
 	settings_panel = SettingsPanel.new()
 	settings_panel.z_index=30
@@ -547,7 +554,7 @@ func _build_pause(parent: Node) -> void:
 	settings_panel.closed.connect(func():
 		settings_panel.hide()
 		pause_panel.show()
-		(column.get_child(1) as Button).grab_focus())
+		(pause_grid.get_child(0) as Button).grab_focus())
 	settings_panel.data_reset.connect(func():
 		Session.next_run_modifiers = []
 		_to_title())
@@ -561,7 +568,7 @@ func _build_pause(parent: Node) -> void:
 	abandon_dialog.confirmed.connect(func(): pending_exit.call())
 	abandon_dialog.canceled.connect(func():
 		pause_panel.show()
-		(column.get_child(1) as Button).grab_focus())
+		(pause_grid.get_child(0) as Button).grab_focus())
 	add_child(abandon_dialog)
 
 
@@ -591,7 +598,7 @@ func _to_title() -> void:
 
 
 func _build_touch(parent: Node) -> void:
-	touch_enabled = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	touch_enabled = UiSkin.has_touch_input()
 	var specs := [
 		[Rect2(456, 316, 80, 42), "ATEŞ", "drive_fire"], [Rect2(544, 316, 80, 42), "MAYIN", "drive_mine"],
 	]
@@ -811,7 +818,7 @@ func _set_paused(value: bool) -> void:
 	pause_panel.visible = value
 	_sync_touch()
 	if value:
-		(pause_panel.get_child(0).get_child(1) as Button).grab_focus()
+		(pause_grid.get_child(0) as Button).grab_focus()
 	else:
 		var focus := get_viewport().gui_get_focus_owner()
 		if focus:
@@ -1046,7 +1053,7 @@ func _process(delta: float) -> void:
 		qa_clock=0
 		var targets := {}
 		for action in touch_by_action: targets[action]=QA.rect(touch_by_action[action])
-		QA.publish("run",{"lesson":lesson.step if lesson!=null else -1,"practice":practice_stage,"view":[get_viewport_rect().size.x,get_viewport_rect().size.y],"chapter":campaign.get("stage",-1),"hp":hp,"kills":kills,"collected":arcade.collected,"finish":_cfg("arcade.finish_distance",1200),"warnings":_enemy_warnings().map(func(w): return {"kind":w["kind"],"lane":w["lane"],"progress":w["progress"],"origin":[w["origin"].x,w["origin"].y],"target":[w["target"].x,w["target"].y]}),"traffic":enemies.map(func(e): return {"id":e["id"],"spawn_y":e["spawn_y"],"spawn_view_edge":e["spawn_view_edge"],"visible":_traffic_is_visible(e),"type":e["type"],"state":e["state"],"t":e["t"],"hatch":e.get("hatch_open",0),"x":e["pos"].x,"y":e["pos"].y,"lane":e["lane"]}),"hazards":obstacles.map(func(o): return {"x":o["pos"].x,"y":o["pos"].y,"kind":o["kind"],"source_id":o.get("source_id",-1)}),"shield":shield_left,"bonds":campaign.get("bonds",{}),"pickup_targets":pickups.map(func(p): return {"lane":_lane_of(p["pos"].x),"y":p["pos"].y}),"radio_ui":_radio_snapshot(),"result_focus":result_buttons.find(get_viewport().gui_get_focus_owner()),"support":comfort_cooldown,"pulse_count":comfort_count,"mine_held":_held("drive_mine"),"result":result_buttons.map(func(b): return QA.rect(b)),"ending_text":end_panel.text if over else "","lane":lane,"lane_centers":range(lane_count).map(_lane_x),"drive_bounds":[drive_bounds.position.x,drive_bounds.end.x],"road_width":Surface.ROAD_WIDTH*(2.0 if wide_road else 1.0),"npc_scale":npc_scale,"chain_multiplier":arcade.multiplier(),"player":[car_x,car_y],"sprite":[car.position.x,car.position.y],"hitbox":[_player_rect().position.x,_player_rect().position.y,_player_rect().size.x,_player_rect().size.y],"vehicle_anim":vehicle_motion.snapshot(),"vehicle_stack":{"frame":int(car.region_rect.position.x/car.region_rect.size.x),"row":int(car.region_rect.position.y/car.region_rect.size.y)},"joystick":QA.rect(joystick),"stick":[joystick.value.x,joystick.value.y],"paused":paused,"over":over,"fire":_held("drive_fire"),"boost":boosting,"distance":distance,"speed":speed,"energy":energy,"road":[road_touch_rect.position.x,road_touch_rect.position.y,road_touch_rect.size.x,road_touch_rect.size.y],"actions":targets,"pause":QA.rect(pause_button),"journal":journal_panel.visible,"touch":touch_enabled,"portrait_hud":({"health":QA.rect(hud),"meters":QA.rect(distance_caption),"hp_bar":QA.rect(hp_bar),"score":QA.rect(score_label)} if was_portrait else {}),"route":journey.route,"mines":-1,"mine_cooldown":mine_cooldown,"mine_reload":_mine_reload(),"mine_drops":mine_drops,"active_mines":mines.map(func(m): return [m["pos"].x,m["pos"].y]),"dodge":dodge_cooldown,"settings":settings_panel.visible,"settings_ui":QA.settings(settings_panel),"settings_rect":QA.rect(settings_panel),"settings_back":QA.rect(settings_panel.back),"pause_menu":pause_panel.get_child(0).get_children().filter(func(child): return child is Button).map(func(child): return QA.rect(child)),"journal_rect":QA.rect(journal_panel),"journal_reader":journal_reader.snapshot(),"biome":Biomes.NAMES[maxi(0,biome_index)],"hp_rect":QA.rect(hp_bar),"health_panel_visible":ui_panels[0].visible,"toast_box":toast.get_theme_stylebox("normal") is not StyleBoxEmpty,"camera_bottom":_camera_bounds().end.y,"camera":{"mode":road_camera.mode,"direction":road_camera.heading,"angle":road_camera.angle,"button":QA.rect(camera_button)},"boss":boss.snapshot(),"boss_at":story_road.get("boss_at",0),"music":sounds.music_snapshot(),"journal_back":QA.rect(journal_panel.get_child(0).get_child(2))})
+		QA.publish("run",{"lesson":lesson.step if lesson!=null else -1,"practice":practice_stage,"view":[get_viewport_rect().size.x,get_viewport_rect().size.y],"chapter":campaign.get("stage",-1),"hp":hp,"kills":kills,"collected":arcade.collected,"finish":_cfg("arcade.finish_distance",1200),"warnings":_enemy_warnings().map(func(w): return {"kind":w["kind"],"lane":w["lane"],"progress":w["progress"],"origin":[w["origin"].x,w["origin"].y],"target":[w["target"].x,w["target"].y]}),"traffic":enemies.map(func(e): return {"id":e["id"],"spawn_y":e["spawn_y"],"spawn_view_edge":e["spawn_view_edge"],"visible":_traffic_is_visible(e),"type":e["type"],"state":e["state"],"t":e["t"],"hatch":e.get("hatch_open",0),"x":e["pos"].x,"y":e["pos"].y,"lane":e["lane"]}),"hazards":obstacles.map(func(o): return {"x":o["pos"].x,"y":o["pos"].y,"kind":o["kind"],"source_id":o.get("source_id",-1)}),"shield":shield_left,"bonds":campaign.get("bonds",{}),"pickup_targets":pickups.map(func(p): return {"lane":_lane_of(p["pos"].x),"y":p["pos"].y}),"radio_ui":_radio_snapshot(),"result_focus":result_buttons.find(get_viewport().gui_get_focus_owner()),"support":comfort_cooldown,"pulse_count":comfort_count,"mine_held":_held("drive_mine"),"result":result_buttons.map(func(b): return QA.rect(b)),"ending_text":end_panel.text if over else "","lane":lane,"lane_centers":range(lane_count).map(_lane_x),"drive_bounds":[drive_bounds.position.x,drive_bounds.end.x],"road_width":Surface.ROAD_WIDTH*(2.0 if wide_road else 1.0),"npc_scale":npc_scale,"chain_multiplier":arcade.multiplier(),"player":[car_x,car_y],"sprite":[car.position.x,car.position.y],"hitbox":[_player_rect().position.x,_player_rect().position.y,_player_rect().size.x,_player_rect().size.y],"vehicle_anim":vehicle_motion.snapshot(),"vehicle_stack":{"frame":int(car.region_rect.position.x/car.region_rect.size.x),"row":int(car.region_rect.position.y/car.region_rect.size.y)},"joystick":QA.rect(joystick),"stick":[joystick.value.x,joystick.value.y],"paused":paused,"over":over,"fire":_held("drive_fire"),"boost":boosting,"distance":distance,"speed":speed,"energy":energy,"road":[road_touch_rect.position.x,road_touch_rect.position.y,road_touch_rect.size.x,road_touch_rect.size.y],"actions":targets,"pause":QA.rect(pause_button),"journal":journal_panel.visible,"touch":touch_enabled,"portrait_hud":({"health":QA.rect(hud),"meters":QA.rect(distance_caption),"hp_bar":QA.rect(hp_bar),"score":QA.rect(score_label)} if was_portrait else {}),"route":journey.route,"mines":-1,"mine_cooldown":mine_cooldown,"mine_reload":_mine_reload(),"mine_drops":mine_drops,"active_mines":mines.map(func(m): return [m["pos"].x,m["pos"].y]),"dodge":dodge_cooldown,"settings":settings_panel.visible,"settings_ui":QA.settings(settings_panel),"settings_rect":QA.rect(settings_panel),"settings_back":QA.rect(settings_panel.back),"pause_menu":pause_grid.get_children().map(func(child): return QA.rect(child)),"journal_rect":QA.rect(journal_panel),"journal_reader":journal_reader.snapshot(),"biome":Biomes.NAMES[maxi(0,biome_index)],"hp_rect":QA.rect(hp_bar),"health_panel_visible":ui_panels[0].visible,"toast_box":toast.get_theme_stylebox("normal") is not StyleBoxEmpty,"camera_bottom":_camera_bounds().end.y,"camera":{"mode":road_camera.mode,"direction":road_camera.heading,"angle":road_camera.angle,"button":QA.rect(camera_button)},"boss":boss.snapshot(),"boss_at":story_road.get("boss_at",0),"music":sounds.music_snapshot(),"journal_back":QA.rect(journal_panel.get_child(0).get_child(2))})
 	metrics_clock += delta
 	if OS.has_feature("web") and metrics_clock > 5.0:
 		metrics_clock = 0.0
@@ -2206,7 +2213,11 @@ func _place(control: Control, rect: Rect2) -> void:
 func _layout() -> void:
 	if not is_instance_valid(end_panel):return
 	var view:=get_viewport_rect().size;var portrait:=view.y>view.x
-	var action_height:=UiSkin.action_height(view)
+	var touch_layout:=touch_enabled or UiSkin.has_touch_input()
+	var action_height:=UiSkin.action_height(view,touch_layout)
+	pause_grid.columns=2 if touch_layout and not portrait else 1
+	for child in pause_grid.get_children():
+		child.custom_minimum_size.y=action_height if touch_layout or portrait else 36
 	_clear_pointers()
 	if layout_initialized and portrait!=was_portrait and not over:_set_paused(true)
 	was_portrait=portrait;layout_initialized=true
@@ -2260,7 +2271,8 @@ func _layout() -> void:
 		joystick.fit(Rect2(10,view.y-138,124,124))
 		touch_by_action["drive_fire"].fit(Rect2(view.x-164,view.y-74,72,60))
 		touch_by_action["drive_mine"].fit(Rect2(view.x-84,view.y-74,72,60))
-		_place(pause_panel,Rect2(offset+Vector2(170,40),Vector2(300,280)))
+		var pause_size:=Vector2(380,264) if touch_layout else Vector2(300,280)
+		_place(pause_panel,Rect2((view-pause_size)/2,pause_size))
 		_place(end_panel,Rect2(offset+Vector2(150,140),Vector2(340,148)))
 	_place(ui_panels[1],radio_box)
 	face.position=radio_box.position+Vector2(6,6);face.scale=Vector2.ONE*.6
@@ -2271,13 +2283,10 @@ func _layout() -> void:
 	radio_page_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	_place(bubble,Rect2(radio_box.position+Vector2(40,22),Vector2(text_w,36)))
 	_place(hint,Rect2(12,70,172,76));hint.visible=not touch_enabled and not portrait
-	var column:=pause_panel.get_child(0)
-	for child in column.get_children():
-		if child is BaseButton:child.custom_minimum_size.y=action_height if portrait else 36
 	_update_camera(0.0)
 	queue_redraw()
 	if not result_buttons.is_empty():
-		for i in result_buttons.size():_place(result_buttons[i],Rect2(Vector2(12+i*(view.x/2),view.y-64),Vector2(view.x/2-24,action_height)) if portrait else Rect2(offset+Vector2(166+i*160,300),Vector2(148,44)))
+		for i in result_buttons.size():_place(result_buttons[i],Rect2(Vector2(12+i*(view.x/2),view.y-64),Vector2(view.x/2-24,action_height)) if portrait else Rect2(offset+Vector2(166+i*160,300),Vector2(148,action_height)))
 	_place(journal_panel,Rect2(Vector2(12,24),view-Vector2(24,48)) if portrait else Rect2(offset+Vector2(80,24),Vector2(480,312)))
 	_sync_touch();_update_hud()
 	if not radio_text.is_empty():_reflow_radio()
@@ -2329,7 +2338,7 @@ func _open_journal() -> void:
 func _close_journal() -> void:
 	journal_panel.hide()
 	pause_panel.show()
-	(pause_panel.get_child(0).get_child(1) as Button).grab_focus()
+	(pause_grid.get_child(0) as Button).grab_focus()
 
 
 func _drive_bed() -> String:
