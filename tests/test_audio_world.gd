@@ -25,7 +25,8 @@ func _peak_amplitude(wav: AudioStreamWAV) -> int:
 
 func run() -> void:
 	# 1. All procedural SFX cues synthesize valid non-silent 16-bit PCM without clipping.
-	h.eq("sounds defines the 18 gameplay and encounter SFX cues", Sounds.CUE_NAMES.size(), 18)
+	h.eq("sounds defines the 19 gameplay and encounter SFX cues", Sounds.CUE_NAMES.size(), 19)
+	h.check("armor deflection uses a distinct waveform", Sounds.build_tone("armor_spark").data != Sounds.build_tone("bullet_hit").data)
 	h.check("entrance, echo and open sounds get the reserved boss voice", ["boss_enter","boss_echo","boss_open"].all(func(cue):return cue in Sounds.BOSS_CUES))
 	h.check("continuous fire and explosions are routed to the general voice pool", not "fire" in Sounds.BOSS_CUES and not "mine_boom" in Sounds.BOSS_CUES)
 	for cue_name in Sounds.CUE_NAMES:
