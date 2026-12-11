@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import hashlib
 import json
 import math
+import random
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -91,6 +92,31 @@ def pursuit_hull(rolling):
     return parts
 
 
+def inside(points, x, y):
+    """Convex part polygons share a clockwise winding in the source grid."""
+    return all(
+        (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) > 5
+        for a, b in zip(points, points[1:] + points[:1])
+    )
+
+
+def plate_wear(part):
+    if part.colors in (TIRE, GLASS, DARK_STEEL):
+        return
+    xlo, xhi = min(x for x, _ in part.polygon), max(x for x, _ in part.polygon)
+    ylo, yhi = min(y for _, y in part.polygon), max(y for _, y in part.polygon)
+    # Hull-space marks rotate together with the plating and survive roll frames.
+    rng = random.Random(xlo * 65537 + ylo * 257 + part.top)
+    for _ in range((xhi - xlo) * (yhi - ylo) // 94):
+        x, y = rng.randrange(xlo, xhi), rng.randrange(ylo, yhi)
+        reach = rng.choice((1, 1, 2, 3))
+        box = ((x, y), (x + reach, y), (x + reach, y + 1), (x, y + 1))
+        if all(inside(part.polygon, px, py) for px, py in box):
+            shade = rng.choice((-26, -15, 15, 26))
+            color = tuple(max(0, min(channel + shade, 255)) for channel in part.colors[2])
+            yield box, color
+
+
 def raster(stage, pose, direction):
     angle = direction * math.tau / 8
     cosine, sine = math.cos(angle), math.sin(angle)
@@ -131,6 +157,8 @@ def raster(stage, pose, direction):
             side = part.colors[0 if z % 5 == 0 else 1]
             if z == part.top:
                 draw.polygon(corners, fill=part.colors[2], outline=part.colors[0], width=2)
+                for box, color in plate_wear(part):
+                    draw.polygon([project(point, z) for point in box], fill=color)
                 for a, b in zip(corners, corners[1:] + corners[:1]):
                     if b[0] > a[0]:
                         draw.line((a, b), fill=part.colors[3], width=2)
@@ -199,7 +227,7 @@ def main():
         texture.save(ROOT / asset, optimize=True)
         manifest["stages"].append([regions["boss"][str(i)] + list(offset) for i, offset in enumerate(offsets)])
         data["files"][asset] = {
-            "method": "Original part silhouettes assembled from registered horizontal pixel slices",
+            "method": "Original horizontal pixel slices with hull-space material wear and fixed pivots",
             "status": "GAME_ASSET",
             "generated_by": "tools/art/author_boss_stacks.py",
             "sha256": hashlib.sha256((ROOT / asset).read_bytes()).hexdigest(),

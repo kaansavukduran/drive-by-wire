@@ -1,5 +1,13 @@
 # Drive-By Wire · QA
 
+## 0.26.1 · Etap temposu ve okunurluk
+
+- Cam Ormanı ilk darbeyi önden gelen, tek kasa taşıyan kamyonla tanıtır. Buzlu Arşiv önce arkadan yaklaşan araçları, sonra öndeki kasa ve arkadaki baskıyı birleştirir. 2.100/2.550 m ve 35/44 giriş korunur. İlk ikmaller tehdit dizisine göre kaydırıldı.
+- Yol takvimi trafik dalgaları ve ikmali sahneden bağımsız işler. Araç seçimi ve düşman hareketi önceki fizik ve rastgelelik kaynaklarını kullanır. Boss öncesi sınır, şerit, yük ve dönüş verileri doğrulanır.
+- Portre boss savaşında telsiz kutusu gövdeden kalkar. Replikler tam halde yol günlüğündedir. İki yönlü boss atlasında gövdeye sabit metal aşınma pikselleri ve ortak iki texel hedefi kullanılır.
+- Yerel Chromium 156 SwiftShader, 320 × 568, aynı makinede ardışık 165 kare örnekleri. 0.25.1 → 0.26.1 p95 Cam Ormanı 16,7 → 16,8 ms, Yankı antrenmanı 16,8 → 16,7 ms, uçurum kontrol adımı 16,7 → 16,8 ms. PCK 41.453.208 → 41.721.784 bayt. Bu PC emülasyonu fiziksel telefon ölçümü sayılmaz.
+- Tam klavye turu 0.26.0 adayında PASS. İlk 0.26.0 dokunmatik turu 2. etap 845 m'de hasarla sona erdi. 0.26.1'de 711–796 m bandında iki kamyon ayrıldı, 666 m'ye kalkan kondu. Fiziksel iOS/Android, kumanda ve beş yeni oyuncu testi NOT TESTED.
+
 ## 0.26.0 · Deneme sürüşü ve yönlü boss
 
 - Klavye masaüstü ve Chromium 320 × 568 dokunmatik emülasyonunda ? → Sürüşü dene, şerit → Ateş → Mayın → sonuç → ana menü PASS. Alıştırma öncesi/sonrası kayıt değişmedi.

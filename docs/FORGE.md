@@ -1,5 +1,11 @@
 # Arcade Forge · Geliştirme ve doğrulama kaydı
 
+## 11 Aralık 2026 · Forge dizisi
+
+Başlangıç kaynağı GitHub Pages ve `main` 0.25.1 (`e00b39d`). Açılışın doğrudan araç seçiminden sürüşe gitme kararı ve 0.24 portre kamerası korunur. 0.25.2 kayıt ve web yardımını, 0.26.0 kontrollü deneme ile paletli Mühür ve tekerlekli Yankı’yı, 0.26.1 etap açılışlarını, yol takvimi ve boss kadrajını kapsar. Arayüz kararları [FORGE_UI.md](FORGE_UI.md), doğrulamalar [QA.md](QA.md), varlık lisansları [CREDITS.md](../CREDITS.md) içindedir.
+
+Fiziksel telefon/kumanda ve yeni oyuncu oturumları yapılınca etap yeniden deneme süresi ve boss açıklığı yeniden ölçülür. Ara kayıt noktası ve yeni etap kararı bu ölçümlere bağlıdır.
+
 12 Kasım 2026 · Kaynak tabanı `f7fd67082eec6609a66b5e8c40dc5dcea774925f` · Yeni sürüm 0.2.0
 
 ## İnceleme sonucu

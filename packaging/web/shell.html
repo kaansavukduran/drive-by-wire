@@ -10,24 +10,33 @@
 		<link rel="apple-touch-icon" href="favicon.png">
 		<style>
 @font-face { font-family: BrandPixel; src: url('brand-font.ttf') format('truetype'); font-display: swap; }
-:root { color-scheme: dark; --bg:#0b1016; --text:#f5f1e8; --accent:#9de1c3; --target-size:24px; }
-:root[data-theme="light"] { color-scheme:light; --bg:#edece5; --text:#152633; --accent:#12664e; }
+:root {
+  color-scheme:dark;
+  --color-bg:#0b1016;
+  --color-text:#f5f1e8;
+  --color-accent:#9de1c3;
+  --color-focus:#f4a8c5;
+  --font-ui:system-ui,sans-serif;
+  --space-focus:3px;
+  --target-size:24px;
+}
+:root[data-theme="light"] { color-scheme:light; --color-bg:#edece5; --color-text:#152633; --color-accent:#12664e; --color-focus:#8d244f; }
 @media (pointer: coarse) { :root { --target-size:44px; } }
 html,body,#canvas { margin:0; padding:0; border:0; }
 html,body { width:100%; height:100%; }
-body { color:var(--text); background:var(--bg); overflow:hidden; font-family:system-ui,sans-serif; overflow-wrap:break-word; }
-#canvas { touch-action:none; display:block; background:var(--bg); }
+body { color:var(--color-text); background:var(--color-bg); overflow:hidden; font-family:var(--font-ui); overflow-wrap:break-word; }
+#canvas { touch-action:none; display:block; background:var(--color-bg); }
 #canvas.low-power { image-rendering:pixelated; }
 #canvas:focus { outline:none; }
 :where(#status-retry, #release-open, #help-link, #accessible-help a) { min-block-size:var(--target-size); min-inline-size:var(--target-size); }
-#help-link { position:absolute; top:-120px; left:max(1rem,env(safe-area-inset-left,0px)); z-index:30; padding:.75rem; color:var(--bg); background:var(--text); display:inline-flex; align-items:center; }
-#help-link:focus { top:max(1rem,env(safe-area-inset-top,0px)); outline:3px solid #f4a8c5; outline-offset:3px; }
+#help-link { position:absolute; top:-120px; left:max(1rem,env(safe-area-inset-left,0px)); z-index:30; padding:.75rem; color:var(--color-bg); background:var(--color-text); display:inline-flex; align-items:center; }
+#help-link:focus { top:max(1rem,env(safe-area-inset-top,0px)); outline:var(--space-focus) solid var(--color-focus); outline-offset:var(--space-focus); }
 #accessible-help { display:none; }
-#accessible-help:target { display:block; position:absolute; z-index:40; inset:0; overflow-y:auto; padding:max(clamp(1rem,5vw,3rem),env(safe-area-inset-top,0px)) max(clamp(1rem,5vw,3rem),env(safe-area-inset-right,0px)) max(clamp(1rem,5vw,3rem),env(safe-area-inset-bottom,0px)) max(clamp(1rem,5vw,3rem),env(safe-area-inset-left,0px)); background:var(--bg); color:var(--text); line-height:1.65; scroll-padding-bottom:calc(3rem + env(safe-area-inset-bottom,0px)); }
+#accessible-help:target { display:block; position:absolute; z-index:40; inset:0; overflow-y:auto; padding:max(clamp(1rem,5vw,3rem),env(safe-area-inset-top,0px)) max(clamp(1rem,5vw,3rem),env(safe-area-inset-right,0px)) max(clamp(1rem,5vw,3rem),env(safe-area-inset-bottom,0px)) max(clamp(1rem,5vw,3rem),env(safe-area-inset-left,0px)); background:var(--color-bg); color:var(--color-text); line-height:1.65; scroll-padding-bottom:calc(3rem + env(safe-area-inset-bottom,0px)); }
 #accessible-help h1 { text-wrap:balance; }
 #accessible-help p { text-wrap:pretty; max-width:68ch; }
-#accessible-help a { color:var(--accent); display:inline-flex; align-items:center; padding:.25rem 0; }
-#accessible-help a:focus-visible { outline:3px solid #f4a8c5; outline-offset:3px; }
+#accessible-help a { color:var(--color-accent); display:inline-flex; align-items:center; padding:.25rem 0; }
+#accessible-help a:focus-visible { outline:var(--space-focus) solid var(--color-focus); outline-offset:var(--space-focus); }
 #status { position:absolute; inset:0; background:#000; color:#f5f1e8; display:flex; flex-direction:column; justify-content:center; align-items:center; visibility:hidden; gap:.25rem; padding:max(1rem,env(safe-area-inset-top,0px)) max(1rem,env(safe-area-inset-right,0px)) calc(9rem + env(safe-area-inset-bottom,0px)) max(1rem,env(safe-area-inset-left,0px)); box-sizing:border-box; }
 #status-brand { width:min(23vh,160px); max-height:31vh; object-fit:contain; image-rendering:pixelated; }
 #status-title { margin:0; font:clamp(1.7rem,5vw,2.5rem)/1 BrandPixel,monospace; text-align:center; letter-spacing:.05em; text-wrap:balance; }
@@ -66,7 +75,7 @@ body { color:var(--text); background:var(--bg); overflow:hidden; font-family:sys
         <aside id="accessible-help" tabindex="-1" aria-labelledby="accessible-help-title">
           <h1 id="accessible-help-title">Drive-By Wire nasıl oynanır?</h1>
           <p>Bu sürüm iki çatışma etabı ve iki ara sahne içerir. Oklar veya WASD ile sür, fare sol veya Space ile ateş et, fare sağ veya X ile arkaya mayın bırak. Escape mola verir.</p>
-          <p>Arabanı seç ve Oyna ile yola çık. Ara sahnelerde Devam sıradaki sayfayı veya repliği gösterir. Atla kalan replikleri tek seferde geçer. Yarış, çarpışma ve kurtarış bu sırada oynanır.</p>
+          <p>Arabanı seç ve Oyna ile yola çık. Kontrolleri çalışmak için ana menüde ? ardından Sürüşü dene düğmesini seç. Ara sahnelerde Devam sıradaki sayfayı veya repliği gösterir. Atla kalan replikleri tek seferde geçer. Yarış, çarpışma ve kurtarış bu sırada oynanır.</p>
           <p>Mobil ve tablette sol alttaki sabit sanal joystick ile dört yöne sür. Ateş ve Mayın için iki eylem düğmesi vardır. Dikey ve yatay ekran desteklenir.</p>
           <p>Kesik nişan çizgisi yaklaşan atışı, ! işareti düşecek engeli gösterir. Uyarıyı görünce şerit değiştir. Azaltılmış harekette bu önemli işaretler görünür kalır.</p>
           <p>Kumandada sol çubuk veya D-pad serbest hareket; A/RT öne ateş, X arkaya mayın, Start mola. Tuşlar Ayarlar içinden değiştirilebilir.</p>

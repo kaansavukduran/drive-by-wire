@@ -1147,16 +1147,16 @@
       "sha256": "6b6b678441d126ff6dba7ec1436cedca0c644431e188aa17df8d2922a973b61a"
     },
     "assets/art/boss_stacks_0.png": {
-      "method": "Original part silhouettes assembled from registered horizontal pixel slices",
+      "method": "Original horizontal pixel slices with hull-space material wear and fixed pivots",
       "status": "GAME_ASSET",
       "generated_by": "tools/art/author_boss_stacks.py",
-      "sha256": "c634a952e3d129997a1d04e4786d9d512bcb38425d4f259b2303e67186150c59"
+      "sha256": "ec7a38db80fc536b9e462bc9a51bcf2040fef248ca050065e3f0192e9331f08a"
     },
     "assets/art/boss_stacks_1.png": {
-      "method": "Original part silhouettes assembled from registered horizontal pixel slices",
+      "method": "Original horizontal pixel slices with hull-space material wear and fixed pivots",
       "status": "GAME_ASSET",
       "generated_by": "tools/art/author_boss_stacks.py",
-      "sha256": "01aa58d9bfc12d8a9ee330fc4c729629ba2243541a362dd6b8ef411cbe41a95a"
+      "sha256": "2a523f5fd5a722ad73351b7f80ed01a8c0747206247619a235086d69147e4e04"
     }
   },
   "generator": "tools/art/build.py",

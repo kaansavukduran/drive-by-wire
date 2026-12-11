@@ -2,6 +2,7 @@ extends Control
 const Art=preload("res://scripts/game/visual_art.gd")
 const Stacks=preload("res://scripts/game/world_stacks.gd")
 const Boss=preload("res://scripts/core/boss_encounter.gd")
+const BossArt=preload("res://scripts/game/robot_art.gd")
 ## Fixed, equal atlas cells; never size/position portraits from their alpha bounds.
 const IDS := ["aion","kurt","kuzu","omer","emre","eren"]
 const NAMES := {"aion":"Aion","kurt":"Kurt","kuzu":"Kuzu","omer":"Baykuş Ömer","emre":"Tavşan Emre","eren":"Tavşan Eren","omega":"Omega-3","muhur":"Mühür-01","yanki":"Yankı-02","tasnif":"Tasnif-13"}
@@ -24,7 +25,9 @@ func _ready() -> void:
  material=cutout
 
 func _draw() -> void:
- if speaker in ["muhur","yanki","tasnif"]:
+ if speaker in ["muhur","yanki"]:
+  BossArt.draw_portrait(self,Boss.IDS.find(speaker),size);return
+ if speaker=="tasnif":
   var extent:=Boss.ART_SIZE*minf(size.x/Boss.ART_SIZE.x,size.y/Boss.ART_SIZE.y)
   Stacks.at(self,"boss",Boss.IDS.find(speaker)*7+1,size/2,extent);return
  var side:=minf(size.x,size.y);var box:=Rect2((size-Vector2.ONE*side)/2,Vector2.ONE*side)

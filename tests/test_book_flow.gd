@@ -31,7 +31,7 @@ func run() -> void:
     if game._traffic_is_visible(enemy):visible_traffic[enemy["id"]]=enemy["type"]
   h.check("real authored distance and boss completed",game.over and game.end_result.get("outcome")=="survived" and game.boss.defeated)
   h.eq("authored stage finish reached",game.distance,float([2100,2550][stage]))
-  h.eq("every authored supply entry appears before the boss",game.story_supply,game.story_road["supplies"].size())
+  h.eq("every authored supply entry appears before the boss",game.story_schedule.supply_index,game.story_road["supplies"].size())
   h.check("visible traffic fills the planned stage range: %d" % visible_traffic.size(),
    visible_traffic.size()>=[25,31][stage] and visible_traffic.size()<=[35,44][stage])
   h.eq("formations can reach three live attacks without filling all six lanes",max_traffic,3)
@@ -75,4 +75,12 @@ func run() -> void:
  current_scene.restart_prompt.hide()
  await frames()
  h.eq("cancelling the confirmation preserves save",Store.new().load_data(),saved_final)
+ current_scene.new_story.pressed.emit()
+ await frames()
+ current_scene.restart_prompt.get_ok_button().pressed.emit()
+ await frames(5)
+ var fresh:=Store.new().load_data()
+ h.eq("confirming new story resets only campaign progress",[fresh["campaign"]["stage"],fresh["campaign"]["score"]],[0,0])
+ for key in ["settings","vehicle","best_score","boss_practice"]:
+  h.eq("new story retains "+key,fresh[key],saved_final[key])
  Store.new().clear();Session.story_mode=false;Session.campaign_state={};quit(h.finish())

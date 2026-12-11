@@ -86,6 +86,9 @@ func run() -> void:
  root.size=Vector2i(360,640);root.content_scale_size=root.size;await process_frame;await process_frame
  game.over=false;game._set_paused(false);game.boss.start(1,true);game.boss.position=Vector2(320,Boss.FRONT_Y)
  game.rear_framing_y=42.0;game.road_camera.mode=0;game.motion_enabled=false;game._update_camera(0.0)
+ game._say("yanki: Çekirdek kilitli.",true)
+ game._update_hud()
+ h.check("portrait combat clears the view while preserving the complete journal line",not game.bubble.visible and game.journey.log_lines.has("Yankı-02: Çekirdek kilitli."))
  var core_top: Vector2=game.to_global(game.boss.position-Vector2(0,Boss.CORE_REACH))
  h.check("the front core clears the portrait radio at combat framing",core_top.y>game.ui_panels[1].get_global_rect().end.y)
  game.boss.act_state="phase_shift"

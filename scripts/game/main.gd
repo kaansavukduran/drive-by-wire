@@ -1,6 +1,7 @@
 extends Node2D
 const Surface := preload("res://scripts/game/road_surface.gd")
 const RoadCamera := preload("res://scripts/game/road_camera.gd")
+const RoadSchedule := preload("res://scripts/core/road_schedule.gd")
 const Stacks=preload("res://scripts/game/world_stacks.gd")
 const Art=preload("res://scripts/game/visual_art.gd")
 const Reader := preload("res://scripts/game/text_reader.gd")
@@ -68,9 +69,7 @@ const TYPE_NAMES := {"rammer": "çarpan araba", "pickup": "kamyonet", "truck": "
 var balance: Dictionary
 var run_cfg: Dictionary
 var story_road: Dictionary = {}
-var story_wave := 0
-var story_wave_entry := 0
-var story_supply := 0
+var story_schedule: RoadSchedule
 var practice_stage := -1
 var replay_stage := -1
 var scripted_route := false
@@ -252,6 +251,7 @@ func _ready() -> void:
 	run_cfg = balance.get("run", {}).duplicate(true)
 	if scripted_route or practice_stage>=0:
 		story_road = Book.road(campaign)
+		story_schedule = RoadSchedule.new(story_road)
 		road_camera.story_turns = story_road["camera_turns"]
 		wide_road = true
 		npc_scale = .8
@@ -1109,7 +1109,7 @@ func _update_hud() -> void:
 		distance_caption.text="Deneme"
 		story_caption.visible=not paused and not over
 		story_caption.text=_lesson_caption()
-	var speaking:=not radio_text.is_empty() and bubble_left>0 and not paused and not over
+	var speaking:=not radio_text.is_empty() and bubble_left>0 and not paused and not over and not (was_portrait and boss.active)
 	ui_panels[1].visible=speaking
 	bubble.visible=speaking;radio_page_caption.visible=speaking;momo_title.visible=speaking
 	face.visible=speaking and radio_speaker=="omega"
@@ -1278,38 +1278,33 @@ func _spawn(delta: float) -> void:
 
 
 func _spawn_story_traffic() -> void:
-	var waves: Array = story_road["waves"]
-	while story_wave < waves.size() and distance >= float(waves[story_wave]["until"]):
-		story_wave += 1
-		story_wave_entry = 0
-	if story_wave >= waves.size():
+	var entry := story_schedule.due_encounter(distance)
+	if entry.is_empty():
 		return
-	var traffic: Array = waves[story_wave]["traffic"]
-	if story_wave_entry >= traffic.size() or distance < float(traffic[story_wave_entry][0]):
-		return
-	var occupied := {}
+	var occupied := 0
 	var engaged := 0
 	for enemy in enemies:
 		if enemy["state"] == "withdraw":
 			continue
-		occupied[int(enemy["lane"])] = true
+		occupied |= 1 << int(enemy["lane"])
 		engaged += 1
 	for obstacle in obstacles:
-		occupied[_lane_of(obstacle["pos"].x)] = true
-	# Leave an open route through each formation.
-	if engaged >= int(waves[story_wave].get("max_active",3)) or occupied.size() >= lane_count - 1:
+		occupied |= 1 << _lane_of(obstacle["pos"].x)
+	if engaged >= story_schedule.active_limit():
 		return
 	var free: Array[int] = []
 	for candidate in lane_count:
-		if not occupied.has(candidate):
+		if (occupied & (1 << candidate)) == 0:
 			free.append(candidate)
-	var entry: Array = traffic[story_wave_entry]
+	# Leave a second free lane after a new enemy enters the formation.
+	if free.size() < 2:
+		return
 	var kind: String = entry[1]
 	var preferred := int(entry[2]) if entry.size()>2 else -1
 	var chosen := preferred if free.has(preferred) else free[rng.randi_range(0,free.size()-1)]
 	var cargo := str(entry[3]) if entry.size()>3 else ""
 	_add_enemy(kind, chosen, _traffic_spawn_y(kind), true, cargo)
-	story_wave_entry += 1
+	story_schedule.encounter_index += 1
 
 
 func _traffic_is_visible(enemy: Dictionary) -> bool:
@@ -1328,19 +1323,21 @@ func _traffic_spawn_y(kind: String) -> float:
 
 func _update_pickups(delta: float) -> void:
 	if scripted_route and not boss.started:
-		var supplies: Array = story_road.get("supplies",[])
-		while story_supply<supplies.size() and distance>=float(supplies[story_supply][0]):
-			var entry: Array = supplies[story_supply]
+		var entry := story_schedule.take_supply(distance)
+		while not entry.is_empty():
 			pickups.append({"pos":Vector2(_lane_x(int(entry[1])),-18),"kind":entry[2]})
-			story_supply+=1
+			entry=story_schedule.take_supply(distance)
 	pickup_timer -= delta
 	if pickup_timer <= 0.0:
 		pickup_timer = _cfg("arcade.pickup_interval", 5.5) * rng.randf_range(0.85, 1.15)
 		# Prefer the least occupied lane; the player chooses whether to leave safety.
 		var chosen := rng.randi_range(0, lane_count - 1)
+		var lowest_threat := _lane_threat(chosen)
 		for index in range(lane_count):
-			if _lane_threat(index) < _lane_threat(chosen):
+			var threat := _lane_threat(index)
+			if threat < lowest_threat:
 				chosen = index
+				lowest_threat = threat
 		var kinds := ["repair", "shield"]
 		var kind: String = kinds[rng.randi_range(0, kinds.size()-1)]
 		if wide_road and hp < max_hp * .5:
@@ -2350,7 +2347,7 @@ func _start_boss(stage: int) -> void:
 		if replay_stage<0 and not store.unlock_boss_practice(save,stage):
 			Session.campaign_save_failed=true
 		journey.log_lines.append("%s yolunu kesti. Uyarı çizgilerinden uzaklaş; öndeyken ateş, arkadayken mayın kullan." % Boss.NAMES[boss.stage])
-	_notice("ROBOT SALDIRISI\n"+Boss.NAMES[boss.stage])
+	toast_left=0.0
 
 
 func _update_encounter(delta: float) -> void:

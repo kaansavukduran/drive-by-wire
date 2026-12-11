@@ -59,7 +59,7 @@ func _ready() -> void:
 	start_button.add_theme_font_size_override("font_size", 18)
 	_button(ui, "Garaj", _garage)
 	_button(ui, "Bölümler", _endings)
-	_button(ui, "?", _show_help)
+	_button(ui, "?", _show_help).accessibility_name = "Nasıl oynanır"
 	_button(ui, "Ayarlar", _show_settings)
 	cast=GarageCast.new()
 	ui.add_child(cast)
@@ -69,11 +69,13 @@ func _ready() -> void:
 	var inspect := _button(ui, "", func():get_tree().call_deferred("change_scene_to_file","res://scenes/vehicles.tscn"))
 	inspect.flat = true
 	inspect.tooltip_text = "Arabayı her açıdan gör"
+	inspect.accessibility_name = inspect.tooltip_text
 	for step in [-1, 1]:
 		var arrow := _button(ui, "<" if step < 0 else ">", _cycle_car.bind(step), false)
 		arrow.add_theme_font_size_override("font_size", 20)
 		arrow.focus_mode = Control.FOCUS_NONE
 		arrow.tooltip_text = "Önceki araba" if step < 0 else "Sonraki araba"
+		arrow.accessibility_name = arrow.tooltip_text
 		car_buttons.append(arrow)
 	car_name = _label(ui, "", 13)
 	car_name.autowrap_mode = TextServer.AUTOWRAP_OFF
