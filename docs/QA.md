@@ -1,5 +1,11 @@
 # Drive-By Wire · QA
 
+## 0.26.0 · Deneme sürüşü ve yönlü boss
+
+- Klavye masaüstü ve Chromium 320 × 568 dokunmatik emülasyonunda ? → Sürüşü dene, şerit → Ateş → Mayın → sonuç → ana menü PASS. Alıştırma öncesi/sonrası kayıt değişmedi.
+- Godot boss denetiminde kapalı zırh sekmesi, sekiz atlas yönü, gerçek mermi çıkışı, dört kamera yönünde portre manevra kadrajı ve iki fazda arka çekirdek doğrulandı. Can tabanı 380 / 480.
+- Özgün zırh sesi ve mevcut CC0 boss müziğinde saldırı işaretlerine yer açan kısa ses kısılması eklendi. Kulakla dinleme, fiziksel cihaz ve gerçek oyuncu testleri NOT TESTED.
+
 ## 0.25.2 · Kayıt koruması
 
 - REG-REPLAY: 0.24.0 canlıda ikinci etaptaki 3.140 hikâye puanı, Bölümler → İlk etaptan oyna ile silindi ve yenilemede geri gelmedi. 0.25.1 aynı yazma yolunu taşıyordu. Etap tekrarı antrenman gibi bağımsız çalışır. Yeni hikâye onay ister ve kalıcı antrenman, rekor, araç ve ayarları korur.

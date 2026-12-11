@@ -5,10 +5,11 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 func _draw() -> void:
 	var game: Node2D=get_parent()
+	var thumb_line: float = game.joystick.position.y-40 if game.was_portrait and game.joystick.enabled else INF
 	for warning in game._enemy_warnings():
-		_draw_warning(warning)
+		_draw_warning(warning,thumb_line)
 
-func _draw_warning(warning: Dictionary) -> void:
+func _draw_warning(warning: Dictionary,thumb_line: float) -> void:
 	var amber := Color("ffd18a")
 	var echo := Color("93edff")
 	var ink := Color("101622")
@@ -16,6 +17,9 @@ func _draw_warning(warning: Dictionary) -> void:
 	var origin: Vector2 = warning["origin"]
 	match warning["kind"]:
 		"rear":
+			var screen_target := to_global(target)
+			screen_target.y=minf(screen_target.y,thumb_line)
+			target=to_local(screen_target)
 			draw_colored_polygon(PackedVector2Array([target+Vector2(-9,8),target+Vector2(9,8),target+Vector2(0,-6)]),ink)
 			draw_colored_polygon(PackedVector2Array([target+Vector2(-6,6),target+Vector2(6,6),target+Vector2(0,-3)]),amber)
 		"shot":

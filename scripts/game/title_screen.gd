@@ -38,6 +38,7 @@ var help_title: Label
 var help_body: Label
 var help_scroll: Control
 var help_start: Button
+var help_lesson: Button
 var help_back: Button
 var campaign: Dictionary = {}
 
@@ -171,13 +172,20 @@ func _make_help(parent: Node) -> void:
 	help_scroll.set_text("Sür: oklar / WASD, kumandada sol çubuk, dokunmatikte joystick.\nAteş: fare sol / Space. Mayın: fare sağ / X.\nArtı onarır, kalkan korur. Kesik çizgiden uzak dur.\nMola: Esc.")
 	help_body=help_scroll.content
 	help_start = _button(help_panel, "Oyna", _start, false)
+	help_lesson = _button(help_panel, "Sürüşü dene", _start_lesson, false)
+	help_lesson.tooltip_text="Güvenli yol · Sürüş, ateş ve mayın · Kayıtsız"
 	help_back = _button(help_panel, "Geri", _hide_help, false)
 	help_panel.hide()
 
 func _show_help() -> void:
 	_set_menu_enabled(false)
 	help_panel.show()
-	help_start.grab_focus()
+	help_lesson.grab_focus()
+
+func _start_lesson() -> void:
+	if Session.lesson:return
+	Session.begin_lesson()
+	get_tree().call_deferred("change_scene_to_file","res://scenes/main.tscn")
 
 func _hide_help() -> void:
 	help_panel.hide()
@@ -232,7 +240,7 @@ func _input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if QA.active():
-		QA.publish("title",{"vehicles":QA.rect(menu_buttons[5]),"vehicle":vehicle,"car_prev":QA.rect(car_buttons[0]),"car_next":QA.rect(car_buttons[1]),"view":[get_viewport_rect().size.x,get_viewport_rect().size.y],"cast":cast.snapshot() if cast.visible else {},"play":QA.rect(start_button),"garage":QA.rect(menu_buttons[1]),"endings":QA.rect(menu_buttons[2]),"help":QA.rect(menu_buttons[3]),"settings":QA.rect(menu_buttons[4]),"settings_ui":QA.settings(settings),"settings_visible":settings.visible,"help_visible":help_panel.visible,"help_scroll":QA.rect(help_scroll),"help_content":QA.rect(help_body),"help_scroll_value":help_scroll.page_index,"help_reader":help_scroll.snapshot()})
+		QA.publish("title",{"vehicles":QA.rect(menu_buttons[5]),"vehicle":vehicle,"car_prev":QA.rect(car_buttons[0]),"car_next":QA.rect(car_buttons[1]),"view":[get_viewport_rect().size.x,get_viewport_rect().size.y],"cast":cast.snapshot() if cast.visible else {},"play":QA.rect(start_button),"garage":QA.rect(menu_buttons[1]),"endings":QA.rect(menu_buttons[2]),"help":QA.rect(menu_buttons[3]),"settings":QA.rect(menu_buttons[4]),"settings_ui":QA.settings(settings),"settings_visible":settings.visible,"help_visible":help_panel.visible,"help_lesson":QA.rect(help_lesson),"help_scroll":QA.rect(help_scroll),"help_content":QA.rect(help_body),"help_scroll_value":help_scroll.page_index,"help_reader":help_scroll.snapshot()})
 	var caption := _start_caption()
 	start_button.text = caption
 	if motion:
@@ -310,9 +318,16 @@ func _layout() -> void:
 		_set_rect(help_panel, Rect2(offset+Vector2(96,24),Vector2(448,312)))
 	var inner := help_panel.size-Vector2(36,0)
 	_set_rect(help_title, Rect2(18,12,inner.x,28))
-	_set_rect(help_scroll, Rect2(18,48,inner.x,help_panel.size.y-112))
-	_set_rect(help_start, Rect2(18,help_panel.size.y-action_height-14,(inner.x-8)/2,action_height))
-	_set_rect(help_back, Rect2(26+(inner.x-8)/2,help_panel.size.y-action_height-14,(inner.x-8)/2,action_height))
+	_set_rect(help_scroll, Rect2(18,48,inner.x,help_panel.size.y-action_height-68))
+	var help_actions: Array[Button]=[help_lesson,help_start,help_back]
+	var help_width:=(inner.x-16)/3
+	for index in help_actions.size():
+		var button:=help_actions[index]
+		_set_rect(button,Rect2(18+index*(help_width+8),help_panel.size.y-action_height-14,help_width,action_height))
+		var next:=button.get_path_to(help_actions[(index+1)%help_actions.size()])
+		var previous:=button.get_path_to(help_actions[posmod(index-1,help_actions.size())])
+		button.focus_next=next;button.focus_neighbor_right=next
+		button.focus_previous=previous;button.focus_neighbor_left=previous
 	_link_menu_focus()
 	queue_redraw()
 

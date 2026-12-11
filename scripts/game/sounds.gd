@@ -9,7 +9,7 @@ const BOSS_CUES: Array[String] = [
 	"boss_enter","boss_warn","boss_echo","boss_fire","boss_open","boss_phase","boss_defeat",
 ]
 const CUE_NAMES: Array[String] = [
-	"fire", "bullet_hit", "mine", "mine_boom", "hit", "shield_block",
+	"fire", "bullet_hit", "armor_spark", "mine", "mine_boom", "hit", "shield_block",
 	"kill", "pickup", "truck_hatch", "boss_enter", "boss_warn", "boss_echo",
 	"boss_fire", "boss_open", "boss_phase", "boss_defeat", "finish", "pulse",
 ]
@@ -187,9 +187,9 @@ func _duck_boss_bed() -> void:
 	if active_bed!="boss" or not is_instance_valid(bed_player):return
 	if duck and duck.is_valid(): duck.kill()
 	duck = create_tween()
-	duck.tween_method(_set_duck_db,duck_db,-3.5,.055)
+	duck.tween_method(_set_duck_db,duck_db,-5.0,.055)
 	duck.tween_interval(.20)
-	duck.tween_method(_set_duck_db,-3.5,0.0,.26)
+	duck.tween_method(_set_duck_db,-5.0,0.0,.26)
 
 func music_snapshot() -> Dictionary:
 	return {
@@ -212,6 +212,7 @@ func cue(name: String) -> void:
 	var offset_db: float = {
 		"fire": -1.5,
 		"bullet_hit": -4.0,
+		"armor_spark": -3.0,
 		"mine": -1.0,
 		"mine_boom": 1.0,
 		"hit": 0.5,
@@ -241,6 +242,7 @@ static func build_tone(name: String) -> AudioStreamWAV:
 	var duration: float = {
 		"fire": 0.075,
 		"bullet_hit": 0.055,
+		"armor_spark": 0.12,
 		"mine": 0.14,
 		"mine_boom": 0.34,
 		"hit": 0.20,
@@ -278,6 +280,10 @@ static func build_tone(name: String) -> AudioStreamWAV:
 				freq = lerpf(1500.0, 620.0, p)
 				noise_mix = 0.25 * (1.0 - p)
 				env = minf(t * 400.0, 1.0) * pow(1.0 - p, 1.6)
+			"armor_spark":
+				freq = lerpf(1830.0, 1380.0, p)
+				freq2 = 601.0
+				noise_mix = .45 * pow(1.0-p,2.0)
 			"mine":
 				freq = lerpf(280.0, 110.0, p) if p < 0.55 else 540.0
 				env = minf(t * 280.0, 1.0) * (1.0 - p * 0.85)

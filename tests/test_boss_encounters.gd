@@ -2,6 +2,7 @@ extends SceneTree
 const H=preload("res://tests/harness.gd")
 const Pilot=preload("res://tests/autopilot.gd")
 const Stacks=preload("res://scripts/game/world_stacks.gd")
+const BossArt=preload("res://scripts/game/robot_art.gd")
 const Boss=preload("res://scripts/core/boss_encounter.gd")
 const Biomes=preload("res://scripts/game/road_biomes.gd")
 const Session=preload("res://scripts/game/session.gd")
@@ -30,7 +31,7 @@ func run() -> void:
   for tick in 90:shots.append_array(b.step(1.0/60,Vector2(235,200)))
   h.check("warning produces real moving damaging shots",shots.size()>0 and shots[0]["vel"].length()>0 and shots[0]["dmg"]>0)
   h.check("warning origins match actual muzzle sockets",shots[0]["pos"]==b.muzzle(0) and shots[1]["pos"]==b.muzzle(1))
-  h.check("front robot core stays below HUD and toast areas",b.rect().position.y>=118)
+  h.check("the exposed core stays below the front warning zone",b.position.y-Boss.CORE_REACH>=118)
   Pilot.open_core(b);b.hit(b.max_hp/2);b.step(.01,Vector2(320,290))
   h.eq("half health starts a second phase",b.phase,2)
   h.check("damage leaves pivot and collision aligned",b.rect().get_center()==b.position)
@@ -57,6 +58,11 @@ func run() -> void:
  h.check("real story reaches an actual boss",game.boss.active and game.boss.started)
  game.distance=finish-.11;game._simulate(.02)
  h.check("driving past encounter cannot skip boss",not game.over and game.distance<finish)
+ game.boss.position=Vector2(320,Boss.FRONT_Y)
+ game.boss.act_state="telegraph"
+ var armored_hp: float=game.boss.hp
+ game.bullets=[{"pos":game.boss.position,"vel":Vector2.ZERO}];game._update_bullets(.01)
+ h.check("closed armor deflects shots with distinct feedback",game.boss.hp==armored_hp and game.effects[-1]["kind"]=="armor_spark" and game.bullets.is_empty())
  Pilot.open_core(game.boss)
  var hp_before: float=game.boss.hp
  game.bullets=[{"pos":game.boss.position+Vector2(0,2),"vel":Vector2.UP}];game._update_bullets(.01)
@@ -77,6 +83,24 @@ func run() -> void:
  for tick in 43:game._simulate(1.0/60)
  h.check("only victory opens the normal chapter completion",game.boss.defeated and game.over and game.end_result["outcome"]=="survived")
  h.eq("victory pose never advances the story odometer past the stage limit",game.distance,finish)
+ root.size=Vector2i(360,640);root.content_scale_size=root.size;await process_frame;await process_frame
+ game.over=false;game._set_paused(false);game.boss.start(1,true);game.boss.position=Vector2(320,Boss.FRONT_Y)
+ game.rear_framing_y=42.0;game.road_camera.mode=0;game.motion_enabled=false;game._update_camera(0.0)
+ var core_top: Vector2=game.to_global(game.boss.position-Vector2(0,Boss.CORE_REACH))
+ h.check("the front core clears the portrait radio at combat framing",core_top.y>game.ui_panels[1].get_global_rect().end.y)
+ game.boss.act_state="phase_shift"
+ game.boss.position=Vector2(558,303)
+ game.car_x=162.0
+ game.car_y=300.0
+ var viewport: Vector2=game.get_viewport_rect().size
+ for heading in 4:
+  game.road_camera.mode=heading
+  game._update_camera(1.0)
+  var center: Vector2=game.to_global(game.boss.position)
+  var extent: Vector2=Vector2(79,87)*game.scale.x
+  var safe:=Rect2(11,139,viewport.x-22,viewport.y-290)
+  h.check("portrait shoulder turn keeps the boss clear of edges and controls in view %d" % heading,safe.encloses(Rect2(center-extent,extent*2)))
+ h.eq("camera framing leaves both physical actors in place",[game.boss.position,Vector2(game.car_x,game.car_y)],[Vector2(558,303),Vector2(162,300)])
  game.store.clear();game.queue_free();await process_frame
  Session.story_mode=false;Session.campaign_state={}
  quit(h.finish())
@@ -105,11 +129,18 @@ func _check_patterns() -> void:
  echo.start(1,true,64.0)
  h.eq("entry cue happens when the robot enters the world",echo.take_cues(),["boss_enter"])
  Pilot.open_core(echo)
+ var midpoint:=echo.position
  echo.hit(echo.max_hp*.5)
- h.check("phase shift has a dedicated cue and closes the core",echo.take_cues().count("boss_phase")==1 and not echo.vulnerable() and echo.rear)
+ h.check("phase shift closes the core without flipping the parked chassis",echo.take_cues().count("boss_phase")==1 and not echo.vulnerable() and not echo.rear and echo.position==midpoint and is_zero_approx(echo.facing))
+ var headings: Dictionary={}
+ var elapsed:=0.0
  for tick in 330:
   echo.step(1.0/60.0,Vector2(320,290))
+  headings[BossArt.direction(echo.facing,0.0)]=true
+  elapsed+=1.0/60.0
   if echo.act_state=="telegraph":break
+ h.check("transition visibly steers through side and diagonal headings",headings.size()>=5)
+ h.check("first rear shot is prepared only after the turn and faster than the old bypass",echo.rear and echo.position==Vector2(320,Boss.REAR_Y) and absf(angle_difference(echo.facing,PI))<.001 and elapsed<4.0)
  h.check("rear echo has a recognizable first warning",echo.warning_kind()=="boss_echo" and echo.take_cues().count("boss_echo")==1 and echo.targets.size()==2)
  var locked:=echo.targets.duplicate()
  var sockets:=echo.aim_origins.duplicate()

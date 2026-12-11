@@ -4,6 +4,30 @@ extends RefCounted
 const Stacks := preload("res://scripts/game/world_stacks.gd")
 const FRAMES := {"entering":0,"telegraph":2,"firing":3,"recover":4,"phase_shift":5,"defeated":6}
 const ACCENTS: Array[Color]=[Color("ffce70"),Color("79d4ff"),Color("f4a8c5")]
+const STACK_POSES := {"telegraph":2,"firing":3,"recover":4,"defeated":5}
+const FACINGS := 8
+const TURN_STEP := TAU/FACINGS
+const SOURCE_SCALE := .5
+static var _stack_atlases: Array[Texture2D]=[null,null]
+static var _stack_frames: Array=[]
+
+static func prepare(stage: int) -> void:
+	if stage>=_stack_atlases.size():
+		return
+	if _stack_frames.is_empty():
+		_stack_frames=JSON.parse_string(FileAccess.get_file_as_string("res://data/boss_stacks.json"))["stages"]
+	if _stack_atlases[stage]==null:
+		_stack_atlases[stage]=load("res://assets/art/boss_stacks_%d.png" % stage)
+
+static func direction(facing: float,camera_angle: float) -> int:
+	return posmod(roundi((facing+camera_angle)/TURN_STEP),FACINGS)
+
+static func draw_portrait(canvas: CanvasItem,stage: int,extent: Vector2) -> void:
+	prepare(stage)
+	var frame: Array=_stack_frames[stage][1]
+	var source:=Rect2(frame[0],frame[1],frame[2],frame[3])
+	var scale:=minf(extent.x/source.size.x,extent.y/source.size.y)*.85
+	canvas.draw_texture_rect_region(_stack_atlases[stage],Rect2((extent-source.size*scale)*.5,source.size*scale),source)
 
 static func _ellipse(canvas: CanvasItem, center: Vector2, radii: Vector2, color: Color) -> void:
 	var pts := PackedVector2Array()
@@ -12,7 +36,10 @@ static func _ellipse(canvas: CanvasItem, center: Vector2, radii: Vector2, color:
 		pts.append(center + Vector2(cos(a) * radii.x, sin(a) * radii.y))
 	canvas.draw_colored_polygon(pts, color)
 
-static func draw_encounter(canvas: CanvasItem, boss: RefCounted, motion: bool, clip_top: float, view: int = 0, fall_left: float = .6) -> void:
+static func draw_encounter(canvas: CanvasItem, boss: RefCounted, motion: bool, clip_top: float, view: int = 0, fall_left: float = .6, camera_angle := 0.0) -> void:
+	if boss.stage<_stack_atlases.size():
+		_draw_stack(canvas,boss,motion,fall_left,camera_angle)
+		return
 	var scale_factor: float = boss.visual_scale()
 	var position: Vector2 = boss.position
 	var offset := Vector2.ZERO
@@ -56,6 +83,44 @@ static func draw_encounter(canvas: CanvasItem, boss: RefCounted, motion: bool, c
 		if position.y-radius>=clip_top:
 			canvas.draw_arc(position,radius,0,TAU,24,Color(accent,boss.phase_burst),2)
 
+static func _draw_stack(canvas: CanvasItem,boss: RefCounted,motion: bool,fall_left: float,camera_angle: float) -> void:
+	prepare(boss.stage)
+	var heading:=direction(boss.facing,camera_angle)
+	var pose: int=STACK_POSES.get(boss.act_state,0)
+	if motion and boss.act_state in ["entering","phase_shift"]:
+		pose=posmod(floori(boss.clock*14.0),2)
+	var frame: Array=_stack_frames[boss.stage][pose*FACINGS+heading]
+	var source:=Rect2(frame[0],frame[1],frame[2],frame[3])
+	var offset:=Vector2(frame[4],frame[5])*SOURCE_SCALE
+	var fall:=1.0-clampf(fall_left/.6,0.0,1.0) if boss.defeated else 0.0
+	var tint:=Color(1.20,1.20,1.20) if boss.flash>0.0 and not boss.defeated else Color.WHITE
+	tint.a=1.0-fall*.72
+
+	# Rotate the ground supports, then draw the preprojected depth in screen axes.
+	# The atlas is registered to the physics pivot even when its crop changes.
+	canvas.draw_set_transform(boss.position,heading*TURN_STEP-camera_angle)
+	var radii:=Vector2(54,38) if boss.stage==0 else Vector2(44,52)
+	_ellipse(canvas,Vector2(2,5),radii,Color(.025,.03,.05,.48*tint.a))
+	canvas.draw_set_transform(boss.position,-camera_angle)
+	if motion:
+		offset+=Vector2(2,6)*fall
+	canvas.draw_texture_rect_region(_stack_atlases[boss.stage],Rect2(offset,source.size*SOURCE_SCALE),source,tint)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+	if boss.defeated:
+		return
+	var accent: Color=ACCENTS[boss.stage]
+	for index in 2:
+		var mouth: Vector2=boss.muzzle(index)
+		canvas.draw_circle(mouth,4.5,Color("202632"))
+		canvas.draw_arc(mouth,4.5,0,TAU,12,Color(accent,.68),1.25)
+	if boss.vulnerable():
+		_draw_open_core(canvas,boss.position,1.12,boss.recover_ratio(),boss.rear,0,-INF)
+	elif boss.warning_left>0.0:
+		_draw_emitters(canvas,boss,accent,boss.warning_progress(),false,-INF)
+	elif boss.act_state=="firing" and boss.fire_recoil>.09:
+		_draw_emitters(canvas,boss,accent,clampf(boss.fire_recoil*4.0,0.0,1.0),true,-INF)
+
 static func _draw_emitters(canvas: CanvasItem,boss: RefCounted,accent: Color,charge: float,firing: bool,clip_top: float) -> void:
 	var radius := 3.0+charge*(5.0 if firing else 4.0)
 	var echo: bool = boss.warning_kind()=="boss_echo"
@@ -70,13 +135,13 @@ static func _draw_emitters(canvas: CanvasItem,boss: RefCounted,accent: Color,cha
 			canvas.draw_circle(socket,maxf(2.0,radius*.46),Color(1,.96,.84,.98))
 
 static func _draw_open_core(canvas: CanvasItem,position: Vector2,scale_factor: float,remaining: float,rear: bool,view: int,clip_top: float) -> void:
-	var radius := 12.0*scale_factor
+	var radius := 14.0*scale_factor
 	if position.y-radius-6.0<clip_top:return
 	var accent := Color("8cf0d3")
-	canvas.draw_arc(position,radius,0,TAU,24,Color(.025,.04,.05,.94),3.4)
-	canvas.draw_arc(position,radius,0,TAU,24,Color(accent,.86),1.5)
+	canvas.draw_arc(position,radius,0,TAU,24,Color(.025,.04,.05,.94),4.6)
+	canvas.draw_arc(position,radius,0,TAU,24,accent,2.2)
 	if remaining>0.0:
-		canvas.draw_arc(position,radius+4.0,-PI*.5,-PI*.5+TAU*remaining,24,accent,1.6)
+		canvas.draw_arc(position,radius+4.0,-PI*.5,-PI*.5+TAU*remaining,24,accent,2.0)
 	if rear:
 		# Paired chevrons distinguish the mine opportunity even without color.
 		for side in [-1.0,1.0]:

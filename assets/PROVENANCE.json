@@ -1048,14 +1048,14 @@
       "status": "GAME_ASSET",
       "derived_from": "assets/art/terrain.png",
       "generated_by": "tools/art/author_road_surfaces.py",
-      "sha256": "d04e33a8174563dde66d972e98c1e1f092c6886d316f22a7e597f17b8e87fb01"
+      "sha256": "fc5eeb9d8f8d2096f11e33018b25ca2808103633747fd6e4fdc83d77cc9e22ff"
     },
     "assets/road/surface_3.png": {
       "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
       "status": "GAME_ASSET",
       "derived_from": "assets/art/terrain.png",
       "generated_by": "tools/art/author_road_surfaces.py",
-      "sha256": "be4220559872040fb397d385a0d21b96b15a00952c0f7e8dddb37cbf42924e7d"
+      "sha256": "61d92c12af5b73a5237cc305a1add728ed41fd613558e8907c705ec60e18eafa"
     },
     "assets/road/surface_4.png": {
       "method": "Seamless road, curb, aggregate and biome shoulder at two texels per world pixel",
@@ -1145,6 +1145,18 @@
         34
       ],
       "sha256": "6b6b678441d126ff6dba7ec1436cedca0c644431e188aa17df8d2922a973b61a"
+    },
+    "assets/art/boss_stacks_0.png": {
+      "method": "Original part silhouettes assembled from registered horizontal pixel slices",
+      "status": "GAME_ASSET",
+      "generated_by": "tools/art/author_boss_stacks.py",
+      "sha256": "c634a952e3d129997a1d04e4786d9d512bcb38425d4f259b2303e67186150c59"
+    },
+    "assets/art/boss_stacks_1.png": {
+      "method": "Original part silhouettes assembled from registered horizontal pixel slices",
+      "status": "GAME_ASSET",
+      "generated_by": "tools/art/author_boss_stacks.py",
+      "sha256": "01aa58d9bfc12d8a9ee330fc4c729629ba2243541a362dd6b8ef411cbe41a95a"
     }
   },
   "generator": "tools/art/build.py",

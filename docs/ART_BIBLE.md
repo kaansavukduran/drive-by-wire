@@ -197,3 +197,9 @@ Yeniden üretmek için sırayla `python3 tools/art/author_vehicle_stacks.py` ve 
 ## 0.23.0 · Telefon ölçeğinde karşılaşmalar
 
 Takipçinin far ve kabin ayrımı, kamyonetin taret çevresi ve kamyonun kasa çizgileri beş düşman karesinde yeniden işlendi. Altı şeridin dış kenarları, yüzeyle aynı periyotta kayan ince metal ve titreşim işaretleri kullanır. Mühür’ün iki tehdit şeridi çizgili birer zemin şekliyle, Yankı’nın arka uyarıları eşkenar dörtgenlerle işaretlenir. Açık çekirdekler ayrı renk ve halka biçimlerinden okunur. Namlu ve mermi dünya bağlantısı, düşman araçlarının %80 ölçeği ve kaynak pivotları korunur.
+
+## 0.26.0 · Boss katmanları
+
+Mühür-01 paletli ağır gövde, Yankı-02 tekerlekli takip aracı. İki atlasın her biri 8 yön × 6 poz taşır. Yatay kesitler hazırlama sırasında birleştirilir. Oyun, kare başına tek kırpılmış sprite çizer. Kaynak hedefi dünya birimi başına iki texel. Gövde büyüklüğü, hava/zemin gölgesi, fizik merkezi ve namlu soketleri dönüş yönünden türetilir.
+
+Yankı omuza girip oyuncunun arkasına geçerken yön ve saldırı durumu ayrı. Portre kamera oyuncuyu ve manevrayı gösterir. Gövde arka konuma oturmadan hedef kilidi kurulmaz. Açık çekirdek halkası, zırh sekmesindeki çelik rengi köşeli işaret ve mayın dalgası ayrı şekiller.

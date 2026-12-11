@@ -18,19 +18,26 @@ static var practice_boss := -1
 ## only when a caller asks for it (tests, or a future "read the story" entry).
 static var show_briefing := false
 static var replay_stage := -1
+static var lesson := false
 static var arriving_from_final_interlude := false
 
 static func begin_practice(boss_index: int) -> void:
- replay_stage = -1
+ end_standalone()
  practice_boss = boss_index
  story_mode = false
 
 static func begin_replay(stage: int) -> void:
- practice_boss = -1
+ end_standalone()
  replay_stage = stage
  story_mode = false
 
+static func begin_lesson() -> void:
+ end_standalone()
+ lesson = true
+ story_mode = false
+
 static func end_standalone() -> void:
+ lesson = false
  practice_boss = -1
  replay_stage = -1
 

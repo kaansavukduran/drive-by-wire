@@ -15,9 +15,11 @@ const GROWTH := 1.19
 const ART_SIZE := Vector2(100,76)
 const REAR_CAMERA_OFFSET := -66.0
 const SCALE: Array[float]=[1.35,1.45,1.0]
-const BODY: Array[Vector2]=[Vector2(108,66),Vector2(114,65),Vector2(90,60)]
+const BODY: Array[Vector2]=[Vector2(112,76),Vector2(102,86),Vector2(90,60)]
 const FRONT_Y:=156.0
 const REAR_Y:=379.0
+const CORE_REACH:=16.0
+const TURN_SPEED:=8.0
 var stage:=0
 var active:=false
 var started:=false
@@ -33,6 +35,7 @@ var targets: Array[Vector2]=[]
 var casts:=0
 var flash:=0.0
 var rear:=false
+var facing:=0.0 # Clockwise angle from world south, independent of the camera.
 var act_state:="idle"
 var fire_recoil:=0.0
 var phase_burst:=0.0
@@ -40,6 +43,7 @@ var messages: Array[String]=[]
 var cues: Array[String]=[]
 var phase_casts:=0
 var positioning_step:=0
+var bypass: Array[Vector2]=[]
 var state_time:=0.0
 var aim_origins: Array[Vector2]=[]
 var aim_velocities: Array[Vector2]=[]
@@ -52,9 +56,9 @@ func start(index: int,wide:=false,lane_width:=64.0) -> void:
   lane_centers.append(320.0+(float(i)-float(lanes-1)*.5)*lane_width)
  stage=clampi(index,0,2);active=true;started=true;defeated=false
  max_hp=[380.0,480.0,620.0][stage];hp=max_hp;clock=0;phase=1;cooldown=.45
- warning_left=0;casts=0;phase_casts=0;positioning_step=0;rear=false;flash=0.0
+ warning_left=0;casts=0;phase_casts=0;positioning_step=0;rear=false;facing=0.0;flash=0.0
  act_state="entering";state_time=0.0;fire_recoil=0.0;phase_burst=0.0
- targets.clear();aim_origins.clear();aim_velocities.clear();messages.clear();cues.clear()
+ targets.clear();aim_origins.clear();aim_velocities.clear();messages.clear();cues.clear();bypass.clear()
  position=Vector2(320,-70)
  messages.append(IDS[stage]+": "+INTRO[stage])
  cues.append("boss_enter")
@@ -75,7 +79,14 @@ func hit(amount: float) -> bool:
  return true
 func _begin_phase() -> void:
  phase=2;phase_casts=0;phase_burst=.75;cooldown=.65
- positioning_step=0;rear=stage>0
+ positioning_step=0
+ if stage>0:
+  var shoulder:=558.0 if lane_centers.size()>3 else 515.0
+  bypass.assign([
+   Vector2(shoulder-68,FRONT_Y+22),Vector2(shoulder,FRONT_Y+80),
+   Vector2(shoulder,REAR_Y-66),Vector2(shoulder-66,REAR_Y-10),
+   Vector2(374,REAR_Y+15),Vector2(320,REAR_Y),
+  ])
  _clear_aim()
  _state("phase_shift")
  cues.append("boss_phase")
@@ -107,7 +118,7 @@ func warning_kind() -> String:
 func hint() -> String:
  match act_state:
   "entering":return "ÖNDE · YOL KAPANIYOR" if stage==0 else "ÖNDE · SİNYAL YAKLAŞIYOR"
-  "phase_shift":return "ARKAYA GEÇİYOR" if rear else "ÖNDE · İKİNCİ MÜHÜR"
+  "phase_shift":return "ARKAYA GEÇİYOR" if not bypass.is_empty() else "ÖNDE · İKİNCİ MÜHÜR"
   "telegraph":
    if _rear_echo():return "ARKANDA · YANKI ATIŞI"
    return "İŞARETLİ ŞERİTTEN ÇIK" if stage==0 else "İŞARETLİ ÇİZGİDEN ÇIK"
@@ -118,7 +129,8 @@ func hint() -> String:
 func muzzle(index: int) -> Vector2:
  # Each projected casing registers this world-space socket. The same position
  # starts both the warning and the projectile, independent of camera angle.
- var socket := Vector2(-17.5 if index==0 else 17.5,-15.2 if rear else 15.2)
+ var left: bool=(index==0)!=rear
+ var socket:=Vector2(-17.5 if left else 17.5,15.2).rotated(-PI if rear else facing)
  return position+socket*visual_scale()+Vector2(0,-6.5)
 
 func _state(next: String) -> void:
@@ -131,13 +143,17 @@ func _clear_aim() -> void:
  aim_velocities.clear()
 
 func _position(delta: float) -> bool:
- var destination:=Vector2(320.0,REAR_Y if rear else FRONT_Y)
- if rear and positioning_step<2:
-  var shoulder_x:=558.0 if lane_centers.size()>3 else 515.0
-  destination=Vector2(shoulder_x,position.y if positioning_step==0 else REAR_Y)
-  position=position.move_toward(destination,210.0*delta)
-  if position.distance_squared_to(destination)<.01:positioning_step+=1
-  return false
+ if not bypass.is_empty():
+  if positioning_step<bypass.size():
+   var next:=bypass[positioning_step]
+   facing=rotate_toward(facing,(next-position).angle()-PI*.5,TURN_SPEED*delta)
+   position=position.move_toward(next,255.0*delta)
+   if position==next:positioning_step+=1
+   return false
+  facing=rotate_toward(facing,-PI,TURN_SPEED*delta)
+  rear=absf(angle_difference(facing,-PI))<.001
+  return rear and phase_burst<=0.0
+ var destination:=Vector2(320.0,FRONT_Y)
  position=position.move_toward(destination,175.0*delta)
  return position==destination and phase_burst<=0.0
 
@@ -229,4 +245,4 @@ func take_messages() -> Array[String]:
 func take_cues() -> Array[String]:
  var output:=cues.duplicate();cues.clear();return output
 func snapshot() -> Dictionary:
- return {"active":active,"started":started,"defeated":defeated,"stage":stage,"name":NAMES[stage],"hp":hp,"max_hp":max_hp,"phase":phase,"position":[position.x,position.y],"rear":rear,"warning":warning_left,"warning_progress":warning_progress(),"act_state":act_state,"targets":targets.map(func(p):return [p.x,p.y]),"casts":casts,"phase_casts":phase_casts,"vulnerable":vulnerable(),"recover_ratio":recover_ratio(),"warning_kind":warning_kind(),"scale":visual_scale()}
+ return {"active":active,"started":started,"defeated":defeated,"stage":stage,"name":NAMES[stage],"hp":hp,"max_hp":max_hp,"phase":phase,"position":[position.x,position.y],"rear":rear,"facing":facing,"warning":warning_left,"warning_progress":warning_progress(),"act_state":act_state,"targets":targets.map(func(p):return [p.x,p.y]),"casts":casts,"phase_casts":phase_casts,"vulnerable":vulnerable(),"recover_ratio":recover_ratio(),"warning_kind":warning_kind(),"scale":visual_scale()}

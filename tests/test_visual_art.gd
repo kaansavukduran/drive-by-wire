@@ -5,6 +5,7 @@ const Face=preload("res://scripts/game/companion_face.gd")
 const Cast=preload("res://scripts/game/cast_portrait.gd")
 const Stacks=preload("res://scripts/game/world_stacks.gd")
 const Boss=preload("res://scripts/core/boss_encounter.gd")
+const BossArt=preload("res://scripts/game/robot_art.gd")
 var h=H.new("visual_art")
 func _initialize() -> void:call_deferred("run")
 func run() -> void:
@@ -26,6 +27,7 @@ func run() -> void:
   var face: Array=spec["portrait"]
   h.check("portrait source crop remains in its own cell "+who,Rect2(Vector2.ZERO,source.size).encloses(Rect2(face[0],face[1],face[2],face[3])))
  verify_opponent_stacks()
+ verify_story_boss_stacks()
  var face:=Face.new();root.add_child(face);await process_frame;face.set_process(false)
  var rect:=face.get_rect();face.talking=1;face._t=0
  h.eq("verified speech has its own authored response",face.frame_index(),2)
@@ -70,3 +72,24 @@ func verify_opponent_stacks() -> void:
   var unique := {}
   for digest in directions[key]:unique[digest]=true
   h.eq("four independently projected overhead headings "+key,unique.size(),4)
+
+func verify_story_boss_stacks() -> void:
+ var manifest: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/boss_stacks.json"))
+ h.eq("boss stacks use the same two texels per world unit as player and asphalt",int(manifest["density"]),2)
+ h.eq("the story boss atlas contains eight headings",int(manifest["directions"]),BossArt.FACINGS)
+ for stage in 2:
+  var frames: Array=manifest["stages"][stage]
+  var atlas: Texture2D=load("res://assets/art/boss_stacks_%d.png" % stage)
+  var image:=atlas.get_image()
+  var directions: Dictionary={}
+  h.eq("every pose has all requested views",frames.size(),manifest["poses"].size()*BossArt.FACINGS)
+  for i in frames.size():
+   var frame: Array=frames[i]
+   var region:=Rect2i(frame[0],frame[1],frame[2],frame[3])
+   var offset:=Vector2(frame[4],frame[5])
+   h.check("trimmed frame stays inside its texture and covers the world pivot",Rect2i(Vector2i.ZERO,image.get_size()).encloses(region) and Rect2(offset,Vector2(region.size)).has_point(Vector2.ZERO))
+   if i<BossArt.FACINGS:
+    directions[image.get_region(region).get_data().hex_encode().sha256_text()]=true
+  h.eq("eight actual distinct chassis silhouettes",directions.size(),BossArt.FACINGS)
+  for i in BossArt.FACINGS:
+   h.eq("camera and chassis angles share the same relative facing",BossArt.direction(i*PI/4,PI/2),(i+2)%8)
