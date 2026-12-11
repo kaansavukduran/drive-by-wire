@@ -693,7 +693,7 @@ func _input(event: InputEvent) -> void:
 func _cycle_camera() -> void:
 	road_camera.advance_mode()
 	if practice_stage<0 and replay_stage<0:
-		var latest:=store.load_data()
+		var latest: Dictionary=store.load_data()
 		latest["settings"]["camera_mode"] = road_camera.mode
 		save["settings"]["camera_mode"] = road_camera.mode
 		store.save_data(latest)
