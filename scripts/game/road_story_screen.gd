@@ -190,6 +190,7 @@ func _checkpoint() -> bool:
 func _finish() -> void:
  if not _commit_completion():return
  if is_instance_valid(sounds):sounds.stop_all()
+ Session.arriving_from_final_interlude=cliff_scene
  get_tree().call_deferred("change_scene_to_file","res://scenes/ending.tscn" if cliff_scene else "res://scenes/journey.tscn")
 func _commit_completion() -> bool:
  if completed or chapter["step"]!="complete":return false
@@ -234,6 +235,8 @@ func _process(delta: float) -> void:
 func _layout() -> void:
  if not is_instance_valid(panel):return
  var v:=get_viewport_rect().size;var p:=v.y>v.x
+ var action_height:=UiSkin.action_height(v)
+ var extra:=action_height-44
  if layout_ready and p!=last_portrait:_pause(true)
  last_portrait=p;layout_ready=true
  var reserved_height:=188.0 if p else 132.0
@@ -244,25 +247,25 @@ func _layout() -> void:
   var node: Dictionary=story_model.data()["nodes"][chapter["step"]]
   cinema_body_height=ceilf(TextFit.height(probe,str(node.get("text",node.get("caption","")))))
   probe.free()
- var height:=62+cinema_body_height if _cinematic() else (140.0 if p else 132.0)
+ var height:=62+cinema_body_height+extra if _cinematic() else (140.0 if p else 132.0)
  # Same fixed layout throughout the chapter: no panel or actor jump per speech.
  panel.size=Vector2(panel_width,height);panel.position=Vector2((v.x-panel.size.x)/2,v.y-height-8)
  heading.position=Vector2(12,8);heading.size=Vector2(v.x-112,24)
- pause_button.position=Vector2(v.x-92,4);pause_button.size=Vector2(84,44)
+ pause_button.position=Vector2(v.x-92,4);pause_button.size=Vector2(84,action_height)
  portrait.position=Vector2(8,6);portrait.size=Vector2(30,30)
  speaker.position=Vector2(46,6);speaker.size=Vector2(panel.size.x-56,20)
  if _cinematic():
   portrait.size=Vector2(24,24);speaker.position.x=40;speaker.size.x=panel.size.x-146
- body.position=Vector2(10,52 if _cinematic() else 40);body.size=Vector2(panel.size.x-20,cinema_body_height if _cinematic() else 36)
+ body.position=Vector2(10,52+extra if _cinematic() else 40);body.size=Vector2(panel.size.x-20,cinema_body_height if _cinematic() else 36)
  page_caption.position=Vector2(12,114 if p else 97);page_caption.size=Vector2(panel.size.x-24,16)
- next_button.position=Vector2(12,height-50);next_button.size=Vector2(panel.size.x-120,44)
- skip_button.position=Vector2(panel.size.x-100,4 if _cinematic() else height-50)
- skip_button.size=Vector2(88,44)
- stage_rect=Rect2(0,48,v.x,v.y-reserved_height-64)
- pause_panel.size=Vector2(minf(v.x-24,420),176);pause_panel.position=(v-pause_panel.size)/2
+ next_button.position=Vector2(12,height-action_height-6);next_button.size=Vector2(panel.size.x-120,action_height)
+ skip_button.position=Vector2(panel.size.x-100,4 if _cinematic() else height-action_height-6)
+ skip_button.size=Vector2(88,action_height)
+ stage_rect=Rect2(0,48+extra,v.x,v.y-reserved_height-64-extra)
+ pause_panel.size=Vector2(minf(v.x-24,420),176+2*extra);pause_panel.position=(v-pause_panel.size)/2
  warning.position=Vector2(12,10);warning.size=Vector2(pause_panel.size.x-24,54)
- resume_button.position=Vector2(12,70);resume_button.size=Vector2(pause_panel.size.x-24,44)
- leave_button.position=Vector2(12,122);leave_button.size=Vector2(pause_panel.size.x-24,44)
+ resume_button.position=Vector2(12,70);resume_button.size=Vector2(pause_panel.size.x-24,action_height)
+ leave_button.position=Vector2(12,78+action_height);leave_button.size=Vector2(pause_panel.size.x-24,action_height)
  _reflow(false);_sync_cast();_sync_cliff_pose();queue_redraw()
 func actor_positions() -> Array[Vector2]:
  if _ground_scene():return Art.positions()

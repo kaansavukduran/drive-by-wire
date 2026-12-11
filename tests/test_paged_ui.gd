@@ -20,18 +20,28 @@ func run() -> void:
    for gallery in [false,true]:
     var state:=Book.defaults();state["stage"]=2;state["phase"]="continued";Session.campaign_state=state
     var screen=load("res://scenes/endings.tscn" if gallery else "res://scenes/ending.tscn").instantiate();root.add_child(screen);await frames()
-    var reader: Control=screen.reader
-    var all_text:=true
-    for page in reader.pages.size():
-     reader.page_index=page;reader._show_page()
-     if not fits(reader.content):all_text=false
-    h.check("all chapter/continued prose fits %s %s" % [font,dimensions],all_text)
-    h.eq("every word stays reachable without a wheel"," ".join(" ".join(reader.pages).replace("\n"," ").split(" ",false))," ".join(reader.full_text.replace("\n"," ").split(" ",false)))
-    var clear:=not reader.get_global_rect().intersects(screen.status.get_global_rect()) and not reader.get_global_rect().intersects(screen.primary.get_global_rect())
-    for control in [screen.heading,screen.primary,screen.gallery_button,screen.back,screen.status,reader]:
-     if not inside(control.get_global_rect(),screen.panel.get_global_rect()):clear=false
-     if control is Label and not fits(control):clear=false
-    h.check("chapter/continued prose clears footer and all actions",clear)
+    var controls: Array=[screen.heading,screen.primary,screen.gallery_button,screen.back,screen.status]
+    if gallery:
+     h.check("chapters show two complete summaries next to their own practice buttons",screen.chapter_summaries.size()==2 and screen.chapter_summaries[1].text.ends_with("uzaklaş."))
+     controls.append_array(screen.chapter_summaries)
+     controls.append_array(screen.practice_buttons)
+    else:
+     var reader: Control=screen.reader
+     var all_text:=true
+     for page in reader.pages.size():
+      reader.page_index=page;reader._show_page()
+      if not fits(reader.content):all_text=false
+     h.check("all finale prose fits %s %s" % [font,dimensions],all_text)
+     h.eq("every word stays reachable without a wheel"," ".join(" ".join(reader.pages).replace("\n"," ").split(" ",false))," ".join(reader.full_text.replace("\n"," ").split(" ",false)))
+     controls.append(reader)
+    var layout_issues: Array[String]=[]
+    for i in controls.size():
+     var control: Control=controls[i]
+     if not inside(control.get_global_rect(),screen.panel.get_global_rect()):layout_issues.append("outside panel: %d %s" % [i,control.get_global_rect()])
+     if control is Label and not fits(control):layout_issues.append("text exceeds height: "+control.text)
+     for j in range(i+1,controls.size()):
+      if control.get_global_rect().intersects(controls[j].get_global_rect()):layout_issues.append("overlap %d %s / %d %s" % [i,control.get_global_rect(),j,controls[j].get_global_rect()])
+    h.check("chapter/continued prose clears actions %s %s gallery%s: %s" % [font,dimensions,gallery,", ".join(layout_issues)],layout_issues.is_empty())
     h.eq("no scroll container",screen.find_children("*","ScrollContainer",true,false).size(),0)
     h.eq("no invented ending slots",screen.ending_buttons.size(),0)
     screen.queue_free();await frames()

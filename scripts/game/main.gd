@@ -70,6 +70,8 @@ var story_wave := 0
 var story_wave_entry := 0
 var story_supply := 0
 var practice_stage := -1
+var replay_stage := -1
+var scripted_route := false
 var wide_road := false
 var npc_scale := 1.0
 var drive_bounds := Rect2(235,86,170,232)
@@ -224,11 +226,13 @@ func _ready() -> void:
 	store = SaveStore.new()
 	save = store.load_data()
 	practice_stage = Session.practice_boss
+	replay_stage = Session.replay_stage
+	scripted_route = Session.story_mode or replay_stage >= 0
 	road_camera.mode = 0 if practice_stage>=0 else int(save["settings"]["camera_mode"])
 	journey = Journey.new(Session.next_route)
-	if practice_stage>=0:
+	if practice_stage>=0 or replay_stage>=0:
 		campaign=Book.defaults()
-		campaign["stage"]=practice_stage
+		campaign["stage"]=maxi(practice_stage,replay_stage)
 		campaign=Book.choose(campaign,"depart")
 		journey.configure_book(campaign)
 	elif Session.story_mode:
@@ -239,10 +243,11 @@ func _ready() -> void:
 		journey.configure_book(campaign)
 	Controls.install(save["settings"]["bindings"], save["settings"]["pad_bindings"], save["settings"]["deadzone"])
 	var garage := Garage.new(DataLoader.load_json(DataLoader.GARAGE_PATH), base_balance)
-	balance = garage.effective_balance(base_balance, save.get("upgrades", {}), Session.next_run_modifiers if practice_stage<0 else [])
-	if practice_stage<0:Session.next_run_modifiers = []
+	var live_run := practice_stage < 0 and replay_stage < 0
+	balance = garage.effective_balance(base_balance, save.get("upgrades", {}), Session.next_run_modifiers if live_run else [])
+	if live_run:Session.next_run_modifiers = []
 	run_cfg = balance.get("run", {}).duplicate(true)
-	if Session.story_mode or practice_stage>=0:
+	if scripted_route or practice_stage>=0:
 		story_road = Book.road(campaign)
 		road_camera.story_turns = story_road["camera_turns"]
 		wide_road = true
@@ -508,7 +513,7 @@ func _build_pause(parent: Node) -> void:
 		["Ayarlar", func():
 			pause_panel.hide()
 			settings_panel.open()],
-		["Tekrar antrenman" if practice_stage>=0 else "Yeniden sür", func(): _confirm_abandon(_restart_run)], ["Bölümlere dön" if practice_stage>=0 else "Ana menü", func(): _confirm_abandon(_to_garage if practice_stage>=0 else _to_title)],
+		["Tekrar antrenman" if practice_stage>=0 else "Yeniden sür", func(): _confirm_abandon(_restart_run)], ["Bölümlere dön" if practice_stage>=0 or replay_stage>=0 else "Ana menü", func(): _confirm_abandon(_to_garage if practice_stage>=0 or replay_stage>=0 else _to_title)],
 		[road_camera.label(), _cycle_camera],
 		["Yol günlüğü", _open_journal],
 	]
@@ -575,7 +580,7 @@ func _apply_settings(value: Dictionary) -> void:
 
 func _to_title() -> void:
 	Engine.time_scale = 1.0
-	Session.end_practice()
+	Session.end_standalone()
 	get_tree().call_deferred("change_scene_to_file", "res://scenes/title.tscn")
 
 
@@ -687,9 +692,11 @@ func _input(event: InputEvent) -> void:
 
 func _cycle_camera() -> void:
 	road_camera.advance_mode()
-	if practice_stage<0:
+	if practice_stage<0 and replay_stage<0:
+		var latest:=store.load_data()
+		latest["settings"]["camera_mode"] = road_camera.mode
 		save["settings"]["camera_mode"] = road_camera.mode
-		store.save_data(save)
+		store.save_data(latest)
 	camera_button.text = road_camera.label()
 	queue_redraw()
 
@@ -793,7 +800,7 @@ func _notification(what: int) -> void:
 
 func _restart_run() -> void:
 	Engine.time_scale = 1.0
-	if practice_stage>=0:
+	if practice_stage>=0 or replay_stage>=0:
 		get_tree().call_deferred("reload_current_scene")
 		return
 	Session.next_route = journey.route
@@ -1063,7 +1070,7 @@ func _update_hud() -> void:
 	story_caption.visible=not paused and not over and (boss.active or game_time < STAGE_CAPTION_SECONDS)
 	var chapter: int=int(campaign.get("stage",0))
 	var biome_name: String=Biomes.NAMES[Biomes.index(chapter,distance)]
-	story_caption.text=biome_name+" · "+("ETAP %d / %d" % [chapter+1,Book.AVAILABLE] if Session.story_mode else "YOL")
+	story_caption.text=biome_name+" · "+("ETAP TEKRARI" if replay_stage>=0 else "ETAP %d / %d" % [chapter+1,Book.AVAILABLE] if Session.story_mode else "YOL")
 	if boss.active:
 		story_caption.text="%s · %d / %d CAN\n%s" % [Boss.NAMES[boss.stage],ceili(boss.hp),int(boss.max_hp),boss.hint()]
 		route_bar.value=boss.hp/boss.max_hp*100
@@ -1149,7 +1156,7 @@ func _simulate(delta: float) -> void:
 	scroll = fposmod(scroll + speed * delta, 48.0)
 	if practice_stage<0:distance += speed * delta * float(run_cfg.get("distance_per_pixel", 0.05))
 	var finish_distance := _cfg("arcade.finish_distance", 1200)
-	if Session.story_mode:
+	if scripted_route:
 		distance = minf(distance,finish_distance)
 	for line in journey.advance(distance):
 		_say(line,true)
@@ -1172,7 +1179,7 @@ func _simulate(delta: float) -> void:
 			mine_cooldown = 0.0
 			var recovery := "+%d can · " % healed if healed > 0 else ""
 			_notice("GÖREV TAMAM! +%d puan\n%smayın hazır" % [arcade.score-score_before,recovery])
-		if distance >= finish_distance and (not Session.story_mode or (boss.defeated and boss_fall_left<=0.0)):
+		if distance >= finish_distance and (not scripted_route or (boss.defeated and boss_fall_left<=0.0)):
 			_end_run("survived")
 	elif boss.defeated and boss_fall_left<=0.0:
 		_end_run("survived")
@@ -1191,7 +1198,7 @@ func _simulate(delta: float) -> void:
 
 func _spawn(delta: float) -> void:
 	if practice_stage>=0:return
-	if Session.story_mode:
+	if scripted_route:
 		_spawn_story_traffic()
 		return
 	spawn_timer -= delta
@@ -1267,7 +1274,7 @@ func _traffic_spawn_y(kind: String) -> float:
 
 
 func _update_pickups(delta: float) -> void:
-	if Session.story_mode and not boss.started:
+	if scripted_route and not boss.started:
 		var supplies: Array = story_road.get("supplies",[])
 		while story_supply<supplies.size() and distance>=float(supplies[story_supply][0]):
 			var entry: Array = supplies[story_supply]
@@ -1629,11 +1636,11 @@ func _shake(power: float) -> void:
 
 
 func _to_garage() -> void:
-	if practice_stage>=0:
-		Session.end_practice()
+	Engine.time_scale = 1.0
+	if practice_stage>=0 or replay_stage>=0:
+		Session.end_standalone()
 		get_tree().call_deferred("change_scene_to_file",Session.PRACTICE_MENU)
 		return
-	Engine.time_scale = 1.0
 	Session.came_from_run = true
 	get_tree().call_deferred("change_scene_to_file", "res://scenes/garage.tscn")
 
@@ -1657,6 +1664,11 @@ func _end_run(outcome := "destroyed") -> void:
 		end_result={"outcome":outcome}
 		end_panel.text=("%s durduruldu." if outcome=="survived" else "%s antrenmanı sona erdi.") % Boss.NAMES[practice_stage]
 		_show_result("Tekrar antrenman","Bölümlere dön")
+		return
+	if replay_stage>=0:
+		end_result={"outcome":outcome}
+		end_panel.text="ETAP TEKRARI\n%s\n%d m · %d puan" % ["Etap tamamlandı" if outcome=="survived" else "Sürüş sona erdi",int(distance),arcade.score]
+		_show_result("Yeniden sür","Bölümlere dön")
 		return
 	if outcome == "survived":
 		arcade.score += int(_cfg("arcade.finish_reward", 500))
@@ -2124,6 +2136,7 @@ func _place(control: Control, rect: Rect2) -> void:
 func _layout() -> void:
 	if not is_instance_valid(end_panel):return
 	var view:=get_viewport_rect().size;var portrait:=view.y>view.x
+	var action_height:=UiSkin.action_height(view)
 	_clear_pointers()
 	if layout_initialized and portrait!=was_portrait and not over:_set_paused(true)
 	was_portrait=portrait;layout_initialized=true
@@ -2147,7 +2160,7 @@ func _layout() -> void:
 	_place(hud,Rect2(12,2,176,20))
 	_place(hp_bar,Rect2(12,25,minf(180,view.x-100),10))
 	_place(score_label,Rect2(12,40,84,20));_place(distance_caption,Rect2(106,40,94,20))
-	_place(pause_button,Rect2(view.x-76,8,64,44));pause_button.text="Mola"
+	_place(pause_button,Rect2(view.x-76,8,64,action_height));pause_button.text="Mola"
 	_place(route_bar,Rect2(view.x/2-92,4,184,4));route_bar.visible=boss.active
 	_place(story_caption,Rect2(view.x/2-112,6,224,46))
 	_place(toast,Rect2(12,70 if touch_enabled else 154,172,100))
@@ -2190,11 +2203,11 @@ func _layout() -> void:
 	_place(hint,Rect2(12,70,172,76));hint.visible=not touch_enabled and not portrait
 	var column:=pause_panel.get_child(0)
 	for child in column.get_children():
-		if child is BaseButton:child.custom_minimum_size.y=44 if portrait else 36
+		if child is BaseButton:child.custom_minimum_size.y=action_height if portrait else 36
 	_update_camera(0.0)
 	queue_redraw()
 	if not result_buttons.is_empty():
-		for i in result_buttons.size():_place(result_buttons[i],Rect2(Vector2(12+i*(view.x/2),view.y-64),Vector2(view.x/2-24,48)) if portrait else Rect2(offset+Vector2(166+i*160,300),Vector2(148,44)))
+		for i in result_buttons.size():_place(result_buttons[i],Rect2(Vector2(12+i*(view.x/2),view.y-64),Vector2(view.x/2-24,action_height)) if portrait else Rect2(offset+Vector2(166+i*160,300),Vector2(148,44)))
 	_place(journal_panel,Rect2(Vector2(12,24),view-Vector2(24,48)) if portrait else Rect2(offset+Vector2(80,24),Vector2(480,312)))
 	_sync_touch();_update_hud()
 	if not radio_text.is_empty():_reflow_radio()
@@ -2261,7 +2274,7 @@ func _start_boss(stage: int) -> void:
 	if is_instance_valid(sounds):
 		sounds.set_bed("boss")
 	if practice_stage<0:
-		if not store.unlock_boss_practice(save,stage):
+		if replay_stage<0 and not store.unlock_boss_practice(save,stage):
 			Session.campaign_save_failed=true
 		journey.log_lines.append("%s yolunu kesti. Uyarı çizgilerinden uzaklaş; öndeyken ateş, arkadayken mayın kullan." % Boss.NAMES[boss.stage])
 	_notice("ROBOT SALDIRISI\n"+Boss.NAMES[boss.stage])

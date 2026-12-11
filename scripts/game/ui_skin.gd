@@ -16,6 +16,10 @@ static var _buttons: Dictionary = {}
 static var _system_font: Font
 static var _lexend_font: Font
 
+static func action_height(view: Vector2) -> float:
+ # The 360-unit portrait canvas may be displayed at 320 CSS pixels.
+ return 50.0 if view.y>view.x else 44.0
+
 static func color(role: String) -> Color:
  return Color(PALETTES[resolved].get(role,PALETTES[resolved]["text"]))
 

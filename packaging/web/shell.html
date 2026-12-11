@@ -21,7 +21,7 @@ body { color:var(--text); background:var(--bg); overflow:hidden; font-family:sys
 #canvas:focus { outline:none; }
 :where(#status-retry, #release-open, #help-link, #accessible-help a) { min-block-size:var(--target-size); min-inline-size:var(--target-size); }
 #help-link { position:absolute; top:-120px; left:max(1rem,env(safe-area-inset-left,0px)); z-index:30; padding:.75rem; color:var(--bg); background:var(--text); display:inline-flex; align-items:center; }
-#help-link:focus { top:max(1rem,env(safe-area-inset-top,0px)); }
+#help-link:focus { top:max(1rem,env(safe-area-inset-top,0px)); outline:3px solid #f4a8c5; outline-offset:3px; }
 #accessible-help { display:none; }
 #accessible-help:target { display:block; position:absolute; z-index:40; inset:0; overflow-y:auto; padding:max(clamp(1rem,5vw,3rem),env(safe-area-inset-top,0px)) max(clamp(1rem,5vw,3rem),env(safe-area-inset-right,0px)) max(clamp(1rem,5vw,3rem),env(safe-area-inset-bottom,0px)) max(clamp(1rem,5vw,3rem),env(safe-area-inset-left,0px)); background:var(--bg); color:var(--text); line-height:1.65; scroll-padding-bottom:calc(3rem + env(safe-area-inset-bottom,0px)); }
 #accessible-help h1 { text-wrap:balance; }
@@ -54,23 +54,26 @@ body { color:var(--text); background:var(--bg); overflow:hidden; font-family:sys
 		$GODOT_HEAD_INCLUDE
 	</head>
 	<body>
-		<canvas id="canvas" tabindex="0" role="application" aria-label="Drive-By Wire sürüş oyunu" aria-describedby="accessible-help">
+        <a id="help-link" href="#accessible-help">Kontroller ve erişim bilgisi</a>
+        <span id="canvas-help-hint" class="sr-only">Kontrol yardımını F1 veya Shift ve Tab ile açabilirsin.</span>
+		<canvas id="canvas" tabindex="0" role="application" aria-label="Drive-By Wire sürüş oyunu" aria-describedby="canvas-help-hint">
 			Tarayıcın canvas öğesini desteklemiyor.
 		</canvas>
 
 		<noscript>
 			Drive-By Wire için JavaScript gerekir.
 		</noscript>
-        <a id="help-link" href="#accessible-help">Kontroller ve erişim bilgisi</a>
-        <aside id="accessible-help" tabindex="-1">
-          <h1>Drive-By Wire nasıl oynanır?</h1>
-          <p>Omega-3 ile lineer hikâyeyi yaşa. Bu sürüm iki çatışma etabı ve iki ara sahne içerir, Devam edecek ile biter.13 etap planlanır;3–13 henüz oynanamaz. Yanıtlar sohbeti değiştirir, hikâyenin sırasını değiştirmez. Oklar/WASD dört yöne sürüş, fare sol/Space ateş, fare sağ/X mayın, Escape mola.</p>
+        <aside id="accessible-help" tabindex="-1" aria-labelledby="accessible-help-title">
+          <h1 id="accessible-help-title">Drive-By Wire nasıl oynanır?</h1>
+          <p>Bu sürüm iki çatışma etabı ve iki ara sahne içerir. Oklar veya WASD ile sür, fare sol veya Space ile ateş et, fare sağ veya X ile arkaya mayın bırak. Escape mola verir.</p>
+          <p>Arabanı seç ve Oyna ile yola çık. Ara sahnelerde Devam sıradaki sayfayı veya repliği gösterir. Atla kalan replikleri tek seferde geçer. Yarış, çarpışma ve kurtarış bu sırada oynanır.</p>
           <p>Mobil ve tablette sol alttaki sabit sanal joystick ile dört yöne sür. Ateş ve Mayın için iki eylem düğmesi vardır. Dikey ve yatay ekran desteklenir.</p>
           <p>Kesik nişan çizgisi yaklaşan atışı, ! işareti düşecek engeli gösterir. Uyarıyı görünce şerit değiştir. Azaltılmış harekette bu önemli işaretler görünür kalır.</p>
           <p>Kumandada sol çubuk veya D-pad serbest hareket; A/RT öne ateş, X arkaya mayın, Start mola. Tuşlar Ayarlar içinden değiştirilebilir.</p>
           <p>Ayarlar içinde koyu/açık/sistem teması, font tercihi, otomatik ateş, düşük güç, sesi kapatma, ses düzeyi ve hareket azaltma vardır. Kayıt yalnızca bu cihazda tutulur; Veri sekmesinden silinebilir.</p>
-          <p>Oyun alanı görsel bir canvas kullanır. Ekran okuyucuyla tam oynanabilirlik henüz doğrulanmadı. Tarayıcı oyun tuvalinde sistem font dosyasına erişemediği için Godot’un gömülü font yedeği kullanılır. HTML metinleri cihaz fontunu kullanır. Çatışmalarda etap başından, ara sahnelerde kaydedilmiş replikten devam edilir; metre bazında kayıt yoktur. Sohbette oklarla seçip Enter veya kumandada A ile onaylayabilir, 1/2/3 tuşlarını veya dokunmatik seçenekleri kullanabilirsin. Mola menüsünden Yol günlüğünü okuyabilirsin.</p>
-          <a href="#canvas">Oyuna dön</a>
+          <p>Çatışmalarda etap başından, ara sahnelerde kaydedilen replikten devam edilir. Bölümler ekranındaki etap tekrarı ve boss antrenmanı hikâye ilerlemesini değiştirmez. Yol günlüğünü Mola menüsünden açabilirsin.</p>
+          <p>Oyun görsel bir tuval kullanır. Ekran okuyucuyla tam oynanabilirlik henüz doğrulanmadı. Bu yardımı F1 ile yeniden açabilir, Escape ile kapatabilirsin.</p>
+          <a id="help-return" href="#canvas">Oyuna dön</a>
         </aside>
 
         <div id="status" aria-label="Fragaria Interactive oyun yükleme ekranı">
@@ -163,6 +166,9 @@ const engine = new Engine(GODOT_CONFIG);
 
 (function () {
 	const canvas = document.getElementById('canvas');
+	const help = document.getElementById('accessible-help');
+	const helpLink = document.getElementById('help-link');
+	const helpReturn = document.getElementById('help-return');
 	canvas.addEventListener('contextmenu', event => event.preventDefault());
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
@@ -184,7 +190,8 @@ const engine = new Engine(GODOT_CONFIG);
 
 	// Keep direct driving focused on the canvas without stealing focus from shell controls.
 	function focusCanvas(event) {
-		if (event && event.target && event.target.closest && event.target.closest('#accessible-help, #help-link, #release-notice, #status')) {
+		const target = event?.target ?? document.activeElement;
+		if (target?.closest?.('#accessible-help, #help-link, #release-notice, #status')) {
 			return;
 		}
 		if (location.hash !== '#accessible-help' && document.documentElement.dataset.gameState === 'started' && document.activeElement !== canvas) {
@@ -193,10 +200,29 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 	window.addEventListener('pointerdown', focusCanvas, true);
 	window.addEventListener('focus', () => focusCanvas());
-	window.addEventListener('hashchange', () => {
-        if (location.hash === '#accessible-help') document.getElementById('accessible-help').focus();
-        else focusCanvas();
-    });
+	function syncHelpFocus() {
+		const open = location.hash === '#accessible-help';
+		canvas.inert = open;
+		helpLink.inert = open;
+		if (open) help.focus();
+		else if (document.documentElement.dataset.gameState === 'started') canvas.focus({ preventScroll: true });
+	}
+	window.addEventListener('hashchange', syncHelpFocus);
+	if (location.hash === '#accessible-help') syncHelpFocus();
+	window.addEventListener('keydown', (event) => {
+		const open = location.hash === '#accessible-help';
+		const returnToHelpLink = event.key === 'Tab' && event.shiftKey && document.activeElement === canvas;
+		const tabWithinHelp = open && event.key === 'Tab';
+		if (open) event.stopPropagation();
+		if (!(returnToHelpLink || tabWithinHelp || event.key === 'F1' || (open && event.key === 'Escape'))) return;
+		event.preventDefault();
+		event.stopPropagation();
+		if (event.repeat) return;
+		if (returnToHelpLink) helpLink.focus();
+		else if (tabWithinHelp) helpReturn.focus();
+		else if (open) location.hash = 'canvas';
+		else location.hash = 'accessible-help';
+	}, true);
 	document.addEventListener('visibilitychange', () => {
 		if (!document.hidden) focusCanvas();
 	});

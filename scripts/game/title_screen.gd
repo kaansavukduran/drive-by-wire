@@ -44,7 +44,7 @@ var campaign: Dictionary = {}
 func _ready() -> void:
 	add_to_group("appearance_views")
 	Engine.time_scale = 1.0
-	Session.end_practice()
+	Session.end_standalone()
 	save = store.load_data()
 	vehicle = Vehicles.sanitize(save["vehicle"])
 	campaign=Book.sanitize(Session.campaign_state if not Session.campaign_state.is_empty() else save["campaign"])
@@ -233,11 +233,17 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if QA.active():
 		QA.publish("title",{"vehicles":QA.rect(menu_buttons[5]),"vehicle":vehicle,"car_prev":QA.rect(car_buttons[0]),"car_next":QA.rect(car_buttons[1]),"view":[get_viewport_rect().size.x,get_viewport_rect().size.y],"cast":cast.snapshot() if cast.visible else {},"play":QA.rect(start_button),"garage":QA.rect(menu_buttons[1]),"endings":QA.rect(menu_buttons[2]),"help":QA.rect(menu_buttons[3]),"settings":QA.rect(menu_buttons[4]),"settings_ui":QA.settings(settings),"settings_visible":settings.visible,"help_visible":help_panel.visible,"help_scroll":QA.rect(help_scroll),"help_content":QA.rect(help_body),"help_scroll_value":help_scroll.page_index,"help_reader":help_scroll.snapshot()})
-	var caption: String="Devam edecek" if campaign["phase"]=="continued" else ("Ara sahne" if campaign["phase"]=="interlude" else ("Oyna · Etap %d" % [int(campaign["stage"])+1] if campaign["stage"]>0 else "Oyna"))
+	var caption := _start_caption()
 	start_button.text = caption
 	if motion:
 		_t += delta
 	queue_redraw()
+
+func _start_caption() -> String:
+	match campaign["phase"]:
+		"continued":return "Finali aç"
+		"interlude":return "Devam et · Ara sahne"
+	return "Devam et · Etap %d" % [int(campaign["stage"])+1] if campaign["stage"]>0 else "Oyna"
 
 ## The car stage: backdrop panel holding the car, its arrows and the cast.
 func _stage(view: Vector2) -> Rect2:
@@ -275,13 +281,14 @@ func _draw() -> void:
 func _layout() -> void:
 	var view: Vector2=get_viewport_rect().size
 	var portrait := view.y>view.x
+	var action_height:=UiSkin.action_height(view)
 	var stage := _stage(view)
 	# Car, arrows and name sit in the upper stage; the cast stands on its floor.
 	var car_center := Vector2(stage.get_center().x, stage.position.y + minf(stage.size.y*0.34, 110))
 	car_preview.position = car_center
 	_set_rect(menu_buttons[5], Rect2(car_center-Vector2(80,56), Vector2(160,112)))
-	_set_rect(car_buttons[0], Rect2(stage.position.x+8, car_center.y-22, 44, 44))
-	_set_rect(car_buttons[1], Rect2(stage.end.x-52, car_center.y-22, 44, 44))
+	_set_rect(car_buttons[0], Rect2(stage.position.x+8, car_center.y-action_height/2, action_height, action_height))
+	_set_rect(car_buttons[1], Rect2(stage.end.x-8-action_height, car_center.y-action_height/2, action_height, action_height))
 	_set_rect(car_name, Rect2(stage.position.x+56, car_center.y+58, stage.size.x-112, 22))
 	cast.size = Vector2(minf(216, stage.size.x-16), 74)
 	cast.position = Vector2(stage.get_center().x-cast.size.x/2, stage.end.y-cast.size.y-6)
@@ -291,7 +298,7 @@ func _layout() -> void:
 		var y := stage.end.y + 14
 		var w := view.x-32
 		_set_rect(start_button, Rect2(16,y,w,56))
-		_row(Rect2(16,y+64,w,44))
+		_row(Rect2(16,y+64,w,action_height))
 		_set_rect(footer, Rect2(16,view.y-30,w,20))
 		_set_rect(help_panel, Rect2(12,24,view.x-24,view.y-48))
 	else:
@@ -304,18 +311,18 @@ func _layout() -> void:
 	var inner := help_panel.size-Vector2(36,0)
 	_set_rect(help_title, Rect2(18,12,inner.x,28))
 	_set_rect(help_scroll, Rect2(18,48,inner.x,help_panel.size.y-112))
-	_set_rect(help_start, Rect2(18,help_panel.size.y-58,(inner.x-8)/2,44))
-	_set_rect(help_back, Rect2(26+(inner.x-8)/2,help_panel.size.y-58,(inner.x-8)/2,44))
+	_set_rect(help_start, Rect2(18,help_panel.size.y-action_height-14,(inner.x-8)/2,action_height))
+	_set_rect(help_back, Rect2(26+(inner.x-8)/2,help_panel.size.y-action_height-14,(inner.x-8)/2,action_height))
 	_link_menu_focus()
 	queue_redraw()
 
 ## Garaj · Bölümler · ? · Ayarlar in one row; "?" stays a square.
 func _row(rect: Rect2) -> void:
 	var gap := 6.0
-	var wide := (rect.size.x - 44.0 - gap*3) / 3.0
+	var wide := (rect.size.x - rect.size.y - gap*3) / 3.0
 	var x := rect.position.x
 	for i in [1, 2, 3, 4]:
-		var width := 44.0 if i == 3 else wide
+		var width := rect.size.y if i == 3 else wide
 		_set_rect(menu_buttons[i], Rect2(x, rect.position.y, width, rect.size.y))
 		x += width + gap
 

@@ -190,6 +190,7 @@ func _fit(control: Control,rect: Rect2) -> void:
 func _layout() -> void:
  if not is_instance_valid(back): return
  var view: Vector2=get_viewport().get_visible_rect().size
+ var action_height:=UiSkin.action_height(view)
  var extent_panel:=Vector2(minf(560,view.x-16),minf(400,view.y-16))
  panel.position=(view-extent_panel)/2
  panel.size=extent_panel
@@ -198,21 +199,21 @@ func _layout() -> void:
  heading.size=Vector2(width,28)
  heading.add_theme_font_size_override("font_size",14 if width<420 else 18)
  var tab_width: float=(width-12)/3
- for i in tabs.size(): _fit(tabs[i],Rect2(16+i*(tab_width+6),42,tab_width,44))
- _fit(content,Rect2(16,94,width,panel.size.y-156))
+ for i in tabs.size(): _fit(tabs[i],Rect2(16+i*(tab_width+6),42,tab_width,action_height))
+ _fit(content,Rect2(16,50+action_height,width,panel.size.y-68-2*action_height))
  for page in pages: page.size=content.size
  var extent: Vector2=content.size
  _fit(radio_portrait,Rect2(0,0,64,64))
  var reading_anchor:=TextFit.offset_at(radio_parts,radio_page)
- _fit(radio_line,Rect2(76,0,extent.x-76,extent.y-52))
- _fit(radio_next,Rect2(0,extent.y-44,extent.x-108 if radio_skip.visible else extent.x,44))
- _fit(radio_skip,Rect2(extent.x-100,extent.y-44,100,44))
+ _fit(radio_line,Rect2(76,0,extent.x-76,extent.y-action_height-8))
+ _fit(radio_next,Rect2(0,extent.y-action_height,extent.x-108 if radio_skip.visible else extent.x,action_height))
+ _fit(radio_skip,Rect2(extent.x-100,extent.y-action_height,100,action_height))
  _shape_radio(reading_anchor)
  var row_h: float=minf(56,(extent.y-6*(choices.size()-1))/choices.size())
  for i in choices.size(): _fit(choices[i],Rect2(0,i*(row_h+6),extent.x,row_h))
- _fit(journal_text,Rect2(0,0,extent.x,extent.y-52))
- _fit(journal_next,Rect2(0,extent.y-44,extent.x,44))
- _fit(back,Rect2(16,panel.size.y-54,width,44))
+ _fit(journal_text,Rect2(0,0,extent.x,extent.y-action_height-8))
+ _fit(journal_next,Rect2(0,extent.y-action_height,extent.x,action_height))
+ _fit(back,Rect2(16,panel.size.y-action_height-10,width,action_height))
  _focus_paths()
 func _input(event: InputEvent) -> void:
  Controls.observe(event)

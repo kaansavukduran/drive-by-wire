@@ -32,6 +32,10 @@ func run() -> void:
  h.eq("system appearance follows light preference",UiSkin.resolved,"light")
  UiSkin.configure("system","system",true)
  h.eq("system appearance follows dark preference",UiSkin.resolved,"dark")
+ for font_path in ["res://assets/fonts/Lexend.ttf","res://assets/fonts/VT323.ttf"]:
+  var font:=load(font_path) as Font
+  for glyph in "ğüşıöçİĞŞ":
+   h.check("bundled font covers %s: %s" % [glyph,font.get_font_name()],font.has_char(glyph.unicode_at(0)))
  for mode in ["dark","light"]:
   UiSkin.configure(mode,"system")
   for role in ["text","muted","brand","accent","warning","error"]:

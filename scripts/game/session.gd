@@ -17,13 +17,22 @@ static var practice_boss := -1
 ## 0.25.0: story stages start straight from the title. The briefing screen opens
 ## only when a caller asks for it (tests, or a future "read the story" entry).
 static var show_briefing := false
+static var replay_stage := -1
+static var arriving_from_final_interlude := false
 
 static func begin_practice(boss_index: int) -> void:
+ replay_stage = -1
  practice_boss = boss_index
  story_mode = false
 
-static func end_practice() -> void:
+static func begin_replay(stage: int) -> void:
  practice_boss = -1
+ replay_stage = stage
+ story_mode = false
+
+static func end_standalone() -> void:
+ practice_boss = -1
+ replay_stage = -1
 
 static func play_scene() -> String:
  if story_mode and campaign_state.get("phase")=="continued":return "res://scenes/ending.tscn"

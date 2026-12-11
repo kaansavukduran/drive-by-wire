@@ -35,7 +35,7 @@ func tap(index: int) -> void:
 
 func run() -> void:
 	store.clear()
-	Session.end_practice()
+	Session.end_standalone()
 	Session.story_mode = false
 	Session.campaign_state = {}
 	var save := store.defaults()

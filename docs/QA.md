@@ -1,5 +1,11 @@
 # Drive-By Wire · QA
 
+## 0.25.2 · Kayıt koruması
+
+- REG-REPLAY: 0.24.0 canlıda ikinci etaptaki 3.140 hikâye puanı, Bölümler → İlk etaptan oyna ile silindi ve yenilemede geri gelmedi. 0.25.1 aynı yazma yolunu taşıyordu. Etap tekrarı antrenman gibi bağımsız çalışır. Yeni hikâye onay ister ve kalıcı antrenman, rekor, araç ve ayarları korur.
+- Godot kitap akışı final profilinde tekrar galibiyeti, yenilgi, yeniden deneme ve galeriye dönüşten sonra tüm kaydı karşılaştırır. Chromium 320 × 568 ve 1280 × 720 iki ayrı kayıtta gerçek düğmelerle tekrar ve yenileme sonucu PASS.
+- Web yardımı Shift+Tab ve F1 ile açılıp Escape ile tuvale döndü. 320 CSS px portrede Mola en az 44 CSS px ve ekran yataya döndüğünde hâlâ açık. Fiziksel dokunmatik, fiziksel kumanda ve ekran okuyucu NOT TESTED.
+
 ## 0.25.1 · Daha az yazı
 
 Godot 4.6.3 native 35 takım ve 2.973 kontrol PASS.
