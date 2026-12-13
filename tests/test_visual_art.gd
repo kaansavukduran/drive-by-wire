@@ -76,7 +76,8 @@ func verify_opponent_stacks() -> void:
 func verify_story_boss_stacks() -> void:
  var manifest: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/boss_stacks.json"))
  h.eq("boss stacks use the same two texels per world unit as player and asphalt",int(manifest["density"]),2)
- h.eq("the story boss atlas contains eight headings",int(manifest["directions"]),BossArt.FACINGS)
+ h.eq("the story boss atlas matches the renderer",int(manifest["directions"]),BossArt.FACINGS)
+ h.eq("half-step steering displays sixteen headings",BossArt.FACINGS,16)
  for stage in 2:
   var frames: Array=manifest["stages"][stage]
   var atlas: Texture2D=load("res://assets/art/boss_stacks_%d.png" % stage)
@@ -90,6 +91,6 @@ func verify_story_boss_stacks() -> void:
    h.check("trimmed frame stays inside its texture and covers the world pivot",Rect2i(Vector2i.ZERO,image.get_size()).encloses(region) and Rect2(offset,Vector2(region.size)).has_point(Vector2.ZERO))
    if i<BossArt.FACINGS:
     directions[image.get_region(region).get_data().hex_encode().sha256_text()]=true
-  h.eq("eight actual distinct chassis silhouettes",directions.size(),BossArt.FACINGS)
+  h.eq("unique chassis views at every heading",directions.size(),BossArt.FACINGS)
   for i in BossArt.FACINGS:
-   h.eq("camera and chassis angles share the same relative facing",BossArt.direction(i*PI/4,PI/2),(i+2)%8)
+   h.eq("camera and chassis angles share the same relative facing",BossArt.direction(i*PI/8,PI/2),(i+4)%16)

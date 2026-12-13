@@ -1,5 +1,11 @@
 # Arcade Forge · Geliştirme ve doğrulama kaydı
 
+## 0.27.0 · Yol kenarı ve iki zırhlı araç
+
+Başlangıç 0.26.2 (`43d9fef`). Atla, patlamadan sonra yol kenarını konuşma sayıp geçiyordu. Uyarıdan sonra darbe sesi ve görüntüsü birlikte başlar. Emre’nin aracı yavaşlar, ardından üç karakterin yer aldığı 3,6 saniyelik bir sahne oynar. Bölümler menüsünde tamamlanan sahneler kayıttan bağımsız izlenebilir.
+
+Mühür-01’de bakır palet kaplamaları, çift ızgara ve yarık mühür, Yankı-02’de açıkta kalan lastikler, soğuk mavi gövde, cam, arka kanat ve ikili işaret bulunur. İkinci fazda çatlaklar belirir. [Dönüş paftası](../tools/art/boss_turnarounds.png) ve oyun dokuları aynı kaynak kodundan üretilir. İki boss için 16 yön × 6 poz, dünya birimi başına iki texel. Can, hız, temas, kamera ve saldırı süresi korunur. [Denetimler](QA.md).
+
 ## 0.26.2 · Telefon ve WebKit denetimi
 
 Başlangıç canlı 0.26.1 (`55dc176`). 568 × 320 yatay mobilde küçük mola eylemleri ve 320 × 568 düşük güçte taşan tuval düzeltildi. Mola iki sütuna sığar ve mevcut kontrol şeması sürer. Yankı-02 antrenmanında dönerken basılı tutuş, duraklatma ve taze dokunuş test edildi. Fiziksel Apple Safari için kabul açığı sürer. Ölçümler ve regresyon yolu [QA.md](QA.md).

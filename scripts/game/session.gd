@@ -18,6 +18,7 @@ static var practice_boss := -1
 ## only when a caller asks for it (tests, or a future "read the story" entry).
 static var show_briefing := false
 static var replay_stage := -1
+static var replay_interlude := -1
 static var lesson := false
 static var arriving_from_final_interlude := false
 
@@ -40,6 +41,7 @@ static func end_standalone() -> void:
  lesson = false
  practice_boss = -1
  replay_stage = -1
+ replay_interlude = -1
 
 static func play_scene() -> String:
  if story_mode and campaign_state.get("phase")=="continued":return "res://scenes/ending.tscn"

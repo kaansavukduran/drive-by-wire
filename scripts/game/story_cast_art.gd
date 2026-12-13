@@ -45,6 +45,6 @@ static func frame(who: String,time: float,step_time: float,step: String,motion: 
  if who=="aion":
   if motion and step in ["promise","rescue"] and step_time<2.5:return clip_frame(who,"interact",step_time)
   return clip_frame(who,"idle",time) if motion else 0
- if step=="aftermath":return clip_frame(who,"idle",time) if motion else 0
+ if step in ["roadside","aftermath"]:return clip_frame(who,"idle",time) if motion else 0
  if step=="eren" and motion:return clip_frame(who,"assist",step_time)
  return 3

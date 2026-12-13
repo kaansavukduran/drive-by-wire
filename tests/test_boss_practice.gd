@@ -63,6 +63,7 @@ func run() -> void:
 	var overview := current_scene
 	h.check("normal title menu reaches the two locked practice choices", overview.practice_buttons.size() == 2 and overview.practice_buttons.all(func(b: Button): return b.disabled))
 
+	h.check("unfinished scenes stay locked", overview.scene_buttons.all(func(b: Button):return not b.visible))
 	Session.story_mode = true
 	Session.campaign_state = active.duplicate(true)
 	change_scene_to_file("res://scenes/main.tscn")
@@ -125,6 +126,33 @@ func run() -> void:
 	h.check("return opens the chapter menu and clears training mode", current_scene.scene_file_path == Session.PRACTICE_MENU and Session.practice_boss == -1)
 	h.check("reopened menu remembers the original unlock", not current_scene.practice_buttons[0].disabled and current_scene.practice_buttons[1].disabled)
 	h.eq("saved progress, trust, records and rewards are preserved", store.load_data(), after_unlock)
+	var finished:=Book.defaults()
+	finished["stage"]=2
+	finished["phase"]="continued"
+	finished["score"]=12345
+	finished["chapter2"]={"step":"complete","skip_dialogue":true,"pace":"race","vow":"rescue"}
+	Session.campaign_state=finished.duplicate(true)
+	change_scene_to_file(Session.PRACTICE_MENU)
+	await frames()
+	for i in 2:
+		current_scene.scene_buttons[i].pressed.emit()
+		await frames()
+		var movie:=current_scene
+		movie.set_process(false)
+		h.check("watch starts fresh without cached skip",movie.watching and not movie.chapter["skip_dialogue"] and movie.cliff_scene==(i==1))
+		movie._skip_remaining()
+		if i==0:
+			movie._process(8.1)
+			movie._process(2.9)
+			h.eq("replay retains the roadside cast",movie.chapter["step"],"roadside")
+			movie._process(3.7)
+		else:
+			movie._pause(true)
+			movie.leave_button.pressed.emit()
+		await frames()
+		h.check("completion and exit return safely to chapters",current_scene.scene_file_path==Session.PRACTICE_MENU and Session.replay_interlude==-1)
+		h.eq("watch preserves memory",Session.campaign_state,finished)
+		h.eq("watch preserves exact file",FileAccess.get_file_as_bytes(store.path),saved_bytes)
 	store.clear()
 	Session.campaign_state = {}
 	Session.next_run_modifiers = []

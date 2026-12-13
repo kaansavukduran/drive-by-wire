@@ -103,7 +103,19 @@ const root = (process.env.DBW_URL || 'http://127.0.0.1:8915').replace(/\/$/, '')
   }
   await tap(interlude.skip);
   await wait(() => window.__dbwQA.chapter?.step === 'race' && window.__dbwQA.chapter.skip_dialogue);
-  console.log('PASS: low-power bounds, landscape targets, rotation, fresh mine input and one-tap story skip');
+  await wait(() => window.__dbwQA.chapter?.step === 'roadside');
+  const rescue = await state();
+  assert.deepEqual(rescue.cast.map(actor => actor.id), ['aion', 'emre', 'eren']);
+  assert.equal(rescue.caption_visible, false);
+  await tap(rescue.pause);
+  await wait(() => window.__dbwQA.paused);
+  await page.reload();
+  await wait(() => window.__dbwQA?.screen === 'title');
+  await tap((await state()).play);
+  await wait(() => window.__dbwQA.chapter?.step === 'roadside');
+  assert.equal((await state()).chapter.skip_dialogue, true);
+  await wait(() => window.__dbwQA?.screen === 'run' && window.__dbwQA.chapter === 1);
+  console.log('PASS: rescue after skip and reload, low-power bounds, landscape targets, rotation, fresh mine input and one-tap story skip');
  } finally {
   await browser.close();
  }

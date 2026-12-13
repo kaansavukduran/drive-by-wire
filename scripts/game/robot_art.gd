@@ -5,7 +5,7 @@ const Stacks := preload("res://scripts/game/world_stacks.gd")
 const FRAMES := {"entering":0,"telegraph":2,"firing":3,"recover":4,"phase_shift":5,"defeated":6}
 const ACCENTS: Array[Color]=[Color("ffce70"),Color("79d4ff"),Color("f4a8c5")]
 const STACK_POSES := {"telegraph":2,"firing":3,"recover":4,"defeated":5}
-const FACINGS := 8
+const FACINGS := 16
 const TURN_STEP := TAU/FACINGS
 const SOURCE_SCALE := .5
 static var _stack_atlases: Array[Texture2D]=[null,null]
@@ -24,7 +24,7 @@ static func direction(facing: float,camera_angle: float) -> int:
 
 static func draw_portrait(canvas: CanvasItem,stage: int,extent: Vector2) -> void:
 	prepare(stage)
-	var frame: Array=_stack_frames[stage][1]
+	var frame: Array=_stack_frames[stage][2]
 	var source:=Rect2(frame[0],frame[1],frame[2],frame[3])
 	var scale:=minf(extent.x/source.size.x,extent.y/source.size.y)*.85
 	canvas.draw_texture_rect_region(_stack_atlases[stage],Rect2((extent-source.size*scale)*.5,source.size*scale),source)
@@ -98,22 +98,36 @@ static func _draw_stack(canvas: CanvasItem,boss: RefCounted,motion: bool,fall_le
 
 	# Rotate the ground supports, then draw the preprojected depth in screen axes.
 	# The atlas is registered to the physics pivot even when its crop changes.
-	canvas.draw_set_transform(boss.position,heading*TURN_STEP-camera_angle)
-	var radii:=Vector2(54,38) if boss.stage==0 else Vector2(44,52)
-	_ellipse(canvas,Vector2(2,5),radii,Color(.025,.03,.05,.48*tint.a))
+	var turn:=heading*TURN_STEP
+	var ground: Vector2=boss.position+Vector2(3,13).rotated(-camera_angle)
+	canvas.draw_set_transform(ground,turn-camera_angle)
+	var shadow:=Color(.015,.02,.045,.58*tint.a)
+	if boss.stage==0:
+		for x in [-47,47]:
+			canvas.draw_rect(Rect2(x-13,-40,26,86),shadow)
+		_ellipse(canvas,Vector2.ZERO,Vector2(48,43),shadow)
+	else:
+		for side in [-1,1]:
+			_ellipse(canvas,Vector2(side*46,-35),Vector2(12,19),shadow)
+			_ellipse(canvas,Vector2(side*43,32),Vector2(12,19),shadow)
+		_ellipse(canvas,Vector2.ZERO,Vector2(40,55),shadow)
 	canvas.draw_set_transform(boss.position,-camera_angle)
 	if motion:
 		offset+=Vector2(2,6)*fall
 	canvas.draw_texture_rect_region(_stack_atlases[boss.stage],Rect2(offset,source.size*SOURCE_SCALE),source,tint)
+	# A broken seal persists after the phase change, including the bypass.
+	# Keep the fractures outside the timed core and on the same atlas heading.
+	if boss.phase==2 and not boss.defeated:
+		canvas.draw_set_transform(boss.position,turn-camera_angle)
+		for side in [-1,1]:
+			var crack:=PackedVector2Array([Vector2(side*16,-16),Vector2(side*20,-19),
+				Vector2(side*18,-22),Vector2(side*25,-27)])
+			canvas.draw_polyline(crack,Color("230f21"),3.5)
+			canvas.draw_polyline(crack,Color("ff9552"),1.45)
 	canvas.draw_set_transform(Vector2.ZERO)
-
 	if boss.defeated:
 		return
 	var accent: Color=ACCENTS[boss.stage]
-	for index in 2:
-		var mouth: Vector2=boss.muzzle(index)
-		canvas.draw_circle(mouth,4.5,Color("202632"))
-		canvas.draw_arc(mouth,4.5,0,TAU,12,Color(accent,.68),1.25)
 	if boss.vulnerable():
 		_draw_open_core(canvas,boss.position,1.12,boss.recover_ratio(),boss.rear,0,-INF)
 	elif boss.warning_left>0.0:

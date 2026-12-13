@@ -22,9 +22,15 @@
       "speaker": "emre"
     },
     "trap": {
-      "duration": 2.4,
+      "duration": 2.8,
       "caption": "Emre, fren! Şasi altında ikinci bir sinyal var!",
       "speaker": "omega"
+    },
+    "roadside": {
+      "duration": 3.6,
+      "speaker": "aion",
+      "caption": "Emre! Beni duyuyor musun?",
+      "next": "aftermath"
     },
     "aftermath": {
       "speaker": "omega",

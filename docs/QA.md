@@ -1,5 +1,11 @@
 # Drive-By Wire · QA
 
+## 0.27.0 · Patlama sonrası ve sahne tekrarı
+
+- 0.26.2 canlı dokunma testi, 390 × 844, Chromium. İlk sahnede Atla sonrası gözlenen sıra `race → trap → complete`. Yaralı Emre ile Aion ve Eren'in yol kenarı görüntüsü kayboluyordu. Artık `roadside` hem atlanan hem normal akışta ayrı bir kayıt noktası. Atla kalan replikleri geçmeye devam eder.
+- `tests/browser_mobile_layout.cjs` düşük güçte 320 × 568 ve 568 × 320 boyutlarında üç eşzamanlı girdi, dönüş, Mola, Atla, sahne içinde yenileme ve ikinci etaba otomatik geçişi sınar. `tests/browser_save_replay.cjs` yarım ve bitmiş hikâyede tamamlanan sahneleri izler, kayda ve asıl ilerlemeye geri döner. Chromium yerel web çıktısında iki akış da geçti.
+- `test_boss_practice` izleme sonrası disk ve belleği, `test_paged_ui` iki fontta düğme konumlarını, `test_visual_art` 16 yön ve altı pozun sınırlarını, pivotlarını ve yön çeşitliliğini denetler. Fiziksel telefon, Apple Safari ve oyuncu kabulü NOT TESTED.
+
 ## 0.26.2 · Dar yatay telefonda dokunma ve düşük güç
 
 - Canlı 0.26.1 (`55dc176`), 568 × 320 CSS px. Mola 39,1 px, mola menüsündeki yedi eylem 32 px. Chromium düşük güçte 320 × 568 açılışında oyun tuvali üst kenarı da aştı ve can metninin üstü kesildi.

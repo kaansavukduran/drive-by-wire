@@ -81,6 +81,10 @@ try{
     capturedCliffExit=true;
     await page.screenshot({path:out+'/interlude2-passenger-contact.png'});
    }
+   if(q.chapter.step==='roadside'){
+    assert.deepEqual(q.cast.map(actor=>actor.id),['aion','emre','eren']);
+    assert.equal(q.caption_visible,mode!=='touch');
+   }
    if(!steps.has(q.chapter.step)){
     steps.add(q.chapter.step);
     const png=await page.screenshot({path:out+`/interlude${stage+1}-${q.chapter.step}.png`});
@@ -119,10 +123,11 @@ try{
    if(q.paused){await tap(q.resume);continue;}
    if(stage===1&&q.chapter.step==='check'&&mode==='touch'&&!rotated){const pos=q.cliff.kurt_foot;await page.setViewportSize({width:844,height:390});await wait(()=>window.__dbwQA.paused);assert.deepEqual((await state()).cliff.kurt_foot,pos);await tap((await state()).resume);rotated=true;continue;}
    if(stage===1&&q.chapter.step==='thanks'&&mode==='keyboard'&&!reloaded){await page.reload();await wait(()=>window.__dbwQA?.screen==='title');await tap((await state()).play);await wait(()=>window.__dbwQA?.screen==='road_story');assert.equal((await state()).chapter.step,'thanks');reloaded=true;continue;}
-   if(['race','trap','approach','impact','brake','exit','aion_exit'].includes(q.chapter.step)){await sleep(75);continue;}
+   if(['race','trap','roadside','approach','impact','brake','exit','aion_exit'].includes(q.chapter.step)){await sleep(75);continue;}
    if(q.next_visible)await tap(q.next);await sleep(150);
   }
   assert(steps.has(stage===0?'trap':'impact'));
+  if(stage===0)assert(steps.has('roadside'),'the rescue scene must survive one-tap skip');
   if(mode==='touch'&&stage===0)assert(steps.has('race')&&!steps.has('eren'),'skip all retains animation and passes the lines');
   else assert(steps.has(stage===0?'eren':'promise'));
   if(stage===1){if(result.combat[1].distance===finishes[1])assert(capturedCliffExit,'observed both actors during the passenger exit');assert(steps.has('aion_exit'),'passenger-side exit played');assert(frames.has(0)&&frames.has(1)&&frames.has(2)&&frames.has(3),'all four new Kurt poses actually play');result.cliffFrames=[...frames];result.cliffReload=reloaded;result.cliffRotation=rotated;}

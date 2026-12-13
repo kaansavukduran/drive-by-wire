@@ -1,7 +1,7 @@
 extends RefCounted
 ## A small chapter-specific state machine, not a replacement game framework.
 const PATH := "res://data/road_story.json"
-const STEPS := ["arrival","memory","invite","say_together","race","trap","aftermath","eren","plea","reveal","promise","rescue","witness","keep_sealed","handoff","complete"]
+const STEPS := ["arrival","memory","invite","say_together","race","trap","roadside","aftermath","eren","plea","reveal","promise","rescue","witness","keep_sealed","handoff","complete"]
 static var _data: Dictionary={}
 static func data() -> Dictionary:
  if _data.is_empty():_data=JSON.parse_string(FileAccess.get_file_as_string(PATH))
@@ -36,7 +36,7 @@ static func advance(raw: Dictionary) -> Dictionary:
   "reveal":out["vow"]="rescue";out["step"]="rescue"
   "witness":out["record"]="sealed";out["step"]="keep_sealed"
   "race":out["step"]="trap"
-  "trap":out["step"]="aftermath"
+  "trap":out["step"]="roadside"
   _:
    var next: String=str(data()["nodes"][out["step"]].get("next",""))
    if next!="" and next!="complete":out["step"]=next

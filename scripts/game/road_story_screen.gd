@@ -4,6 +4,7 @@ const Story=preload("res://scripts/core/road_story.gd")
 const CliffStory=preload("res://scripts/core/cliff_story.gd")
 var story_model: Script=Story
 var cliff_scene:=false
+var watching:=false
 var cliff_cast: Node2D
 var cliff_kurt: Sprite2D
 var cliff_aion: Sprite2D
@@ -22,7 +23,7 @@ const VisualArt=preload("res://scripts/game/visual_art.gd")
 const Surface=preload("res://scripts/game/road_surface.gd")
 const Stacks=preload("res://scripts/game/world_stacks.gd")
 const Art=preload("res://scripts/game/story_cast_art.gd")
-const CRASH=preload("res://assets/sprites/emre_trap.png")
+const BLAST_TIME:=1.1
 const DRIVER=preload("res://assets/sprites/aion_roadster.png")
 const EMRE_BODY=preload("res://assets/sprites/courier_body.png")
 const ROAD=preload("res://assets/road/road_tile.png")
@@ -73,6 +74,12 @@ func _ready() -> void:
  Engine.time_scale=1
  save=store.load_data()
  campaign=Book.sanitize(Session.campaign_state if not Session.campaign_state.is_empty() else save["campaign"])
+ if Session.replay_interlude>=0 and Session.replay_interlude<int(campaign["stage"]):
+  watching=true
+  campaign=Book.defaults()
+  campaign["phase"]="interlude"
+  campaign["stage"]=Session.replay_interlude
+ Session.replay_interlude=-1
  if campaign["phase"]!="interlude":
   get_tree().call_deferred("change_scene_to_file","res://scenes/journey.tscn");return
  cliff_scene=int(campaign["stage"])==1
@@ -95,7 +102,7 @@ func _ready() -> void:
  pause_panel=Panel.new();pause_panel.theme=UiSkin.theme();pause_panel.add_theme_stylebox_override("panel",UiSkin.panel());pause_panel.z_index=20;add_child(pause_panel)
  warning=_label(pause_panel,"Mola · Sahne durdu. İlerlemen bu cihazda saklanır.",13)
  resume_button=_button(pause_panel,"Devam et · A",func():_pause(false))
- leave_button=_button(pause_panel,"Ana menüye dön",_leave)
+ leave_button=_button(pause_panel,"Bölümlere dön" if watching else "Ana menüye dön",_leave)
  pause_panel.hide()
  get_viewport().size_changed.connect(_layout)
  Input.joy_connection_changed.connect(func(_id: int,connected: bool):
@@ -107,7 +114,7 @@ func _label(parent: Node,text: String,font_size: int) -> Label:
 func _button(parent: Node,text: String,action: Callable) -> Button:
  var b:=Button.new();b.theme=UiSkin.theme();b.text=text;b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;b.clip_text=true;UiSkin.style_button(b);b.pressed.connect(action);parent.add_child(b);return b
 func _cinematic() -> bool:return float(story_model.data()["nodes"][chapter["step"]].get("duration",0))>0
-func _ground_scene() -> bool:return not cliff_scene and chapter.get("step") in ["aftermath","eren","plea","reveal","promise","rescue","witness","keep_sealed","handoff","complete"]
+func _ground_scene() -> bool:return not cliff_scene and chapter.get("step") in ["roadside","aftermath","eren","plea","reveal","promise","rescue","witness","keep_sealed","handoff","complete"]
 func _present() -> void:
  var node: Dictionary=story_model.data()["nodes"][chapter["step"]]
  var cinema:=_cinematic()
@@ -116,7 +123,8 @@ func _present() -> void:
  panel.visible=not paused and not (cinema and chapter.get("skip_dialogue",false))
  next_button.visible=not cinema
  skip_button.visible=panel.visible
- next_button.text=("Devam edecek" if cliff_scene else "2. etaba geç") if chapter["step"]=="complete" else "Devam"
+ var finish_label:="Devam edecek" if cliff_scene else "2. etaba geç"
+ next_button.text=("Bölümlere dön" if watching else finish_label) if chapter["step"]=="complete" else "Devam"
  _layout();_focus();queue_redraw()
 func _reflow(remember: bool=true) -> void:
  if remember:reading_offset=TextFit.offset_at(pages,page)
@@ -172,15 +180,15 @@ func _enter() -> void:
  if chapter.get("skip_dialogue",false) and not _cinematic():
   _fast_forward_dialogue()
   return
- if chapter["step"]=="aftermath":ground_time=0
+ if chapter["step"]=="roadside":ground_time=0
  _checkpoint();_present();_sync_audio()
- if chapter["step"]=="trap":sounds.cue("mine_boom" if sounds.streams.has("mine_boom") else "kill")
  if cliff_scene and chapter["step"]=="impact":sounds.cue("hit")
 func _sync_audio() -> void:
  if not is_instance_valid(sounds):return
  if cliff_scene:sounds.set_bed("cliff" if chapter.get("step") in ["approach","impact","brake","exit"] else "aftermath")
  else:sounds.set_bed("aftermath" if _ground_scene() else "road")
 func _checkpoint() -> bool:
+ if watching:return true
  chapter=story_model.sanitize(chapter)
  campaign["cliff" if cliff_scene else "chapter2"]=chapter.duplicate(true)
  save["campaign"]=campaign
@@ -190,6 +198,9 @@ func _checkpoint() -> bool:
 func _finish() -> void:
  if not _commit_completion():return
  if is_instance_valid(sounds):sounds.stop_all()
+ if watching:
+  get_tree().call_deferred("change_scene_to_file",Session.PRACTICE_MENU)
+  return
  Session.arriving_from_final_interlude=cliff_scene
  get_tree().call_deferred("change_scene_to_file","res://scenes/ending.tscn" if cliff_scene else "res://scenes/journey.tscn")
 func _commit_completion() -> bool:
@@ -203,11 +214,12 @@ func _pause(value: bool) -> void:
  paused=value;pause_panel.visible=value
  if is_instance_valid(sounds):sounds.set_paused(value)
  warning.text="Kayıt yazılamadı. İlerleme bu oturumda." if save_failed else "Mola · Sahne durdu. İlerlemen bu cihazda saklanır."
+ if watching:warning.text="Sahne durdu. Hikâye kaydın değişmez."
  panel.visible=not value and not (_cinematic() and chapter.get("skip_dialogue",false))
  pause_button.disabled=value;_links();_focus()
 func _leave() -> void:
  if is_instance_valid(sounds):sounds.stop_all()
- _checkpoint();get_tree().call_deferred("change_scene_to_file","res://scenes/title.tscn")
+ _checkpoint();get_tree().call_deferred("change_scene_to_file",Session.PRACTICE_MENU if watching else "res://scenes/title.tscn")
 func _exit_tree() -> void:
  if is_instance_valid(sounds):sounds.stop_all()
 func _notification(what: int) -> void:
@@ -221,8 +233,12 @@ func _process(delta: float) -> void:
   step_time+=delta
   if _ground_scene():ground_time+=delta
   if _cinematic():
+   var previous:=elapsed
    elapsed+=delta
-   if motion:road_time+=delta*(100 if chapter["step"]=="race" else 22)
+   if chapter["step"]=="trap" and previous<BLAST_TIME and elapsed>=BLAST_TIME:
+    sounds.cue("mine_boom" if sounds.streams.has("mine_boom") else "kill")
+   if motion and not _ground_scene():
+    road_time+=delta*100.0*(1.0-smoothstep(BLAST_TIME,BLAST_TIME+1.3,elapsed) if chapter["step"]=="trap" else 1.0)
    if elapsed>=float(story_model.data()["nodes"][chapter["step"]]["duration"]):
     chapter=story_model.advance(chapter)
     _enter()
@@ -271,10 +287,15 @@ func actor_positions() -> Array[Vector2]:
  if _ground_scene():return Art.positions()
  var lead:=0.0
  if chapter.get("pace")=="race" and chapter["step"]=="race" and motion:lead=sin(clampf(elapsed/8.0,0,1)*PI)*20
- return [Vector2(270,190),Vector2(370,190-lead)]
+ var skid:=_skid()
+ return [Vector2(270,190),Vector2(370+24*skid,190-lead+32*skid)]
+func _skid() -> float:
+ if chapter["step"]!="trap" or not motion:return 0.0
+ return smoothstep(BLAST_TIME,BLAST_TIME+1.3,elapsed)
 func injury_frame() -> int:return Art.frame("emre",ground_time,step_time,chapter.get("step","aftermath"),motion)
 func _draw_car(at: Vector2,companion: bool) -> void:
- VisualArt.vehicle_at(self,3 if companion else Vehicles.index(save.get("vehicle")),at,Color(.55,.55,.55) if companion and chapter["step"]=="trap" else Color.WHITE)
+ var damaged: bool=companion and chapter["step"]=="trap" and elapsed>=BLAST_TIME
+ VisualArt.vehicle_at(self,3 if companion else Vehicles.index(save.get("vehicle")),at,Color(.42,.35,.33) if damaged else Color.WHITE)
 func _build_cast() -> void:
  cast_stage=Node2D.new();cast_stage.name="GroundedStoryCast";add_child(cast_stage)
  var positions:=Art.positions()
@@ -285,7 +306,10 @@ func _cast_projection() -> Transform2D:
  var v:=get_viewport_rect().size
  var zoom:=minf(v.x/480.0,maxf(40,stage_rect.size.y-8)/164.0)
  var floor_y:=v.y-(188.0 if v.y>v.x else 132.0)-24.0
- return Transform2D(0,Vector2.ONE*zoom,0,Vector2(v.x/2-320*zoom,floor_y-248*zoom))
+ if chapter["step"]=="roadside" and chapter.get("skip_dialogue",false):
+  floor_y=v.y*.76
+  zoom=minf(v.x/480.0,(floor_y-54)/164.0)
+ return Transform2D(0,Vector2.ONE*zoom,0,Vector2(v.x/2-350*zoom,floor_y-248*zoom))
 func _sync_cast() -> void:
  if not is_instance_valid(cast_stage) or chapter.is_empty():return
  cast_stage.visible=_ground_scene()
@@ -327,10 +351,22 @@ func _draw() -> void:
   draw_set_transform(origin,0,Vector2.ONE*zoom)
   var positions:=actor_positions()
   Surface.draw(self,2,road_time,Rect2(-origin/zoom,v/zoom))
-  _draw_car(positions[0],false);_draw_car(positions[1],true)
-  if chapter["step"]=="trap":
-   if effects:
-    VisualArt.explosion(self,positions[1],minf(elapsed,.59),90)
+  _draw_car(positions[0],false)
+  var crash_at: Vector2=positions[1]
+  var skid:=_skid()
+  if skid>0.0:
+   for side in [-14,14]:
+    draw_line(Vector2(370+side,173),crash_at+Vector2(side,-17),Color(.04,.03,.06,.64),4)
+  draw_set_transform(origin+crash_at*zoom,skid*.52,Vector2.ONE*zoom)
+  _draw_car(Vector2.ZERO,true)
+  if chapter["step"]=="trap" and effects and elapsed>=BLAST_TIME:
+   var age:=elapsed-BLAST_TIME
+   if age<.6:VisualArt.explosion(self,Vector2.ZERO,age,102)
+   elif motion:
+    for i in 4:
+     var rise:=fposmod(age+i*.25,1.0)
+     var puff:=Vector2(-10*rise+sin(i*4.0)*5,-14-32*rise)
+     draw_circle(puff,6+rise*8,Color(.14,.12,.16,.66*(1.0-rise)))
 
 
  draw_set_transform(Vector2.ZERO)

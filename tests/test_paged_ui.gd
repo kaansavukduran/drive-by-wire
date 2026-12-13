@@ -25,6 +25,8 @@ func run() -> void:
      h.check("chapters show two complete summaries next to their own practice buttons",screen.chapter_summaries.size()==2 and screen.chapter_summaries[1].text.ends_with("uzaklaş."))
      controls.append_array(screen.chapter_summaries)
      controls.append_array(screen.practice_buttons)
+     controls.append_array(screen.scene_buttons)
+     h.check("both completed chapters can be watched",screen.scene_buttons.size()==2 and screen.scene_buttons.all(func(b: Button):return b.visible and b.size.y>=44))
     else:
      var reader: Control=screen.reader
      var all_text:=true

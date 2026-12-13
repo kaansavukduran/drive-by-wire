@@ -1,4 +1,4 @@
-# Drive-By Wire · 0.23.0
+# Drive-By Wire · 0.27.0
 
 **Fragaria Interactive · AIONIA**
 
@@ -10,7 +10,9 @@ Omega-3 ile yolu aç, arkadaşlarının sesini dinle. Oyun artık lineer: **1. e
 
 ## Oyna
 
-[Yayımdaki web oyunu (GitHub Pages)](https://kaansavukduran.github.io/drive-by-wire/) kendi sürümünü ana ekranda gösterir. 0.17.0 akışı, ana menüden Hikâyeye başla ile açılır. Devam ile sıradaki metne geç veya Atla ile o konuşmadaki kalan replikleri tek dokunuşta geç. Etap ekranında Yola çık ile sürüş başlar. Kazanınca Ara sahneye geç düğmesini kullan. Tüm replikleri atlama sırasında yarış, çarpışma ve kurtarış animasyonları oynar.
+[Yayımdaki web oyunu (GitHub Pages)](https://kaansavukduran.github.io/drive-by-wire/) kendi sürümünü ana ekranda gösterir. Arabanı seçip **Oyna** düğmesine bas. Etap bitince **Ara sahneye geç** ile hikâyeyi izle. **Devam** sıradaki sayfayı açar. **Atla** o sahnedeki konuşmaları geçer. Yarış, patlama, Emre’nin yol kenarında bulunması ve uçurumdaki kurtarış yine oynar.
+
+Daha önce tamamladığın sahneyi **Bölümler → Sahneyi izle** ile başından açabilirsin. Sahne bittiğinde Bölümler’e dönersin. İzleme sırasında kayıt, puan ve hikâye ilerlemesi değişmez.
 
 - PC: oklar/WASD dört yönlü sürüş; fare sol/Space öne ateş; fare sağ/X sınırsız arka mayın; Esc/P mola.
 - Gamepad: sol çubuk/D-pad; RT/A ateş, X mayın; menü/seçimlerde yönler ve A, geri B.

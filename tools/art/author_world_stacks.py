@@ -210,8 +210,7 @@ def bake_frames(view):
     return frames
 
 
-def pack(frames):
-    width = 2048
+def pack(frames, width=2048):
     padding = 2
     x = y = padding
     row_height = 0

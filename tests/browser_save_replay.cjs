@@ -50,14 +50,30 @@ const saveKey = 'dbw.save_v1';
     await page.waitForFunction(()=>document.activeElement.id==='canvas');
 
     const before = await readSave();
+    await click((await state()).endings);
+    await wait('endings');
+    const chapters = await state();
+    assert.equal(chapters.replays[1].length,finished ? 4 : 0);
+    await click(chapters.replays[finished ? 1 : 0]);
+    await wait('road_story');
+    const movie = await state();
+    assert.equal(movie.interlude,finished ? 2 : 1);
+    assert.equal(movie.chapter.skip_dialogue,false);
+    await click(movie.skip);
+    if (!finished) {
+     await page.waitForFunction(()=>window.__dbwQA.chapter?.step==='roadside');
+     assert.equal((await state()).cast.length,3);
+    }
+    await wait('endings');
+    assert.deepEqual(await readSave(),before,'watch does not change the story or score');
     if (finished) {
+     await click((await state()).back);
+     await wait('title');
      await click((await state()).play);
      await wait('ending');
      // The duplicate-input guard is used when arriving from the live rescue.
      await click((await state()).primary);
     } else {
-     await click((await state()).endings);
-     await wait('endings');
      await click((await state()).overview);
     }
     await wait('run');

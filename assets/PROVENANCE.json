@@ -1150,13 +1150,13 @@
       "method": "Original horizontal pixel slices with hull-space material wear and fixed pivots",
       "status": "GAME_ASSET",
       "generated_by": "tools/art/author_boss_stacks.py",
-      "sha256": "ec7a38db80fc536b9e462bc9a51bcf2040fef248ca050065e3f0192e9331f08a"
+      "sha256": "68441b5c823648a62c105873b7d92dcc4bb63854b3c2ac4571a8fd06a9a1d045"
     },
     "assets/art/boss_stacks_1.png": {
       "method": "Original horizontal pixel slices with hull-space material wear and fixed pivots",
       "status": "GAME_ASSET",
       "generated_by": "tools/art/author_boss_stacks.py",
-      "sha256": "2a523f5fd5a722ad73351b7f80ed01a8c0747206247619a235086d69147e4e04"
+      "sha256": "dc78c80339336e1e1e796e78684fa84c727b6622cdbb70000b413f043b14b197"
     }
   },
   "generator": "tools/art/build.py",
